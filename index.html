@@ -7283,16 +7283,33 @@
     });
 
     async function searchAddress(query) {
-      if (!query || query.trim().length < 3) {
-        if (!query || !query.trim()) showQuickRoutesPanel();
+      const q = (query || '').trim();
+      if (q.length < 2) {
+        if (!q) showQuickRoutesPanel();
         else { sugBox.style.display = 'none'; leftCtrls.style.display = 'flex'; }
         return;
       }
+      let url = 'https://nominatim.openstreetmap.org/search?format=json&accept-language=ru&limit=6&q=' + encodeURIComponent(q);
+      if (typeof userLat === 'number' && typeof userLon === 'number' && Number.isFinite(userLat) && Number.isFinite(userLon)) {
+        const d = 0.45;
+        url += '&viewbox=' + (userLon - d) + ',' + (userLat + d) + ',' + (userLon + d) + ',' + (userLat - d) + '&bounded=0';
+      }
       try {
-        const res = await fetch('https://nominatim.openstreetmap.org/search?format=json&accept-language=ru&limit=5&q=' + encodeURIComponent(query));
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const items = await res.json();
         sugBox.innerHTML = '';
-        if (!items.length) { sugBox.style.display = 'none'; leftCtrls.style.display = 'flex'; return; }
+        if (!Array.isArray(items) || !items.length) {
+          const empty = document.createElement('div');
+          empty.className = 'suggestion-item';
+          empty.style.opacity = '0.7';
+          empty.style.pointerEvents = 'none';
+          empty.textContent = 'Ничего не найдено по «' + q + '»';
+          sugBox.appendChild(empty);
+          sugBox.style.display = 'block';
+          leftCtrls.style.display = 'none';
+          return;
+        }
         items.forEach(function(item) {
           const div = document.createElement('div');
           div.className = 'suggestion-item';
@@ -7312,7 +7329,32 @@
         });
         sugBox.style.display = 'block';
         leftCtrls.style.display = 'none';
-      } catch (e) {}
+      } catch (e) {
+        sugBox.innerHTML = '';
+        const err = document.createElement('div');
+        err.className = 'suggestion-item';
+        err.style.opacity = '0.7';
+        err.style.pointerEvents = 'none';
+        err.textContent = 'Не удалось загрузить подсказки';
+        sugBox.appendChild(err);
+        sugBox.style.display = 'block';
+        leftCtrls.style.display = 'none';
+      }
+    }
+
+    if (addrInput) {
+      addrInput.addEventListener('input', function() {
+        clearBtn.style.display = addrInput.value ? 'block' : 'none';
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function() { searchAddress(addrInput.value); }, 350);
+      });
+      addrInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          clearTimeout(searchTimer);
+          searchAddress(addrInput.value);
+        }
+      });
     }
 
     clearBtn.onclick = function() {
