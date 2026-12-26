@@ -3526,6 +3526,354 @@
       :root { --exp-gap: 16px; --exp-top-safe: 102px; --exp-right-safe: 102px; }
     }
 
+
+    /* === FIXES FROM SCREENSHOTS (Search, Bottom Bar, Right Controls, New Player) === */
+    :root {
+      --exp-bottom-safe: 68px;
+      --exp-right-safe: 76px;
+    }
+
+    /* Fix #2: Search bar strictly right of left sidebar, zero clipping */
+    #nav-box > .search-box,
+    .dashboard #nav-box .search-box {
+      position: fixed !important;
+      top: var(--exp-gap) !important;
+      left: calc(var(--exp-dock-w) + var(--exp-gap) * 2) !important;
+      right: calc(var(--exp-right-safe) + var(--exp-gap) * 2) !important;
+      width: auto !important;
+      max-width: 680px !important;
+      margin: 0 !important;
+      transform: none !important;
+      z-index: 560 !important;
+    }
+
+    /* Fix #3: Bottom route bar strictly between left sidebar and right controls */
+    #nav-box > .bottom-bar,
+    .dashboard #nav-box .bottom-bar {
+      position: fixed !important;
+      bottom: var(--exp-gap) !important;
+      left: calc(var(--exp-dock-w) + var(--exp-gap) * 2) !important;
+      right: calc(var(--exp-right-safe) + var(--exp-gap) * 2) !important;
+      width: auto !important;
+      margin: 0 !important;
+      transform: none !important;
+      border-radius: 20px !important;
+      z-index: 545 !important;
+    }
+
+    /* Keep widget grid safely above bottom bar AND left of right controls */
+    #exp-grid-stage {
+      top: calc(var(--exp-top-safe) + var(--exp-gap)) !important;
+      bottom: calc(var(--exp-bottom-safe) + var(--exp-gap) * 2) !important;
+      left: calc(var(--exp-dock-w) + var(--exp-gap) * 2) !important;
+      right: calc(var(--exp-right-safe) + var(--exp-gap) * 2) !important;
+    }
+
+    /* Fix #4: Right-side map buttons neatly separated, zero overlap */
+    #nav-box > .left-map-controls {
+      position: fixed !important;
+      top: var(--exp-gap) !important;
+      right: var(--exp-gap) !important;
+      left: auto !important;
+      bottom: auto !important;
+      transform: none !important;
+      margin: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 8px !important;
+      z-index: 555 !important;
+    }
+    #nav-box > .right-controls {
+      position: fixed !important;
+      bottom: var(--exp-gap) !important;
+      right: var(--exp-gap) !important;
+      top: auto !important;
+      left: auto !important;
+      transform: none !important;
+      margin: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      gap: 8px !important;
+      z-index: 555 !important;
+    }
+    #nav-box .ctrl-btn {
+      width: 48px !important;
+      height: 48px !important;
+      border-radius: 16px !important;
+    }
+    #nav-box .speed-badge {
+      min-width: 56px !important;
+      padding: 6px 8px !important;
+      border-radius: 16px !important;
+    }
+
+    /* Fix #1: NEW Player Design matching user screenshot 22.32.29 */
+    .slot-b-card {
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      padding: 14px 16px !important;
+      gap: 10px !important;
+    }
+    .slot-b-card > .media-top-row {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      padding: 0 0 10px 0 !important;
+      margin: 0 !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
+      flex-shrink: 0 !important;
+    }
+    .slot-b-card #btn-media-slot2,
+    .slot-b-card #btn-media-slot3 {
+      display: none !important; /* tucked cleanly away so top row stays clean like screenshot */
+    }
+    .slot-b-card #btn-ymusic {
+      flex: 0 1 auto !important;
+      height: 38px !important;
+      min-height: 38px !important;
+      max-width: 170px !important;
+      border-radius: 99px !important;
+      padding: 4px 12px !important;
+      border: 1px solid rgba(255, 255, 255, 0.10) !important;
+      background: rgba(255, 255, 255, 0.08) !important;
+    }
+    .slot-b-card .ym-sub { display: none !important; }
+    .exp-p-icon-btn {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .exp-p-icon-btn:active { transform: scale(0.92); }
+    .exp-p-icon-btn.active {
+      background: rgba(79, 70, 229, 0.85);
+      border-color: rgba(129, 140, 248, 0.8);
+      color: #fff;
+    }
+    .exp-p-spacer { flex: 1 1 auto; }
+
+    /* Middle hero row: rounded-square cover on LEFT, title+status on RIGHT */
+    .slot-b-card > .radio-hero {
+      position: relative !important;
+      display: grid !important;
+      grid-template-columns: auto minmax(0, 1fr) !important;
+      grid-template-rows: auto auto !important;
+      align-items: center !important;
+      gap: 12px 14px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100% !important;
+      height: auto !important;
+      flex: 1 1 auto !important;
+      background: transparent !important;
+      border-radius: 0 !important;
+      overflow: visible !important;
+    }
+    .slot-b-card .radio-cover {
+      position: relative !important;
+      inset: auto !important;
+      width: clamp(66px, 26cqh, 96px) !important;
+      height: clamp(66px, 26cqh, 96px) !important;
+      grid-column: 1 !important;
+      grid-row: 1 !important;
+      border-radius: 18px !important;
+      overflow: hidden !important;
+      background: linear-gradient(145deg, #27272a, #18181b) !important;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35) !important;
+      mask-image: none !important;
+      -webkit-mask-image: none !important;
+    }
+    .slot-b-card .radio-cover img {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      padding: 0 !important;
+      opacity: 1 !important;
+      filter: none !important;
+    }
+    .slot-b-card .radio-right-col {
+      display: contents !important;
+    }
+    .slot-b-card .radio-meta-col,
+    .slot-b-card .radio-info-stack,
+    .slot-b-card .radio-text-col {
+      grid-column: 2 !important;
+      grid-row: 1 !important;
+      min-width: 0 !important;
+      align-self: center !important;
+    }
+    .slot-b-card #radio-current-name {
+      font-size: clamp(18px, 6.2cqw, 24px) !important;
+      font-weight: 800 !important;
+      line-height: 1.15 !important;
+    }
+    .slot-b-card #radio-status {
+      font-size: 13px !important;
+      opacity: 0.72 !important;
+    }
+    .slot-b-card .eq-bars { display: none !important; }
+
+    /* Centered 3 circular transport buttons (Prev | big Play | Next) */
+    .slot-b-card .radio-controls-row,
+    .slot-b-card .radio-controls {
+      grid-column: 1 / -1 !important;
+      grid-row: 2 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 22px !important;
+      width: 100% !important;
+      margin: 4px 0 !important;
+    }
+    .slot-b-card .radio-step-btn {
+      width: 50px !important;
+      height: 50px !important;
+      border-radius: 50% !important;
+      background: rgba(51, 65, 85, 0.72) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      color: #f8fafc !important;
+      flex-shrink: 0 !important;
+    }
+    .slot-b-card #btn-radio-toggle.radio-play-btn {
+      width: 68px !important;
+      min-width: 68px !important;
+      height: 68px !important;
+      border-radius: 50% !important;
+      background: #4f46e5 !important;
+      border: none !important;
+      color: #ffffff !important;
+      box-shadow: 0 10px 26px rgba(79, 70, 229, 0.48) !important;
+      order: 0 !important;
+    }
+    .slot-b-card #btn-radio-prev { order: -1 !important; }
+    .slot-b-card #btn-radio-next { order: 1 !important; }
+
+    /* Clean bottom volume slider */
+    .slot-b-card .radio-vol-row {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      width: 100% !important;
+      flex-shrink: 0 !important;
+      margin: 0 !important;
+    }
+    .slot-b-card #radio-vol-slider {
+      flex: 1 !important;
+      height: 4px !important;
+      accent-color: #ffffff !important;
+    }
+
+    /* Stations list tucked neatly & toggled by circular playlist button */
+    .slot-b-card > .radio-stations-grid {
+      display: none !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 6px !important;
+      padding-top: 8px !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
+    }
+    .slot-b-card.show-stations > .radio-stations-grid {
+      display: grid !important;
+    }
+    .slot-b-card.show-stations > .radio-hero {
+      display: none !important;
+    }
+
+
+    /* === STRICT GRID BOX + UNIFIED RIGHT CONTROLS + SPEED WIDGET === */
+    .exp-widget-node {
+      box-sizing: border-box !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      max-width: none !important;
+      max-height: none !important;
+      container-type: size !important;
+    }
+
+    /* Unified right-side vertical stack at TOP-RIGHT (zoom, fullscreen, voice, compass, center) */
+    #nav-box > .left-map-controls {
+      position: fixed !important;
+      top: var(--exp-gap) !important;
+      right: var(--exp-gap) !important;
+      left: auto !important;
+      bottom: auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 8px !important;
+      z-index: 555 !important;
+    }
+    #nav-box > .right-controls {
+      position: fixed !important;
+      top: calc(var(--exp-gap) + (48px + 8px) * 3 + 8px) !important;
+      right: var(--exp-gap) !important;
+      bottom: auto !important;
+      left: auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      gap: 8px !important;
+      z-index: 555 !important;
+    }
+
+    /* Standalone Speed widget styling */
+    #speed-badge.exp-widget-node {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 2px !important;
+      padding: 8px !important;
+      text-align: center !important;
+      cursor: pointer;
+    }
+    #speed-badge.exp-widget-node .speed-val {
+      font-size: clamp(28px, min(32cqw, 56cqh), 92px) !important;
+      font-weight: 800 !important;
+      line-height: 1 !important;
+      color: var(--accent-blue, #1a8cff) !important;
+    }
+    #speed-badge.exp-widget-node .speed-unit {
+      font-size: clamp(11px, 9cqw, 16px) !important;
+      font-weight: 700 !important;
+      opacity: 0.72 !important;
+    }
+    #speed-badge.exp-widget-node .speed-trip-mini {
+      font-size: clamp(10px, 7.5cqw, 14px) !important;
+      font-weight: 600 !important;
+      opacity: 0.65 !important;
+    }
+
+    /* Keep compact player fitting nicely inside 4x2 */
+    .slot-b-card.exp-widget-node {
+      padding: 10px 14px !important;
+      gap: 6px !important;
+    }
+    .slot-b-card.exp-widget-node > .media-top-row {
+      padding: 0 0 6px 0 !important;
+    }
+    .slot-b-card.exp-widget-node .radio-cover {
+      width: clamp(50px, 28cqh, 76px) !important;
+      height: clamp(50px, 28cqh, 76px) !important;
+    }
+    .slot-b-card.exp-widget-node #btn-radio-toggle.radio-play-btn {
+      width: clamp(46px, 28cqh, 62px) !important;
+      min-width: clamp(46px, 28cqh, 62px) !important;
+      height: clamp(46px, 28cqh, 62px) !important;
+    }
+    .slot-b-card.exp-widget-node .radio-step-btn {
+      width: clamp(38px, 22cqh, 48px) !important;
+      height: clamp(38px, 22cqh, 48px) !important;
+    }
+
   </style>
 </head>
 <body>
@@ -7301,10 +7649,11 @@
 
 <script id="exp-grid-engine">
 (function() {
-  const STORAGE_KEY = 'deepal_full_grid_v1';
+  const STORAGE_KEY = 'deepal_full_grid_v2';
   const DENSITIES = { '12x6': { cols: 12, rows: 6 }, '16x8': { cols: 16, rows: 8 } };
   const WIDGET_MAP = [
     { id: 'clock',    label: 'Часы',           sel: '#clock-widget-card',   minC: 2, minR: 1 },
+    { id: 'speed',    label: 'Скорость',       sel: '#speed-badge',         minC: 2, minR: 1 },
     { id: 'weather',  label: 'Погода',         sel: '#weather-widget-card', minC: 2, minR: 1 },
     { id: 'player',   label: 'Радио / Плеер',  sel: '.slot-b-card',         minC: 3, minR: 2 },
     { id: 'contacts', label: 'Контакты',       sel: '#speed-dial-container',minC: 3, minR: 1 }
@@ -7316,8 +7665,9 @@
         density: '16x8',
         items: {
           clock:    { c: 0,  r: 0, w: 4, h: 2, hidden: false },
+          speed:    { c: 0,  r: 2, w: 2, h: 2, hidden: false },
           weather:  { c: 12, r: 0, w: 4, h: 2, hidden: false },
-          player:   { c: 11, r: 4, w: 5, h: 4, hidden: false },
+          player:   { c: 11, r: 5, w: 5, h: 3, hidden: false },
           contacts: { c: 0,  r: 6, w: 5, h: 2, hidden: false }
         }
       };
@@ -7326,8 +7676,9 @@
       density: '12x6',
       items: {
         clock:    { c: 0, r: 0, w: 3, h: 2, hidden: false },
+        speed:    { c: 0, r: 2, w: 2, h: 2, hidden: false },
         weather:  { c: 9, r: 0, w: 3, h: 2, hidden: false },
-        player:   { c: 8, r: 3, w: 4, h: 3, hidden: false },
+        player:   { c: 8, r: 4, w: 4, h: 2, hidden: false },
         contacts: { c: 0, r: 5, w: 4, h: 1, hidden: false }
       }
     };
@@ -7443,6 +7794,17 @@
     });
   }
 
+  // Block ANY widget click/popup while in Edit Mode
+  document.addEventListener('click', function(e) {
+    if (!editMode) return;
+    if (e.target.closest('.exp-w-hide') || e.target.closest('#exp-edit-toolbar') || e.target.closest('.sidebar') || e.target.closest('#settings-modal')) return;
+    if (e.target.closest('.exp-widget-node')) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+
   let editMode = false;
   function setEditMode(on) {
     editMode = on;
@@ -7467,7 +7829,13 @@
   function resetAll() {
     state = defaults(state.density);
     save();
-    renderLines();
+    // Lift #speed-badge out of .right-controls so it moves freely across the grid
+  const spdEl = document.getElementById('speed-badge');
+  if (spdEl && spdEl.parentElement && spdEl.parentElement.classList.contains('right-controls')) {
+    document.body.appendChild(spdEl);
+  }
+
+  renderLines();
     layout();
     renderSettingsToggles();
   }
@@ -7632,6 +8000,55 @@
     layout();
     if (typeof map !== 'undefined' && map && map.invalidateSize) map.invalidateSize();
   });
+
+  // Add Playlist (≡►) and Mic buttons to redesigned player top row
+  (function() {
+    const topRow = document.querySelector('.slot-b-card > .media-top-row');
+    const card = document.querySelector('.slot-b-card');
+    if (topRow && card && !document.getElementById('exp-btn-playlist')) {
+      const listBtn = document.createElement('button');
+      listBtn.type = 'button';
+      listBtn.id = 'exp-btn-playlist';
+      listBtn.className = 'exp-p-icon-btn';
+      listBtn.title = 'Выбрать радиостанцию';
+      listBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="12" y2="18"/><polygon points="16 14 21 17 16 20 16 14" fill="currentColor" stroke="none"/></svg>';
+      listBtn.onclick = function(e) {
+        e.stopPropagation();
+        const on = card.classList.toggle('show-stations');
+        listBtn.classList.toggle('active', on);
+      };
+
+      const spacer = document.createElement('div');
+      spacer.className = 'exp-p-spacer';
+
+      const micBtn = document.createElement('button');
+      micBtn.type = 'button';
+      micBtn.id = 'exp-btn-player-mic';
+      micBtn.className = 'exp-p-icon-btn';
+      micBtn.title = 'Голосовой поиск / команды';
+      micBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>';
+      micBtn.onclick = function(e) {
+        e.stopPropagation();
+        const v = document.getElementById('btn-voice-search');
+        if (v) v.click();
+      };
+
+      topRow.appendChild(listBtn);
+      topRow.appendChild(spacer);
+      topRow.appendChild(micBtn);
+
+      // Auto-close station picker after tapping a station
+      const stGrid = document.getElementById('radio-stations');
+      if (stGrid) {
+        stGrid.addEventListener('click', function(e) {
+          if (e.target.closest('.station-btn')) {
+            card.classList.remove('show-stations');
+            listBtn.classList.remove('active');
+          }
+        });
+      }
+    }
+  })();
 
   // Always start on full-screen map mode cleanly
   const dash = document.getElementById('dashboard');
