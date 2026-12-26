@@ -3363,7 +3363,7 @@
       inset: 0;
       display: grid;
       grid-template-columns: repeat(var(--exp-grid-cols), minmax(0, 1fr));
-      grid-template-rows: repeat(var(--exp-grid-rows), minmax(0, 1fr));
+      grid-template-rows: var(--exp-grid-row-tpl, 0.5fr repeat(4, minmax(0, 1fr)) 0.5fr);
       gap: var(--exp-gap);
       opacity: 0;
       pointer-events: none;
@@ -4110,6 +4110,86 @@
     body.exp-edit-mode .search-box.exp-widget-node,
     body.exp-edit-mode .bottom-bar.exp-widget-node {
       padding-top: 28px !important;
+    }
+
+
+    /* === REMOVE WASHED-OUT ::after FOG OVERLAY + FIX PLAYER ORDER & BADGE CLEARANCE === */
+    .slot-b-card > .radio-hero::after,
+    body.dark-theme .slot-b-card > .radio-hero::after {
+      content: none !important;
+      display: none !important;
+    }
+
+    body.exp-edit-mode .slot-b-card.exp-widget-node {
+      padding-top: 40px !important;
+    }
+
+    .slot-b-card .radio-hero-info {
+      grid-column: 2 !important;
+      grid-row: 1 !important;
+      min-width: 0 !important;
+      position: relative !important;
+      z-index: 3 !important;
+    }
+
+    .slot-b-card .radio-controls {
+      grid-column: 1 / -1 !important;
+      grid-row: 2 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 18px !important;
+      width: 100% !important;
+      position: relative !important;
+      z-index: 3 !important;
+    }
+    .slot-b-card #btn-radio-prev { order: 1 !important; }
+    .slot-b-card #btn-radio-toggle { order: 2 !important; }
+    .slot-b-card #btn-radio-next { order: 3 !important; }
+
+    /* Ensure cover sits above any background and is sharp */
+    .slot-b-card .radio-cover {
+      position: relative !important;
+      z-index: 3 !important;
+    }
+
+
+    /* === AIRTIGHT LOCK: hide & disable badge, close (×) & resize completely when NOT in edit mode === */
+    body:not(.exp-edit-mode) .exp-w-badge,
+    body:not(.exp-edit-mode) .exp-w-hide,
+    body:not(.exp-edit-mode) .exp-w-resize {
+      display: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+
+    /* === SLIM TOP/BOTTOM 0.5fr BARS FOR SEARCH & ROUTE === */
+    .search-box.exp-widget-node,
+    .bottom-bar.exp-widget-node {
+      padding: 4px 12px !important;
+      border-radius: 16px !important;
+    }
+    body.exp-edit-mode .search-box.exp-widget-node,
+    body.exp-edit-mode .bottom-bar.exp-widget-node {
+      padding-top: 4px !important;
+      padding-right: 40px !important;
+      padding-left: 72px !important;
+    }
+    body.exp-edit-mode .search-box.exp-widget-node .exp-w-badge,
+    body.exp-edit-mode .bottom-bar.exp-widget-node .exp-w-badge {
+      top: 50% !important;
+      transform: translateY(-50%) !important;
+      left: 8px !important;
+    }
+    body.exp-edit-mode .search-box.exp-widget-node .exp-w-hide,
+    body.exp-edit-mode .bottom-bar.exp-widget-node .exp-w-hide {
+      top: 50% !important;
+      transform: translateY(-50%) !important;
+      right: 6px !important;
+    }
+    .search-box.exp-widget-node .gps-status {
+      display: none !important;
     }
 
   </style>
@@ -7887,12 +7967,12 @@
 
 <script id="exp-grid-engine">
 (function() {
-  const STORAGE_KEY = 'deepal_full_grid_v4';
+  const STORAGE_KEY = 'deepal_full_grid_v5';
   const DENSITIES = { '12x6': { cols: 12, rows: 6 }, '16x8': { cols: 16, rows: 8 } };
   const WIDGET_MAP = [
-    { id: 'search',   label: 'Поиск',          sel: '.search-box',          minC: 3, minR: 1, fixedH: 1 },
-    { id: 'route',    label: 'Маршрут',        sel: '.bottom-bar',          minC: 4, minR: 1, fixedH: 1 },
-    { id: 'maptools', label: 'Кнопки карты',   sel: '#exp-map-tools',       minC: 1, minR: 3, fixedW: 1 },
+    { id: 'search',   label: 'Поиск',          sel: '.search-box',          minC: 3, minR: 1, fixedH: 1, edgeOnly: true },
+    { id: 'route',    label: 'Маршрут',        sel: '.bottom-bar',          minC: 4, minR: 1, fixedH: 1, edgeOnly: true },
+    { id: 'maptools', label: 'Кнопки карты',   sel: '#exp-map-tools',       minC: 1, minR: 2, fixedW: 1 },
     { id: 'clock',    label: 'Часы',           sel: '#clock-widget-card',   minC: 2, minR: 1 },
     { id: 'speed',    label: 'Скорость',       sel: '#speed-badge',         minC: 2, minR: 1 },
     { id: 'weather',  label: 'Погода',         sel: '#weather-widget-card', minC: 2, minR: 1 },
@@ -7907,11 +7987,11 @@
         items: {
           search:   { c: 0,  r: 0, w: 6,  h: 1, hidden: false },
           route:    { c: 0,  r: 7, w: 10, h: 1, hidden: false },
-          maptools: { c: 15, r: 0, w: 1,  h: 6, hidden: false },
+          maptools: { c: 15, r: 1, w: 1,  h: 5, hidden: false },
           clock:    { c: 0,  r: 1, w: 3,  h: 2, hidden: false },
           speed:    { c: 3,  r: 1, w: 2,  h: 2, hidden: false },
-          weather:  { c: 11, r: 0, w: 4,  h: 2, hidden: false },
-          player:   { c: 11, r: 5, w: 4,  h: 3, hidden: false },
+          weather:  { c: 11, r: 1, w: 4,  h: 2, hidden: false },
+          player:   { c: 11, r: 4, w: 4,  h: 3, hidden: false },
           contacts: { c: 0,  r: 5, w: 4,  h: 2, hidden: false }
         }
       };
@@ -7921,11 +8001,11 @@
       items: {
         search:   { c: 0,  r: 0, w: 5, h: 1, hidden: false },
         route:    { c: 0,  r: 5, w: 7, h: 1, hidden: false },
-        maptools: { c: 11, r: 0, w: 1, h: 5, hidden: false },
+        maptools: { c: 11, r: 1, w: 1, h: 4, hidden: false },
         clock:    { c: 0,  r: 1, w: 3, h: 2, hidden: false },
         speed:    { c: 3,  r: 1, w: 2, h: 2, hidden: false },
-        weather:  { c: 8,  r: 0, w: 3, h: 2, hidden: false },
-        player:   { c: 7,  r: 4, w: 4, h: 2, hidden: false },
+        weather:  { c: 8,  r: 1, w: 3, h: 2, hidden: false },
+        player:   { c: 7,  r: 3, w: 4, h: 2, hidden: false },
         contacts: { c: 0,  r: 4, w: 4, h: 1, hidden: false }
       }
     };
@@ -7954,33 +8034,74 @@
   function getGap() {
     return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--exp-gap')) || 12;
   }
+  function getRowWeights(rows) {
+    const w = [];
+    for (let i = 0; i < rows; i++) {
+      w.push((i === 0 || i === rows - 1) ? 0.5 : 1);
+    }
+    return w;
+  }
   function getMetrics() {
     const d = DENSITIES[state.density];
     const gap = getGap();
     const r = stage.getBoundingClientRect();
     const cw = (r.width - gap * (d.cols - 1)) / d.cols;
-    const ch = (r.height - gap * (d.rows - 1)) / d.rows;
-    return { cols: d.cols, rows: d.rows, gap, cw, ch, originX: r.left, originY: r.top };
+    const weights = getRowWeights(d.rows);
+    const totalW = weights.reduce(function(a, b) { return a + b; }, 0);
+    const unitH = (r.height - gap * (d.rows - 1)) / totalW;
+    const rowH = weights.map(function(wt) { return wt * unitH; });
+    const rowTop = [];
+    let acc = 0;
+    for (let i = 0; i < d.rows; i++) {
+      rowTop.push(acc);
+      acc += rowH[i] + gap;
+    }
+    return { cols: d.cols, rows: d.rows, gap, cw, ch: unitH, rowH, rowTop, originX: r.left, originY: r.top };
   }
   function cellToPx(it, m) {
+    const top = m.originY + (m.rowTop[it.r] || 0);
+    let height = 0;
+    for (let i = it.r; i < Math.min(m.rows, it.r + it.h); i++) {
+      height += m.rowH[i] + (i > it.r ? m.gap : 0);
+    }
     return {
       left: m.originX + it.c * (m.cw + m.gap),
-      top: m.originY + it.r * (m.ch + m.gap),
+      top: top,
       width: it.w * m.cw + (it.w - 1) * m.gap,
-      height: it.h * m.ch + (it.h - 1) * m.gap
+      height: height
     };
+  }
+  function nearestRow(relY, m, edgeOnly) {
+    if (edgeOnly) {
+      const mid = (m.rowTop[m.rows - 1] + m.rowH[m.rows - 1]) / 2;
+      return relY < mid ? 0 : m.rows - 1;
+    }
+    let best = 1;
+    let bestDist = Infinity;
+    for (let i = 1; i < m.rows - 1; i++) {
+      const dist = Math.abs(relY - m.rowTop[i]);
+      if (dist < bestDist) { bestDist = dist; best = i; }
+    }
+    return best;
   }
   function clamp(it, meta, cols, rows) {
     it.w = meta.fixedW ? meta.fixedW : Math.max(meta.minC, Math.min(cols, Math.round(it.w)));
-    it.h = meta.fixedH ? meta.fixedH : Math.max(meta.minR, Math.min(rows, Math.round(it.h)));
     it.c = Math.max(0, Math.min(cols - it.w, Math.round(it.c)));
-    it.r = Math.max(0, Math.min(rows - it.h, Math.round(it.r)));
+    if (meta.edgeOnly) {
+      it.h = 1;
+      it.r = (Math.round(it.r) >= rows / 2) ? rows - 1 : 0;
+    } else {
+      const maxMiddleH = Math.max(1, rows - 2);
+      it.h = Math.max(meta.minR, Math.min(maxMiddleH, Math.round(it.h)));
+      it.r = Math.max(1, Math.min(rows - 1 - it.h, Math.round(it.r)));
+    }
   }
 
   function renderLines() {
     const d = DENSITIES[state.density];
     document.documentElement.style.setProperty('--exp-grid-cols', d.cols);
     document.documentElement.style.setProperty('--exp-grid-rows', d.rows);
+    document.documentElement.style.setProperty('--exp-grid-row-tpl', '0.5fr repeat(' + (d.rows - 2) + ', minmax(0, 1fr)) 0.5fr');
     linesEl.innerHTML = '';
     const f = document.createDocumentFragment();
     for (let i = 0; i < d.cols * d.rows; i++) {
@@ -8186,7 +8307,7 @@
       activeOp.el.style.setProperty('top', Math.round(ty) + 'px', 'important');
       const next = {
         c: Math.round((lx - m.originX) / stepX),
-        r: Math.round((ty - m.originY) / stepY),
+        r: nearestRow(ty - m.originY, m, !!activeOp.meta.edgeOnly),
         w: activeOp.startItem.w,
         h: activeOp.startItem.h
       };
@@ -8244,6 +8365,7 @@
     hide.className = 'exp-w-hide';
     hide.textContent = '×';
     function doHide(e) {
+      if (!editMode) return;
       e.preventDefault();
       e.stopPropagation();
       state.items[meta.id].hidden = true;
