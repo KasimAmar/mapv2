@@ -4051,6 +4051,12 @@
     .search-box.exp-widget-node .search-input-row {
       width: 100% !important;
     }
+    body:not(.exp-edit-mode) .search-box.exp-widget-node #address-input {
+      cursor: text !important;
+      pointer-events: auto !important;
+      user-select: text !important;
+      -webkit-user-select: text !important;
+    }
 
     /* Route bottom-bar as 1-row fixed-height, width-resizable widget */
     #nav-box > .bottom-bar.exp-widget-node,
@@ -4514,6 +4520,50 @@
     .exp-grid-cell {
       border-radius: 10px !important;
       border-width: 1px !important;
+    }
+
+
+    /* === PLAYER CLEANUP: NO VOLUME BAR + FULL-CARD 3x2 STATION PICKER === */
+    .slot-b-card.exp-widget-node .radio-vol-row,
+    .slot-b-card.exp-widget-node > .radio-vol-row {
+      display: none !important;
+    }
+
+    .slot-b-card.exp-widget-node.show-stations > .radio-hero {
+      display: none !important;
+    }
+    .slot-b-card.exp-widget-node.show-stations > .radio-stations-grid {
+      display: grid !important;
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      width: 100% !important;
+      height: auto !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+      gap: clamp(6px, min(2.4cqw, 3.2cqh), 14px) !important;
+      padding: 4px 0 0 0 !important;
+      margin: 0 !important;
+      border-top: none !important;
+      order: 2 !important;
+    }
+    .slot-b-card.exp-widget-node.show-stations .station-btn {
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      padding: 6px 8px !important;
+      border-radius: clamp(12px, 4.5cqh, 22px) !important;
+      font-size: clamp(11px, min(4.2cqw, 8.2cqh), 21px) !important;
+      font-weight: 700 !important;
+      line-height: 1.15 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
+      white-space: normal !important;
+      word-break: break-word !important;
+      overflow: hidden !important;
+      box-sizing: border-box !important;
     }
 
   </style>
@@ -8481,7 +8531,7 @@
       const px = cellToPx(it, m);
       applyBoxImportant(el, px.left, px.top, px.width, px.height);
       if (meta.id === 'search') {
-        el.classList.toggle('drop-up', it.r >= m.rows - 1);
+        el.classList.toggle('drop-up', it.r >= m.rows - 3);
       }
     });
   }
@@ -8801,7 +8851,6 @@
     }
     if (addr && sBox) {
       addr.addEventListener('focus', function() {
-        if (sBox.parentElement === document.body) document.body.appendChild(sBox);
         sBox.classList.add('exp-sugg-open');
         const isBottom = sBox.classList.contains('drop-up');
         document.body.classList.toggle('exp-kb-top', isBottom);
