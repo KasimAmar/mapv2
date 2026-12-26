@@ -4727,6 +4727,45 @@
       justify-self: center !important;
     }
 
+
+    /* === TIGHT CENTERED PAIR: [COVER + TITLE/STATUS] GROUPED TOGETHER, CONTROLS BELOW === */
+    .slot-b-card.exp-widget-node:not(.show-stations) > .radio-hero {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: clamp(10px, 5cqh, 18px) !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+    }
+    .slot-b-card.exp-widget-node .exp-radio-pair {
+      display: inline-flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: clamp(12px, 4cqw, 18px) !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+    }
+    .slot-b-card.exp-widget-node .exp-radio-pair #radio-cover {
+      flex-shrink: 0 !important;
+    }
+    .slot-b-card.exp-widget-node .exp-radio-pair .radio-hero-info {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      align-items: flex-start !important;
+      text-align: left !important;
+    }
+    .slot-b-card.exp-widget-node:not(.show-stations) > .radio-hero > .radio-controls {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: auto !important;
+      max-width: 100% !important;
+    }
+
   </style>
 </head>
 <body>
@@ -4802,11 +4841,12 @@
       <span class="nav-badge" id="notes-badge">0</span>
     </button>
 
-    <button class="nav-btn" id="btn-toggle-map" title="Режим без карты (крупный плеер)">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
-        <line x1="8" y1="2" x2="8" y2="18"/>
-        <line x1="16" y1="6" x2="16" y2="22"/>
+    <button class="nav-btn" id="btn-toggle-map" title="Режим сетки виджетов (ВКЛ/ВЫКЛ)">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7.5" height="7.5" rx="2.2"/>
+        <rect x="13.5" y="3" width="7.5" height="7.5" rx="2.2"/>
+        <rect x="3" y="13.5" width="7.5" height="7.5" rx="2.2"/>
+        <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2.2"/>
       </svg>
     </button>
 
@@ -9067,6 +9107,20 @@
       if (volRow && volRow.parentElement !== card) {
         card.appendChild(volRow);
       }
+      // Group cover + title/status into ONE tight centered pair so controls never pull them apart
+      const hero = document.getElementById('radio-hero-card');
+      const coverEl = document.getElementById('radio-cover');
+      const infoEl = hero ? hero.querySelector('.radio-hero-info') : null;
+      const ctrlsEl = hero ? hero.querySelector('.radio-controls') : null;
+      if (hero && coverEl && infoEl && !hero.querySelector('.exp-radio-pair')) {
+        const pair = document.createElement('div');
+        pair.className = 'exp-radio-pair';
+        hero.insertBefore(pair, hero.firstChild);
+        pair.appendChild(coverEl);
+        pair.appendChild(infoEl);
+        if (ctrlsEl) hero.appendChild(ctrlsEl);
+      }
+
       // Always hide mic button if somehow present
       const oldMicEl = document.getElementById('exp-btn-player-mic');
       if (oldMicEl) oldMicEl.remove();
