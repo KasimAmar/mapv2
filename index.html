@@ -10,7 +10,7 @@
   <style>
     :root {
       --bg-base: #090c12;
-      --bg-card: rgba(18, 22, 31, 0.78);
+      --bg-card: rgba(18, 22, 31, 0.58);
       --bg-card-strong: rgba(14, 18, 26, 0.90);
       --border-card: rgba(255, 255, 255, 0.14);
       --text-main: #f3f5f8;
@@ -20,6 +20,7 @@
       --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.42);
       --dock-w: 76px;
       --gap: 12px;
+      --topbar-h: 58px;
       --radius: 22px;
       --grid-cols: 12;
       --grid-rows: 6;
@@ -27,7 +28,7 @@
 
     body.light-theme {
       --bg-base: #e8eef6;
-      --bg-card: rgba(255, 255, 255, 0.82);
+      --bg-card: rgba(255, 255, 255, 0.62);
       --bg-card-strong: rgba(255, 255, 255, 0.92);
       --border-card: rgba(15, 23, 42, 0.12);
       --text-main: #0f172a;
@@ -155,10 +156,146 @@
       padding: 0 4px;
     }
 
-    /* Workspace grid area right of sidebar */
-    .grid-stage {
+    /* Protected Map Search & Route Top Bar (widgets cannot overlap!) */
+    .map-topbar {
       position: fixed;
       top: var(--gap);
+      left: calc(var(--dock-w) + var(--gap) * 2);
+      right: var(--gap);
+      height: var(--topbar-h);
+      z-index: 650;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 10px;
+      border-radius: 24px;
+      background: var(--bg-card-strong);
+      border: 1px solid var(--border-card);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: var(--shadow-card);
+    }
+    .map-search-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 140px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    body.light-theme .map-search-wrap {
+      background: rgba(15, 23, 42, 0.05);
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+    .map-search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      min-width: 0;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .map-search-input::placeholder { color: var(--text-muted); font-weight: 500; }
+    .map-clear-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 18px;
+      cursor: pointer;
+      display: none;
+      padding: 0 4px;
+    }
+    .map-suggestions {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      max-height: 260px;
+      overflow-y: auto;
+      background: var(--bg-card-strong);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52);
+      display: none;
+      z-index: 800;
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+    .map-sugg-item {
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+    }
+    .map-sugg-item:last-child { border-bottom: none; }
+    .map-sugg-item:hover { background: rgba(26, 140, 255, 0.18); }
+
+    .route-chip {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 14px;
+      background: rgba(26, 140, 255, 0.20);
+      border: 1px solid var(--accent);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .route-clear-btn {
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: inherit;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .topbar-btn {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    body.light-theme .topbar-btn {
+      background: rgba(15, 23, 42, 0.06);
+      border-color: rgba(15, 23, 42, 0.10);
+    }
+    .topbar-btn:active { transform: scale(0.92); }
+    .map-hint { display: none !important; }
+
+    /* Workspace grid area right of sidebar AND strictly below the protected top bar */
+    .grid-stage {
+      position: fixed;
+      top: calc(var(--topbar-h) + var(--gap) * 2);
       bottom: var(--gap);
       left: calc(var(--dock-w) + var(--gap) * 2);
       right: var(--gap);
@@ -320,9 +457,9 @@
     /* Floating Edit Mode Toolbar */
     .edit-toolbar {
       position: fixed;
-      top: var(--gap);
+      top: calc(var(--topbar-h) + var(--gap) * 2 + 4px);
       left: 50%;
-      transform: translate(-50%, -140%);
+      transform: translate(-50%, -180%);
       z-index: 700;
       display: flex;
       align-items: center;
@@ -387,10 +524,10 @@
 
     .weather-wrap {
       justify-content: space-between;
-      background: linear-gradient(155deg, rgba(22, 30, 52, 0.45), rgba(30, 64, 175, 0.24));
+      background: linear-gradient(155deg, rgba(22, 30, 52, 0.28), rgba(30, 64, 175, 0.16));
     }
     body.light-theme .weather-wrap {
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.45), rgba(191, 219, 254, 0.55));
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.28), rgba(191, 219, 254, 0.34));
     }
     .weather-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .weather-temp { font-size: clamp(26px, min(24cqw, 44cqh), 84px); font-weight: 800; line-height: 1; }
@@ -625,6 +762,23 @@
       </svg>
     </button>
   </aside>
+
+  <!-- Protected Map Search, Route & Controls Bar (widgets can NEVER overlap this area) -->
+  <div class="map-topbar" id="map-topbar">
+    <div class="map-search-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" class="map-search-input" id="map-search-input" placeholder="Куда едем? (адрес или место)">
+      <button class="map-clear-btn" id="map-search-clear" title="Очистить">×</button>
+      <div class="map-suggestions" id="map-suggestions"></div>
+    </div>
+    <div class="route-chip" id="route-chip">
+      <span id="route-info">—</span>
+      <button class="route-clear-btn" id="btn-clear-route" title="Сбросить маршрут">×</button>
+    </div>
+    <button class="topbar-btn" id="btn-top-locate" title="Моё положение">⌖</button>
+    <button class="topbar-btn" id="btn-top-zoom-in" title="Приблизить">+</button>
+    <button class="topbar-btn" id="btn-top-zoom-out" title="Отдалить">−</button>
+  </div>
 
   <div class="edit-toolbar" id="edit-toolbar">
     <span class="tb-title">Двигай виджеты</span>
@@ -1115,13 +1269,114 @@
         fillOpacity: 1
       }).addTo(map);
 
+      let currentLatLng = [53.9006, 27.5590];
+      let destMarker = null;
+      let routeLine = null;
+      const routeChip = document.getElementById('route-chip');
+      const routeInfoEl = document.getElementById('route-info');
+      const searchInput = document.getElementById('map-search-input');
+      const searchClear = document.getElementById('map-search-clear');
+      const suggBox = document.getElementById('map-suggestions');
+
+      function clearRoute() {
+        if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+        if (destMarker) { map.removeLayer(destMarker); destMarker = null; }
+        routeChip.style.display = 'none';
+        searchInput.value = '';
+        searchClear.style.display = 'none';
+        suggBox.style.display = 'none';
+      }
+
+      function buildRouteTo(destLat, destLon, label) {
+        suggBox.style.display = 'none';
+        if (label) {
+          searchInput.value = label;
+          searchClear.style.display = 'block';
+        }
+        if (destMarker) map.removeLayer(destMarker);
+        destMarker = L.marker([destLat, destLon]).addTo(map);
+        routeInfoEl.textContent = 'Строю маршрут...';
+        routeChip.style.display = 'flex';
+
+        const url = 'https://router.project-osrm.org/route/v1/driving/'
+          + currentLatLng[1] + ',' + currentLatLng[0] + ';'
+          + destLon + ',' + destLat
+          + '?overview=full&geometries=geojson';
+
+        fetch(url)
+          .then(function(r) { return r.json(); })
+          .then(function(data) {
+            if (!data.routes || !data.routes.length) {
+              routeInfoEl.textContent = 'Маршрут не найден';
+              return;
+            }
+            const rt = data.routes[0];
+            const coords = rt.geometry.coordinates.map(function(c) { return [c[1], c[0]]; });
+            if (routeLine) map.removeLayer(routeLine);
+            routeLine = L.polyline(coords, {
+              color: '#1a8cff',
+              weight: 6,
+              opacity: 0.92,
+              lineJoin: 'round'
+            }).addTo(map);
+            const km = (rt.distance / 1000).toFixed(1);
+            const min = Math.max(1, Math.round(rt.duration / 60));
+            routeInfoEl.textContent = km + ' км · ' + min + ' мин';
+            map.fitBounds(routeLine.getBounds(), { paddingTopLeft: [40, 80], paddingBottomRight: [40, 40] });
+          })
+          .catch(function() {
+            routeInfoEl.textContent = 'Ошибка сети';
+          });
+      }
+
+      let searchTimer = null;
+      searchInput.addEventListener('input', function() {
+        const q = searchInput.value.trim();
+        searchClear.style.display = q ? 'block' : 'none';
+        clearTimeout(searchTimer);
+        if (q.length < 3) { suggBox.style.display = 'none'; return; }
+        searchTimer = setTimeout(function() {
+          fetch('https://nominatim.openstreetmap.org/search?format=json&accept-language=ru&limit=5&q=' + encodeURIComponent(q))
+            .then(function(r) { return r.json(); })
+            .then(function(items) {
+              suggBox.innerHTML = '';
+              if (!items || !items.length) { suggBox.style.display = 'none'; return; }
+              items.forEach(function(it) {
+                const div = document.createElement('div');
+                div.className = 'map-sugg-item';
+                div.textContent = it.display_name;
+                div.onclick = function() {
+                  buildRouteTo(parseFloat(it.lat), parseFloat(it.lon), it.display_name.split(',')[0]);
+                };
+                suggBox.appendChild(div);
+              });
+              suggBox.style.display = 'block';
+            })
+            .catch(function() { suggBox.style.display = 'none'; });
+        }, 350);
+      });
+      searchClear.onclick = clearRoute;
+      document.getElementById('btn-clear-route').onclick = clearRoute;
+
+      // Tap map when locked (editMode = false) to build route directly to that point!
+      map.on('click', function(e) {
+        if (editMode) return;
+        suggBox.style.display = 'none';
+        buildRouteTo(e.latlng.lat, e.latlng.lng, 'Точка на карте');
+      });
+
+      document.getElementById('btn-top-zoom-in').onclick = function() { map.zoomIn(); };
+      document.getElementById('btn-top-zoom-out').onclick = function() { map.zoomOut(); };
+      document.getElementById('btn-top-locate').onclick = function() {
+        document.getElementById('btn-locate').click();
+      };
       document.getElementById('btn-zoom-in').onclick = function() { map.zoomIn(); };
       document.getElementById('btn-zoom-out').onclick = function() { map.zoomOut(); };
       document.getElementById('btn-locate').onclick = function() {
         if (!navigator.geolocation) return;
         navigator.geolocation.getCurrentPosition(function(pos) {
           const ll = [pos.coords.latitude, pos.coords.longitude];
-          carMarker.setLatLng(ll);
+          currentLatLng = ll; carMarker.setLatLng(ll);
           map.setView(ll, 15, { animate: true });
         });
       };
@@ -1132,7 +1387,7 @@
           if (typeof spd === 'number' && !isNaN(spd)) {
             document.getElementById('speed-val').textContent = Math.max(0, Math.round(spd * 3.6));
           }
-          carMarker.setLatLng([pos.coords.latitude, pos.coords.longitude]);
+          currentLatLng = [pos.coords.latitude, pos.coords.longitude]; carMarker.setLatLng(currentLatLng);
         }, function(){}, { enableHighAccuracy: true });
       }
 
