@@ -4226,6 +4226,286 @@
       transform-origin: top center !important;
     }
 
+
+    /* === AUTHORITATIVE PLAYER REDESIGN (EXACT MATCH TO 22.32.29.png, NO MIC) === */
+    #exp-btn-player-mic { display: none !important; }
+
+    .slot-b-card.exp-widget-node {
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      align-items: stretch !important;
+      padding: 14px 16px !important;
+      gap: 10px !important;
+      overflow: hidden !important;
+    }
+    body.exp-edit-mode .slot-b-card.exp-widget-node {
+      padding-top: 38px !important;
+    }
+
+    /* Top row: Яндекс Музыка pill + circular playlist button (no mic) */
+    .slot-b-card.exp-widget-node > .media-top-row {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 8px !important;
+      padding: 0 0 8px 0 !important;
+      margin: 0 !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
+      flex: 0 0 auto !important;
+    }
+    body:not(.dark-theme) .slot-b-card.exp-widget-node > .media-top-row {
+      border-bottom-color: rgba(15, 23, 42, 0.10) !important;
+    }
+    .slot-b-card.exp-widget-node #btn-ymusic {
+      flex: 0 1 auto !important;
+      height: 36px !important;
+      min-height: 36px !important;
+      padding: 4px 12px !important;
+      border-radius: 99px !important;
+      background: #272e3d !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      color: #ffffff !important;
+    }
+    body:not(.dark-theme) .slot-b-card.exp-widget-node #btn-ymusic {
+      background: #ffffff !important;
+      border-color: rgba(15, 23, 42, 0.14) !important;
+      color: #0f172a !important;
+    }
+    .slot-b-card.exp-widget-node .ym-sub { display: none !important; }
+    .slot-b-card.exp-widget-node #exp-btn-playlist {
+      width: 36px !important;
+      height: 36px !important;
+      border-radius: 50% !important;
+      background: #2c3446 !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      color: #ffffff !important;
+      flex-shrink: 0 !important;
+    }
+    body:not(.dark-theme) .slot-b-card.exp-widget-node #exp-btn-playlist {
+      background: #ffffff !important;
+      border-color: rgba(15, 23, 42, 0.14) !important;
+      color: #0f172a !important;
+    }
+
+    /* Middle block: row 1 = [Square Cover] [Title + Status centered vertically], row 2 = [Prev | big Play | Next] */
+    .slot-b-card.exp-widget-node > .radio-hero {
+      display: grid !important;
+      grid-template-columns: auto minmax(0, 1fr) !important;
+      grid-template-rows: auto auto !important;
+      align-items: center !important;
+      align-content: center !important;
+      column-gap: 14px !important;
+      row-gap: 12px !important;
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      width: 100% !important;
+      height: auto !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    .slot-b-card.exp-widget-node > .radio-hero::after,
+    .slot-b-card.exp-widget-node > .radio-hero::before {
+      content: none !important;
+      display: none !important;
+    }
+
+    /* Cover on LEFT */
+    .slot-b-card.exp-widget-node #radio-cover {
+      grid-column: 1 !important;
+      grid-row: 1 !important;
+      position: relative !important;
+      inset: auto !important;
+      width: clamp(58px, 28cqh, 86px) !important;
+      height: clamp(58px, 28cqh, 86px) !important;
+      border-radius: 18px !important;
+      overflow: hidden !important;
+      background: linear-gradient(145deg, #27272a, #18181b) !important;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32) !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      mask-image: none !important;
+      -webkit-mask-image: none !important;
+      opacity: 1 !important;
+    }
+    .slot-b-card.exp-widget-node #radio-cover img {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      padding: 0 !important;
+      opacity: 1 !important;
+    }
+
+    /* Unwrap right col so info sits in col 2 row 1 and controls center across cols 1-2 row 2 */
+    .slot-b-card.exp-widget-node .radio-right-col {
+      display: contents !important;
+    }
+    .slot-b-card.exp-widget-node .radio-hero-info {
+      grid-column: 2 !important;
+      grid-row: 1 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: center !important;
+      align-items: flex-start !important;
+      gap: 3px !important;
+      min-width: 0 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      opacity: 1 !important;
+    }
+    .slot-b-card.exp-widget-node #radio-current-name {
+      font-size: clamp(17px, min(7.2cqw, 12cqh), 24px) !important;
+      font-weight: 800 !important;
+      line-height: 1.15 !important;
+      color: #ffffff !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      max-width: 100% !important;
+      order: 1 !important;
+      opacity: 1 !important;
+    }
+    body:not(.dark-theme) .slot-b-card.exp-widget-node #radio-current-name {
+      color: #0f172a !important;
+    }
+    .slot-b-card.exp-widget-node .radio-live-row {
+      order: 2 !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      opacity: 1 !important;
+    }
+    .slot-b-card.exp-widget-node #radio-status {
+      font-size: clamp(12px, 5cqh, 14px) !important;
+      font-weight: 600 !important;
+      color: #cbd5e1 !important;
+      text-transform: none !important;
+      letter-spacing: 0 !important;
+      opacity: 1 !important;
+    }
+    body:not(.dark-theme) .slot-b-card.exp-widget-node #radio-status {
+      color: #475569 !important;
+    }
+
+    /* Centered 3 circular buttons: Prev | BIG PLAY | Next */
+    .slot-b-card.exp-widget-node .radio-controls {
+      grid-column: 1 / -1 !important;
+      grid-row: 2 !important;
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: clamp(14px, 6cqw, 28px) !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      opacity: 1 !important;
+    }
+    .slot-b-card.exp-widget-node #btn-radio-prev { order: 1 !important; }
+    .slot-b-card.exp-widget-node #btn-radio-toggle { order: 2 !important; }
+    .slot-b-card.exp-widget-node #btn-radio-next { order: 3 !important; }
+
+    .slot-b-card.exp-widget-node .radio-step-btn {
+      width: clamp(40px, 22cqh, 52px) !important;
+      height: clamp(40px, 22cqh, 52px) !important;
+      border-radius: 50% !important;
+      background: #334155 !important;
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      color: #ffffff !important;
+      opacity: 1 !important;
+      flex-shrink: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    body:not(.dark-theme) .slot-b-card.exp-widget-node .radio-step-btn {
+      background: #ffffff !important;
+      border-color: rgba(15, 23, 42, 0.16) !important;
+      color: #0f172a !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.10) !important;
+    }
+    .slot-b-card.exp-widget-node #btn-radio-toggle.radio-play-btn {
+      width: clamp(54px, 28cqh, 68px) !important;
+      min-width: clamp(54px, 28cqh, 68px) !important;
+      height: clamp(54px, 28cqh, 68px) !important;
+      border-radius: 50% !important;
+      background: #4f46e5 !important;
+      border: none !important;
+      color: #ffffff !important;
+      box-shadow: 0 8px 24px rgba(79, 70, 229, 0.45) !important;
+      opacity: 1 !important;
+      flex-shrink: 0 !important;
+    }
+
+    /* Full-width sleek volume slider pinned at the very bottom */
+    .slot-b-card.exp-widget-node > .radio-vol-row {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      width: 100% !important;
+      flex: 0 0 auto !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      opacity: 1 !important;
+    }
+    .slot-b-card.exp-widget-node #radio-vol-slider {
+      flex: 1 1 auto !important;
+      width: 100% !important;
+      height: 4px !important;
+      accent-color: #ffffff !important;
+      opacity: 1 !important;
+    }
+    body:not(.dark-theme) .slot-b-card.exp-widget-node #radio-vol-slider {
+      accent-color: #4f46e5 !important;
+    }
+
+
+    /* === ROCK-SOLID Z-INDEX HIERARCHY: SEARCH SUGGESTIONS ALWAYS ABOVE ALL WIDGETS === */
+    .exp-widget-node {
+      z-index: 300 !important;
+    }
+    .exp-widget-node.exp-dragging,
+    .exp-widget-node.exp-resizing {
+      z-index: 1100 !important;
+    }
+    .search-box.exp-widget-node {
+      z-index: 950 !important;
+      overflow: visible !important;
+    }
+    .search-box.exp-widget-node:focus-within,
+    .search-box.exp-widget-node.exp-sugg-open {
+      z-index: 1350 !important;
+    }
+    .search-box.exp-widget-node #suggestions {
+      z-index: 1380 !important;
+      background: rgba(16, 22, 34, 0.97) !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55) !important;
+    }
+    body:not(.dark-theme) .search-box.exp-widget-node #suggestions {
+      background: rgba(255, 255, 255, 0.98) !important;
+      border: 1px solid rgba(15, 23, 42, 0.14) !important;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18) !important;
+    }
+    .modal-overlay, .dialer-overlay, .rem-alert-overlay, .screensaver {
+      z-index: 1500 !important;
+    }
+    #virtual-kb {
+      z-index: 1700 !important;
+    }
+
+
+    /* Red snap ghost when target cells overlap another widget */
+    #exp-snap-ghost.exp-blocked {
+      border-color: #ef4444 !important;
+      background: rgba(239, 68, 68, 0.26) !important;
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.18) !important;
+    }
+
   </style>
 </head>
 <body>
@@ -8308,9 +8588,21 @@
     if (e.touches && e.touches.length) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
     return { x: e.clientX, y: e.clientY };
   }
-  function showGhost(snap, m) {
+  function collidesAny(cand, ignoreId) {
+    return WIDGET_MAP.some(function(meta) {
+      if (meta.id === ignoreId) return false;
+      const other = state.items[meta.id];
+      if (!other || other.hidden) return false;
+      const overlapX = cand.c < other.c + other.w && cand.c + cand.w > other.c;
+      const overlapY = cand.r < other.r + other.h && cand.r + cand.h > other.r;
+      return overlapX && overlapY;
+    });
+  }
+
+  function showGhost(snap, m, blocked) {
     const px = cellToPx(snap, m);
     ghost.style.display = 'block';
+    ghost.classList.toggle('exp-blocked', !!blocked);
     ghost.style.left = px.left + 'px';
     ghost.style.top = px.top + 'px';
     ghost.style.width = px.width + 'px';
@@ -8349,8 +8641,10 @@
         h: activeOp.startItem.h
       };
       clamp(next, activeOp.meta, m.cols, m.rows);
+      const blocked = collidesAny(next, activeOp.meta.id);
       activeOp.snap = next;
-      showGhost(next, m);
+      activeOp.blocked = blocked;
+      showGhost(next, m, blocked);
     } else {
       const nw = activeOp.meta.fixedW ? activeOp.startPx.width : Math.max(90, activeOp.startPx.width + dx);
       const nh = activeOp.meta.fixedH ? activeOp.startPx.height : Math.max(64, activeOp.startPx.height + dy);
@@ -8363,15 +8657,22 @@
         h: Math.round((nh + m.gap) / stepY)
       };
       clamp(next, activeOp.meta, m.cols, m.rows);
+      const blocked = collidesAny(next, activeOp.meta.id);
       activeOp.snap = next;
-      showGhost(next, m);
+      activeOp.blocked = blocked;
+      showGhost(next, m, blocked);
     }
   }
   function endOp() {
     if (!activeOp) return;
     const it = state.items[activeOp.meta.id];
-    it.c = activeOp.snap.c; it.r = activeOp.snap.r; it.w = activeOp.snap.w; it.h = activeOp.snap.h;
+    if (!activeOp.blocked) {
+      it.c = activeOp.snap.c; it.r = activeOp.snap.r; it.w = activeOp.snap.w; it.h = activeOp.snap.h;
+    } else {
+      it.c = activeOp.startItem.c; it.r = activeOp.startItem.r; it.w = activeOp.startItem.w; it.h = activeOp.startItem.h;
+    }
     activeOp.el.classList.remove('exp-dragging', 'exp-resizing');
+    ghost.classList.remove('exp-blocked');
     ghost.style.display = 'none';
     activeOp = null;
     save();
@@ -8463,23 +8764,18 @@
       const spacer = document.createElement('div');
       spacer.className = 'exp-p-spacer';
 
-      const micBtn = document.createElement('button');
-      micBtn.type = 'button';
-      micBtn.id = 'exp-btn-player-mic';
-      micBtn.className = 'exp-p-icon-btn';
-      micBtn.title = 'Голосовой поиск / команды';
-      micBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>';
-      micBtn.onclick = function(e) {
-        e.stopPropagation();
-        const v = document.getElementById('btn-voice-search');
-        if (v) v.click();
-      };
-
       topRow.appendChild(listBtn);
-      topRow.appendChild(spacer);
-      topRow.appendChild(micBtn);
 
-      // Auto-close station picker after tapping a station
+          // Put volume slider row cleanly at the very bottom of the player card (like screenshot 22.32.29)
+      const volRow = card.querySelector('.radio-vol-row');
+      if (volRow && volRow.parentElement !== card) {
+        card.appendChild(volRow);
+      }
+      // Always hide mic button if somehow present
+      const oldMicEl = document.getElementById('exp-btn-player-mic');
+      if (oldMicEl) oldMicEl.remove();
+
+        // Auto-close station picker after tapping a station
       const stGrid = document.getElementById('radio-stations');
       if (stGrid) {
         stGrid.addEventListener('click', function(e) {
@@ -8507,6 +8803,7 @@
     }
     if (addr && sBox) {
       addr.addEventListener('focus', function() {
+        if (sBox.parentElement === document.body) document.body.appendChild(sBox);
         sBox.classList.add('exp-sugg-open');
         const isBottom = sBox.classList.contains('drop-up');
         document.body.classList.toggle('exp-kb-top', isBottom);
