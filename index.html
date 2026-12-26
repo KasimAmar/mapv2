@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#090c12">
+  <title>Deepal S05 — Экспериментальная сетка виджетов</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <style>
+    :root {
+      --bg-base: #090c12;
+      --bg-card: rgba(18, 22, 31, 0.78);
+      --bg-card-strong: rgba(15, 19, 28, 0.90);
+      --border-card: rgba(255, 255, 255, 0.14);
+      --text-main: #f3f5f8;
+      --text-muted: rgba(226, 232, 240, 0.68);
+      --accent: #1a8cff;
+      --accent-soft: rgba(26, 140, 255, 0.22);
+      --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.42);
+      --dock-w: 78px;
+      --gap: 12px;
+      --radius: 22px;
+      --grid-cols: 12;
+      --grid-rows: 6;
+    }
+
+    body.light-theme {
+      --bg-base: #e8eef6;
+      --bg-card: rgba(255, 255, 255, 0.80);
+      --bg-card-strong: rgba(255, 255, 255, 0.92);
+      --border-card: rgba(15, 23, 42, 0.12);
+      --text-main: #0f172a;
+      --text-muted: rgba(15, 23, 42, 0.62);
+      --shadow-card: 0 10px 28px rgba(15, 23, 42, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    /* Full-screen OpenStreetMap background */
+    #map {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: var(--bg-base);
+    }
+    body:not(.light-theme) .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(94%) saturate(80%);
+    }
+    .leaflet-control-attribution {
+      font-size: 9px !important;
+      background: rgba(10, 14, 22, 0.55) !important;
+      color: rgba(255, 255, 255, 0.55) !important;
+      border-radius: 8px 0 0 0;
+    }
+    .leaflet-control-attribution a { color: rgba(255, 255, 255, 0.72) !important; }
+    .leaflet-control-zoom { display: none !important; }
+
+    /* Left floating dock sidebar */
+    .sidebar {
+      position: fixed;
+      top: var(--gap);
+      bottom: var(--gap);
+      left: var(--gap);
+      width: var(--dock-w);
+      z-index: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-radius: 26px;
+      background: var(--bg-card-strong);
+      border: 1px solid var(--border-card);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: var(--shadow-card);
+    }
+
+    .dock-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dock-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    body.light-theme .dock-btn {
+      background: rgba(15, 23, 42, 0.06);
+      border-color: rgba(15, 23, 42, 0.08);
+    }
+    .dock-btn:active { transform: scale(0.92); }
+    .dock-btn.active {
+      background: var(--accent);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(26, 140, 255, 0.45);
+    }
+    .dock-btn svg { width: 24px; height: 24px; }
+
+    /* Workspace grid area right of sidebar */
+    .grid-stage {
+      position: fixed;
+      top: var(--gap);
+      bottom: var(--gap);
+      left: calc(var(--dock-w) + var(--gap) * 2);
+      right: var(--gap);
+      z-index: 200;
+      pointer-events: none; /* Let map pan/zoom everywhere between widgets! */
+    }
+
+    /* Alignment grid overlay (visible only in edit mode) */
+    .grid-lines {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+      grid-template-rows: repeat(var(--grid-rows), minmax(0, 1fr));
+      gap: var(--gap);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+    body.edit-mode .grid-lines {
+      opacity: 1;
+    }
+    .grid-cell {
+      border-radius: 16px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.22);
+      background: rgba(10, 16, 26, 0.22);
+    }
+    body.light-theme .grid-cell {
+      border-color: rgba(15, 23, 42, 0.20);
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    /* Magnetic snap ghost preview */
+    #snap-ghost {
+      position: absolute;
+      border-radius: var(--radius);
+      border: 2.5px solid var(--accent);
+      background: rgba(26, 140, 255, 0.22);
+      box-shadow: 0 0 0 4px rgba(26, 140, 255, 0.16);
+      display: none;
+      z-index: 250;
+      pointer-events: none;
+      transition: left 0.08s ease, top 0.08s ease, width 0.08s ease, height 0.08s ease;
+    }
+
+    /* Floating widgets */
+    .widget {
+      position: absolute;
+      border-radius: var(--radius);
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: var(--shadow-card);
+      pointer-events: auto;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      z-index: 300;
+      transition: left 0.18s cubic-bezier(.22,.8,.28,1),
+                  top 0.18s cubic-bezier(.22,.8,.28,1),
+                  width 0.18s cubic-bezier(.22,.8,.28,1),
+                  height 0.18s cubic-bezier(.22,.8,.28,1),
+                  border-color 0.18s ease,
+                  box-shadow 0.18s ease;
+      container-type: size;
+    }
+    .widget.dragging,
+    .widget.resizing {
+      transition: none !important;
+      z-index: 450 !important;
+      border-color: var(--accent) !important;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55), 0 0 0 3px var(--accent-soft) !important;
+    }
+    body.edit-mode .widget {
+      border: 1.5px solid rgba(26, 140, 255, 0.55);
+      cursor: grab;
+      touch-action: none;
+    }
+    body.edit-mode .widget:active { cursor: grabbing; }
+    body.edit-mode .widget .widget-body {
+      pointer-events: none; /* Drag anywhere on widget in edit mode */
+    }
+
+    .widget-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    /* Edit controls shown only in edit mode */
+    .widget-edit-badge,
+    .widget-hide-btn,
+    .widget-resize-handle {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease;
+    }
+    body.edit-mode .widget-edit-badge,
+    body.edit-mode .widget-hide-btn,
+    body.edit-mode .widget-resize-handle {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .widget-edit-badge {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      z-index: 20;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: rgba(26, 140, 255, 0.90);
+      color: #fff;
+      pointer-events: none;
+    }
+    .widget-hide-btn {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      z-index: 25;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .widget-resize-handle {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      z-index: 25;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px 4px 18px 4px;
+      background: rgba(26, 140, 255, 0.90);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: nwse-resize;
+      touch-action: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Floating Edit Mode Toolbar */
+    .edit-toolbar {
+      position: fixed;
+      top: var(--gap);
+      left: 50%;
+      transform: translate(-50%, -120%);
+      z-index: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 99px;
+      background: rgba(15, 20, 30, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+      color: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.24s cubic-bezier(.22,.8,.28,1), opacity 0.2s ease;
+    }
+    body.edit-mode .edit-toolbar {
+      transform: translate(-50%, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .tb-btn {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 99px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tb-btn:active { transform: scale(0.95); }
+    .tb-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .tb-btn.active {
+      background: rgba(26, 140, 255, 0.28);
+      border-color: var(--accent);
+      color: #93c5fd;
+    }
+    .tb-sep {
+      width: 1px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+    .hidden-dock {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      max-width: 36vw;
+    }
+
+    /* Widget Content Styling (container-query responsive!) */
+    /* Clock */
+    .clock-wrap {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+    }
+    .clock-time {
+      font-size: clamp(28px, min(26cqw, 52cqh), 120px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .clock-date {
+      font-size: clamp(11px, min(7.5cqw, 14cqh), 24px);
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: capitalize;
+    }
+
+    /* Weather */
+    .weather-wrap {
+      justify-content: space-between;
+      background: linear-gradient(155deg, rgba(22, 30, 52, 0.45), rgba(30, 64, 175, 0.24));
+    }
+    body.light-theme .weather-wrap {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.45), rgba(191, 219, 254, 0.55));
+    }
+    .weather-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .weather-temp {
+      font-size: clamp(26px, min(24cqw, 44cqh), 84px);
+      font-weight: 800;
+      line-height: 1;
+    }
+    .weather-ico {
+      font-size: clamp(26px, min(22cqw, 36cqh), 64px);
+      line-height: 1;
+    }
+    .weather-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .weather-city {
+      font-size: clamp(12px, min(9cqw, 15cqh), 24px);
+      font-weight: 700;
+    }
+    .weather-desc {
+      font-size: clamp(11px, min(7.5cqw, 12cqh), 18px);
+      color: var(--text-muted);
+    }
+
+    /* Radio / Media Player */
+    .player-wrap {
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px !important;
+    }
+    .player-stations {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .st-pill {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border-radius: 99px;
+      padding: 5px 6px;
+      font-size: clamp(10px, 4.2cqw, 13px);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    body.light-theme .st-pill {
+      background: rgba(255, 255, 255, 0.9);
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+    .st-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .player-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: auto;
+    }
+    .player-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .player-status {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .player-title {
+      font-size: clamp(14px, min(9cqw, 16cqh), 26px);
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .p-btn {
+      width: clamp(36px, 24cqh, 54px);
+      height: clamp(36px, 24cqh, 54px);
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    body.light-theme .p-btn {
+      background: rgba(15, 23, 42, 0.08);
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+    .p-btn.play {
+      width: clamp(48px, 32cqh, 74px);
+      border-radius: 18px;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .player-vol {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 6px;
+    }
+
+    /* Speed widget */
+    .speed-wrap {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 2px;
+    }
+    .speed-val {
+      font-size: clamp(28px, min(32cqw, 56cqh), 96px);
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+    .speed-unit {
+      font-size: clamp(11px, 10cqw, 16px);
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    /* Contacts */
+    .contacts-wrap {
+      justify-content: center;
+    }
+    .contacts-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      align-items: center;
+      height: 100%;
+    }
+    .c-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .c-ava {
+      width: clamp(34px, min(20cqw, 46cqh), 64px);
+      height: clamp(34px, min(20cqw, 46cqh), 64px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: clamp(14px, min(9cqw, 22cqh), 26px);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+    }
+    .c-name {
+      font-size: clamp(10px, 5cqw, 13px);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* Quick Apps */
+    .apps-wrap {
+      justify-content: center;
+    }
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      height: 100%;
+      align-items: stretch;
+    }
+    .a-btn {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 6px;
+      min-width: 0;
+    }
+    body.light-theme .a-btn {
+      background: rgba(255, 255, 255, 0.9);
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+    .a-ico {
+      width: clamp(30px, 42cqh, 54px);
+      height: clamp(30px, 42cqh, 54px);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: clamp(13px, 18cqh, 20px);
+    }
+    .a-lbl {
+      font-size: clamp(10px, 4cqw, 13px);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* Map quick zoom pill bottom-center when locked */
+    .map-hint {
+      position: fixed;
+      bottom: var(--gap);
+      right: calc(var(--gap) + 8px);
+      z-index: 500;
+      display: flex;
+      gap: 6px;
+    }
+    .map-mini-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid var(--border-card);
+      background: var(--bg-card-strong);
+      color: var(--text-main);
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: var(--shadow-card);
+    }
+
+    @media (min-width: 2200px) {
+      :root { --dock-w: 98px; --gap: 16px; --radius: 28px; }
+      .dock-btn { width: 68px; height: 68px; border-radius: 20px; }
+      .dock-btn svg { width: 32px; height: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <aside class="sidebar">
+    <div class="dock-group">
+      <button class="dock-btn active" id="btn-edit-grid" title="Редактировать сетку виджетов">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      </button>
+      <button class="dock-btn" id="btn-yt" title="YouTube" onclick="window.open('https://m.youtube.com','_blank')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.8 8s-.2-1.4-.8-2c-.8-.8-1.6-.8-2-.9C16.2 4.9 12 4.9 12 4.9s-4.2 0-7 .2c-.4 0-1.2.1-2 .9-.6.6-.8 2-.8 2S2 9.6 2 11.2v1.5c0 1.6.2 3.2.2 3.2s.2 1.4.8 2c.8.8 1.8.8 2.2.9 1.6.2 6.8.2 6.8.2s4.2 0 7-.2c.4-.1 1.2-.1 2-.9.6-.6.8-2 .8-2s.2-1.6.2-3.2v-1.5C22 9.6 21.8 8 21.8 8zM10 15V9l5.2 3L10 15z"/></svg>
+      </button>
+      <button class="dock-btn" title="Яндекс Карты" onclick="window.open('https://yandex.ru/maps','_blank')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+      </button>
+      <button class="dock-btn" title="Телефон">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      </button>
+      <button class="dock-btn" title="Календарь / Заметки">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </button>
+    </div>
+
+    <div class="dock-group">
+      <button class="dock-btn" id="btn-theme" title="Сменить тему">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button class="dock-btn" id="btn-locate" title="Моё положение">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+      </button>
+      <button class="dock-btn" id="btn-fullscreen" title="На весь экран">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <div class="edit-toolbar" id="edit-toolbar">
+    <button class="tb-btn" data-density="12x6" id="den-12x6">12×6</button>
+    <button class="tb-btn" data-density="16x8" id="den-16x8">16×8</button>
+    <div class="tb-sep"></div>
+    <div class="hidden-dock" id="hidden-dock"></div>
+    <button class="tb-btn" id="btn-reset-grid">Сбросить</button>
+    <button class="tb-btn primary" id="btn-done-grid">Готово</button>
+  </div>
+
+  <div class="grid-stage" id="grid-stage">
+    <div class="grid-lines" id="grid-lines"></div>
+    <div id="snap-ghost"></div>
+
+    <!-- Clock widget -->
+    <div class="widget" data-id="clock">
+      <span class="widget-edit-badge">Часы</span>
+      <button class="widget-hide-btn" title="Скрыть">×</button>
+      <div class="widget-body clock-wrap">
+        <div class="clock-time" id="clock-time">12:00</div>
+        <div class="clock-date" id="clock-date">суббота, 26 декабря</div>
+      </div>
+      <div class="widget-resize-handle">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4L4 12M12 8L8 12"/></svg>
+      </div>
+    </div>
+
+    <!-- Speed widget -->
+    <div class="widget" data-id="speed">
+      <span class="widget-edit-badge">Скорость</span>
+      <button class="widget-hide-btn" title="Скрыть">×</button>
+      <div class="widget-body speed-wrap">
+        <div class="speed-val" id="speed-val">0</div>
+        <div class="speed-unit">КМ/Ч</div>
+      </div>
+      <div class="widget-resize-handle">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4L4 12M12 8L8 12"/></svg>
+      </div>
+    </div>
+
+    <!-- Weather widget -->
+    <div class="widget" data-id="weather">
+      <span class="widget-edit-badge">Погода</span>
+      <button class="widget-hide-btn" title="Скрыть">×</button>
+      <div class="widget-body weather-wrap">
+        <div class="weather-top">
+          <div class="weather-temp" id="w-temp">+2°</div>
+          <div class="weather-ico" id="w-ico">⛅</div>
+        </div>
+        <div class="weather-meta">
+          <div class="weather-city" id="w-city">Минск</div>
+          <div class="weather-desc" id="w-desc">Облачно · без осадков</div>
+        </div>
+      </div>
+      <div class="widget-resize-handle">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4L4 12M12 8L8 12"/></svg>
+      </div>
+    </div>
+
+    <!-- Player / Radio widget -->
+    <div class="widget" data-id="player">
+      <span class="widget-edit-badge">Радио / Плеер</span>
+      <button class="widget-hide-btn" title="Скрыть">×</button>
+      <div class="widget-body player-wrap">
+        <div class="player-stations" id="st-pills"></div>
+        <div class="player-main">
+          <div class="player-info">
+            <div class="player-status" id="st-status">Пауза</div>
+            <div class="player-title" id="st-title">Новое Радио</div>
+          </div>
+          <div class="player-controls">
+            <button class="p-btn" id="st-prev" title="Предыдущая">⏮</button>
+            <button class="p-btn play" id="st-play" title="Играть / Пауза">▶</button>
+            <button class="p-btn" id="st-next" title="Следующая">⏭</button>
+          </div>
+        </div>
+        <input type="range" class="player-vol" id="st-vol" min="0" max="100" value="80">
+      </div>
+      <div class="widget-resize-handle">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4L4 12M12 8L8 12"/></svg>
+      </div>
+    </div>
+
+    <!-- Contacts widget -->
+    <div class="widget" data-id="contacts">
+      <span class="widget-edit-badge">Контакты</span>
+      <button class="widget-hide-btn" title="Скрыть">×</button>
+      <div class="widget-body contacts-wrap">
+        <div class="contacts-grid">
+          <div class="c-item"><div class="c-ava" style="background:linear-gradient(135deg,#22c55e,#15803d)">А</div><span class="c-name">Андрей</span></div>
+          <div class="c-item"><div class="c-ava" style="background:linear-gradient(135deg,#f59e0b,#b45309)">П</div><span class="c-name">Петя</span></div>
+          <div class="c-item"><div class="c-ava" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)">К</div><span class="c-name">Костя</span></div>
+          <div class="c-item"><div class="c-ava" style="background:linear-gradient(135deg,#a855f7,#7e22ce)">Н</div><span class="c-name">Николаевич</span></div>
+        </div>
+      </div>
+      <div class="widget-resize-handle">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4L4 12M12 8L8 12"/></svg>
+      </div>
+    </div>
+
+    <!-- Apps widget -->
+    <div class="widget" data-id="apps">
+      <span class="widget-edit-badge">Приложения</span>
+      <button class="widget-hide-btn" title="Скрыть">×</button>
+      <div class="widget-body apps-wrap">
+        <div class="apps-grid">
+          <button class="a-btn" onclick="window.open('https://music.yandex.ru','_blank')">
+            <div class="a-ico" style="background:linear-gradient(135deg,#c084fc,#7c3aed)">Я</div>
+            <span class="a-lbl">Яндекс</span>
+          </button>
+          <button class="a-btn" onclick="window.open('https://vkvideo.ru','_blank')">
+            <div class="a-ico" style="background:linear-gradient(135deg,#60a5fa,#2563eb)">VK</div>
+            <span class="a-lbl">VK Видео</span>
+          </button>
+          <button class="a-btn" onclick="window.open('https://hd.kinopoisk.ru','_blank')">
+            <div class="a-ico" style="background:linear-gradient(135deg,#34d399,#059669)">КП</div>
+            <span class="a-lbl">Кинопоиск</span>
+          </button>
+        </div>
+      </div>
+      <div class="widget-resize-handle">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4L4 12M12 8L8 12"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="map-hint">
+    <button class="map-mini-btn" id="btn-zoom-in" title="Приблизить">+</button>
+    <button class="map-mini-btn" id="btn-zoom-out" title="Отдалить">−</button>
+  </div>
+
+  <script>
+    (function() {
+      const STORAGE_KEY = 'deepal_exp_grid_v1';
+      const DENSITIES = {
+        '12x6': { cols: 12, rows: 6 },
+        '16x8': { cols: 16, rows: 8 }
+      };
+      const LABELS = {
+        clock: 'Часы',
+        speed: 'Скорость',
+        weather: 'Погода',
+        player: 'Радио',
+        contacts: 'Контакты',
+        apps: 'Приложения'
+      };
+      const MIN_SPANS = {
+        clock: { c: 2, r: 1 },
+        speed: { c: 2, r: 1 },
+        weather: { c: 2, r: 1 },
+        player: { c: 3, r: 2 },
+        contacts: { c: 3, r: 1 },
+        apps: { c: 3, r: 1 }
+      };
+
+      function getDefaults(density) {
+        if (density === '16x8') {
+          return {
+            density: '16x8',
+            items: {
+              clock:    { c: 0,  r: 0, w: 3, h: 2, hidden: false },
+              speed:    { c: 3,  r: 0, w: 2, h: 2, hidden: false },
+              weather:  { c: 12, r: 0, w: 4, h: 2, hidden: false },
+              player:   { c: 11, r: 5, w: 5, h: 3, hidden: false },
+              contacts: { c: 0,  r: 6, w: 5, h: 2, hidden: false },
+              apps:     { c: 12, r: 2, w: 4, h: 2, hidden: true }
+            }
+          };
+        }
+        return {
+          density: '12x6',
+          items: {
+            clock:    { c: 0, r: 0, w: 3, h: 2, hidden: false },
+            speed:    { c: 0, r: 2, w: 2, h: 1, hidden: false },
+            weather:  { c: 9, r: 0, w: 3, h: 2, hidden: false },
+            player:   { c: 8, r: 4, w: 4, h: 2, hidden: false },
+            contacts: { c: 0, r: 5, w: 4, h: 1, hidden: false },
+            apps:     { c: 9, r: 2, w: 3, h: 1, hidden: false }
+          }
+        };
+      }
+
+      let state = loadState();
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.items && DENSITIES[parsed.density]) return parsed;
+          }
+        } catch (e) {}
+        return getDefaults('12x6');
+      }
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      const stage = document.getElementById('grid-stage');
+      const gridLines = document.getElementById('grid-lines');
+      const ghost = document.getElementById('snap-ghost');
+      const hiddenDock = document.getElementById('hidden-dock');
+      const btnEdit = document.getElementById('btn-edit-grid');
+      const btnDone = document.getElementById('btn-done-grid');
+      const btnReset = document.getElementById('btn-reset-grid');
+
+      function getGap() {
+        return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gap')) || 12;
+      }
+
+      function getCellMetrics() {
+        const d = DENSITIES[state.density];
+        const gap = getGap();
+        const rect = stage.getBoundingClientRect();
+        const cw = (rect.width - gap * (d.cols - 1)) / d.cols;
+        const ch = (rect.height - gap * (d.rows - 1)) / d.rows;
+        return { cols: d.cols, rows: d.rows, gap, cw, ch, rect };
+      }
+
+      function cellToPx(item, m) {
+        return {
+          left: item.c * (m.cw + m.gap),
+          top: item.r * (m.ch + m.gap),
+          width: item.w * m.cw + (item.w - 1) * m.gap,
+          height: item.h * m.ch + (item.h - 1) * m.gap
+        };
+      }
+
+      function clampItem(item, id, cols, rows) {
+        const min = MIN_SPANS[id] || { c: 2, r: 1 };
+        item.w = Math.max(min.c, Math.min(cols, Math.round(item.w)));
+        item.h = Math.max(min.r, Math.min(rows, Math.round(item.h)));
+        item.c = Math.max(0, Math.min(cols - item.w, Math.round(item.c)));
+        item.r = Math.max(0, Math.min(rows - item.h, Math.round(item.r)));
+      }
+
+      function renderGridLines() {
+        const d = DENSITIES[state.density];
+        document.documentElement.style.setProperty('--grid-cols', d.cols);
+        document.documentElement.style.setProperty('--grid-rows', d.rows);
+        gridLines.innerHTML = '';
+        const total = d.cols * d.rows;
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < total; i++) {
+          const cell = document.createElement('div');
+          cell.className = 'grid-cell';
+          frag.appendChild(cell);
+        }
+        gridLines.appendChild(frag);
+        document.getElementById('den-12x6').classList.toggle('active', state.density === '12x6');
+        document.getElementById('den-16x8').classList.toggle('active', state.density === '16x8');
+      }
+
+      function renderHiddenDock() {
+        hiddenDock.innerHTML = '';
+        Object.keys(state.items).forEach(function(id) {
+          if (state.items[id].hidden) {
+            const b = document.createElement('button');
+            b.className = 'tb-btn';
+            b.textContent = '+ ' + (LABELS[id] || id);
+            b.onclick = function() {
+              state.items[id].hidden = false;
+              saveState();
+              layoutWidgets();
+              renderHiddenDock();
+            };
+            hiddenDock.appendChild(b);
+          }
+        });
+      }
+
+      function layoutWidgets() {
+        const m = getCellMetrics();
+        document.querySelectorAll('.widget').forEach(function(el) {
+          const id = el.dataset.id;
+          const item = state.items[id];
+          if (!item) return;
+          clampItem(item, id, m.cols, m.rows);
+          if (item.hidden) {
+            el.style.display = 'none';
+            return;
+          }
+          el.style.display = 'flex';
+          const px = cellToPx(item, m);
+          el.style.left = px.left + 'px';
+          el.style.top = px.top + 'px';
+          el.style.width = px.width + 'px';
+          el.style.height = px.height + 'px';
+        });
+      }
+
+      // Edit mode toggle
+      let editMode = false;
+      function setEditMode(on) {
+        editMode = on;
+        document.body.classList.toggle('edit-mode', on);
+        btnEdit.classList.toggle('active', on);
+        if (!on) ghost.style.display = 'none';
+      }
+      setEditMode(false);
+      btnEdit.onclick = function() { setEditMode(!editMode); };
+      btnDone.onclick = function() { setEditMode(false); };
+      btnReset.onclick = function() {
+        state = getDefaults(state.density);
+        saveState();
+        renderGridLines();
+        layoutWidgets();
+        renderHiddenDock();
+      };
+
+      ['12x6', '16x8'].forEach(function(den) {
+        document.getElementById('den-' + den).onclick = function() {
+          if (state.density === den) return;
+          const oldD = DENSITIES[state.density];
+          const newD = DENSITIES[den];
+          const sx = newD.cols / oldD.cols;
+          const sy = newD.rows / oldD.rows;
+          state.density = den;
+          Object.keys(state.items).forEach(function(id) {
+            const it = state.items[id];
+            it.c = Math.round(it.c * sx);
+            it.r = Math.round(it.r * sy);
+            it.w = Math.round(it.w * sx);
+            it.h = Math.round(it.h * sy);
+            clampItem(it, id, newD.cols, newD.rows);
+          });
+          saveState();
+          renderGridLines();
+          layoutWidgets();
+        };
+      });
+
+      // Drag & Resize pointer logic (works with touch & mouse)
+      let activeOp = null;
+
+      document.querySelectorAll('.widget').forEach(function(el) {
+        const id = el.dataset.id;
+        const hideBtn = el.querySelector('.widget-hide-btn');
+        const resizeHandle = el.querySelector('.widget-resize-handle');
+
+        hideBtn.addEventListener('pointerdown', function(e) { e.stopPropagation(); });
+        hideBtn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          state.items[id].hidden = true;
+          saveState();
+          layoutWidgets();
+          renderHiddenDock();
+        });
+
+        resizeHandle.addEventListener('pointerdown', function(e) {
+          if (!editMode) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const m = getCellMetrics();
+          const startItem = Object.assign({}, state.items[id]);
+          const startPx = cellToPx(startItem, m);
+          activeOp = {
+            type: 'resize', el, id, m, startItem, startPx,
+            startX: e.clientX, startY: e.clientY,
+            snap: Object.assign({}, startItem)
+          };
+          el.classList.add('resizing');
+          el.setPointerCapture(e.pointerId);
+          showGhost(activeOp.snap, m);
+        });
+
+        el.addEventListener('pointerdown', function(e) {
+          if (!editMode || e.target.closest('.widget-resize-handle') || e.target.closest('.widget-hide-btn')) return;
+          e.preventDefault();
+          const m = getCellMetrics();
+          const startItem = Object.assign({}, state.items[id]);
+          const startPx = cellToPx(startItem, m);
+          activeOp = {
+            type: 'drag', el, id, m, startItem, startPx,
+            startX: e.clientX, startY: e.clientY,
+            snap: Object.assign({}, startItem)
+          };
+          el.classList.add('dragging');
+          el.setPointerCapture(e.pointerId);
+          showGhost(activeOp.snap, m);
+        });
+
+        el.addEventListener('pointermove', function(e) {
+          if (!activeOp || activeOp.el !== el) return;
+          const dx = e.clientX - activeOp.startX;
+          const dy = e.clientY - activeOp.startY;
+          const m = activeOp.m;
+          const stepX = m.cw + m.gap;
+          const stepY = m.ch + m.gap;
+
+          if (activeOp.type === 'drag') {
+            el.style.left = (activeOp.startPx.left + dx) + 'px';
+            el.style.top = (activeOp.startPx.top + dy) + 'px';
+            const next = {
+              c: Math.round((activeOp.startPx.left + dx) / stepX),
+              r: Math.round((activeOp.startPx.top + dy) / stepY),
+              w: activeOp.startItem.w,
+              h: activeOp.startItem.h
+            };
+            clampItem(next, id, m.cols, m.rows);
+            activeOp.snap = next;
+            showGhost(next, m);
+          } else {
+            const newW = Math.max(80, activeOp.startPx.width + dx);
+            const newH = Math.max(60, activeOp.startPx.height + dy);
+            el.style.width = newW + 'px';
+            el.style.height = newH + 'px';
+            const next = {
+              c: activeOp.startItem.c,
+              r: activeOp.startItem.r,
+              w: Math.round((newW + m.gap) / stepX),
+              h: Math.round((newH + m.gap) / stepY)
+            };
+            clampItem(next, id, m.cols, m.rows);
+            activeOp.snap = next;
+            showGhost(next, m);
+          }
+        });
+
+        function finishOp() {
+          if (!activeOp || activeOp.el !== el) return;
+          const item = state.items[activeOp.id];
+          item.c = activeOp.snap.c;
+          item.r = activeOp.snap.r;
+          item.w = activeOp.snap.w;
+          item.h = activeOp.snap.h;
+          el.classList.remove('dragging', 'resizing');
+          ghost.style.display = 'none';
+          activeOp = null;
+          saveState();
+          layoutWidgets();
+        }
+        el.addEventListener('pointerup', finishOp);
+        el.addEventListener('pointercancel', finishOp);
+      });
+
+      function showGhost(snap, m) {
+        const px = cellToPx(snap, m);
+        ghost.style.display = 'block';
+        ghost.style.left = px.left + 'px';
+        ghost.style.top = px.top + 'px';
+        ghost.style.width = px.width + 'px';
+        ghost.style.height = px.height + 'px';
+      }
+
+      window.addEventListener('resize', function() {
+        layoutWidgets();
+        if (map) map.invalidateSize();
+      });
+
+      // Theme & fullscreen
+      document.getElementById('btn-theme').onclick = function() {
+        document.body.classList.toggle('light-theme');
+      };
+      document.getElementById('btn-fullscreen').onclick = function() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(function(){});
+        } else {
+          document.exitFullscreen && document.exitFullscreen().catch(function(){});
+        }
+      };
+
+      // OpenStreetMap (Leaflet)
+      const map = L.map('map', {
+        center: [53.9006, 27.5590], // Minsk default
+        zoom: 13,
+        zoomControl: false
+      });
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap'
+      }).addTo(map);
+
+      const carMarker = L.circleMarker([53.9006, 27.5590], {
+        radius: 9,
+        fillColor: '#1a8cff',
+        color: '#ffffff',
+        weight: 3,
+        fillOpacity: 1
+      }).addTo(map);
+
+      document.getElementById('btn-zoom-in').onclick = function() { map.zoomIn(); };
+      document.getElementById('btn-zoom-out').onclick = function() { map.zoomOut(); };
+      document.getElementById('btn-locate').onclick = function() {
+        if (!navigator.geolocation) return;
+        navigator.geolocation.getCurrentPosition(function(pos) {
+          const ll = [pos.coords.latitude, pos.coords.longitude];
+          carMarker.setLatLng(ll);
+          map.setView(ll, 15, { animate: true });
+        });
+      };
+
+      // Live GPS speed if available
+      if (navigator.geolocation) {
+        navigator.geolocation.watchPosition(function(pos) {
+          const spd = pos.coords.speed;
+          if (typeof spd === 'number' && !isNaN(spd)) {
+            document.getElementById('speed-val').textContent = Math.max(0, Math.round(spd * 3.6));
+          }
+          carMarker.setLatLng([pos.coords.latitude, pos.coords.longitude]);
+        }, function(){}, { enableHighAccuracy: true });
+      }
+
+      // Live Clock
+      function tickClock() {
+        const now = new Date();
+        document.getElementById('clock-time').textContent =
+          String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        document.getElementById('clock-date').textContent =
+          now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+      }
+      tickClock();
+      setInterval(tickClock, 1000);
+
+      // Radio player with user's exact 6 stations
+      const STATIONS = [
+        { name: 'Новое Радио', url: 'https://icecast-newradio.cdnvideo.ru/newradio3' },
+        { name: 'Европа +',    url: 'https://emgregion.hostingradio.ru:8064/moscow.europaplus.mp3' },
+        { name: 'Ретро FM',    url: 'https://emgregion.hostingradio.ru:8064/moscow.retrofm.mp3' },
+        { name: 'Дорожное',    url: 'https://emgregion.hostingradio.ru:8064/moscow.dorognoe.mp3' },
+        { name: 'Радио 7',     url: 'https://emgregion.hostingradio.ru:8064/moscow.radio7.mp3' },
+        { name: 'Радио Маяк',  url: 'https://icecast-vgtrk.cdnvideo.ru/mayakfm_aac_64kbps' }
+      ];
+      const audio = new Audio();
+      audio.volume = 0.8;
+      let stIdx = 0;
+      let playing = false;
+      const pillsBox = document.getElementById('st-pills');
+      const stTitle = document.getElementById('st-title');
+      const stStatus = document.getElementById('st-status');
+      const stPlay = document.getElementById('st-play');
+
+      function renderStations() {
+        pillsBox.innerHTML = '';
+        STATIONS.forEach(function(st, i) {
+          const b = document.createElement('button');
+          b.className = 'st-pill' + (i === stIdx ? ' active' : '');
+          b.textContent = st.name;
+          b.onclick = function() { playSt(i); };
+          pillsBox.appendChild(b);
+        });
+        stTitle.textContent = STATIONS[stIdx].name;
+      }
+
+      function playSt(i) {
+        stIdx = (i + STATIONS.length) % STATIONS.length;
+        renderStations();
+        stStatus.textContent = 'Подключение...';
+        audio.src = STATIONS[stIdx].url;
+        audio.play().then(function() {
+          playing = true;
+          stStatus.textContent = 'В эфире';
+          stPlay.textContent = '❚❚';
+        }).catch(function() {
+          playing = false;
+          stStatus.textContent = 'Ошибка потока';
+          stPlay.textContent = '▶';
+        });
+      }
+
+      stPlay.onclick = function() {
+        if (playing) {
+          audio.pause();
+          playing = false;
+          stStatus.textContent = 'Пауза';
+          stPlay.textContent = '▶';
+        } else {
+          playSt(stIdx);
+        }
+      };
+      document.getElementById('st-prev').onclick = function() { playSt(stIdx - 1); };
+      document.getElementById('st-next').onclick = function() { playSt(stIdx + 1); };
+      document.getElementById('st-vol').oninput = function() {
+        audio.volume = Math.max(0, Math.min(1, parseInt(this.value, 10) / 100));
+      };
+
+      renderStations();
+      renderGridLines();
+      renderHiddenDock();
+      layoutWidgets();
+    })();
+  </script>
+</body>
+</html>
