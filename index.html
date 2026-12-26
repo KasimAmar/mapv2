@@ -4016,6 +4016,102 @@
       color: #0f172a !important;
     }
 
+
+    /* === FULL-SCREEN GRID (ONLY LEFT SIDEBAR PROTECTED) + SEARCH/ROUTE/MAPTOOLS AS WIDGETS === */
+    #exp-grid-stage {
+      top: var(--exp-gap) !important;
+      bottom: var(--exp-gap) !important;
+      left: calc(var(--exp-dock-w) + var(--exp-gap) * 2) !important;
+      right: var(--exp-gap) !important;
+    }
+
+    #exp-edit-toolbar {
+      position: fixed !important;
+      top: var(--exp-gap) !important;
+      left: 50% !important;
+      right: auto !important;
+      transform: translateX(-50%) !important;
+      z-index: 900 !important;
+    }
+
+    /* Search box as 1-row fixed-height, width-resizable widget */
+    #nav-box > .search-box.exp-widget-node,
+    .search-box.exp-widget-node {
+      margin: 0 !important;
+      transform: none !important;
+      right: auto !important;
+      bottom: auto !important;
+      max-width: none !important;
+      padding: 8px 14px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: center !important;
+      overflow: visible !important; /* allow suggestions dropdown! */
+    }
+    .search-box.exp-widget-node .search-input-row {
+      width: 100% !important;
+    }
+
+    /* Route bottom-bar as 1-row fixed-height, width-resizable widget */
+    #nav-box > .bottom-bar.exp-widget-node,
+    .bottom-bar.exp-widget-node {
+      margin: 0 !important;
+      transform: none !important;
+      right: auto !important;
+      bottom: auto !important;
+      max-width: none !important;
+      padding: 8px 14px !important;
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 10px !important;
+    }
+    .bottom-bar.exp-widget-node .route-stats {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 6px 12px !important;
+      font-size: clamp(11px, 1.5cqw, 14px) !important;
+    }
+
+    /* Unified vertical Map Controls widget (fixed slim 1-col width, height-resizable!) */
+    #exp-map-tools.exp-widget-node {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: space-evenly !important;
+      gap: 6px !important;
+      padding: 8px 4px !important;
+      overflow-y: auto !important;
+      scrollbar-width: none !important;
+    }
+    #exp-map-tools.exp-widget-node::-webkit-scrollbar { display: none !important; }
+    #exp-map-tools .ctrl-btn {
+      width: clamp(36px, 68cqw, 50px) !important;
+      height: clamp(36px, 68cqw, 50px) !important;
+      flex-shrink: 0 !important;
+      border-radius: 14px !important;
+      margin: 0 !important;
+    }
+    /* Keep resize handle neat & visible on slim vertical & 1-row widgets */
+    .exp-widget-node.exp-lock-h .exp-w-resize {
+      cursor: ew-resize !important;
+    }
+    .exp-widget-node.exp-lock-w .exp-w-resize {
+      cursor: ns-resize !important;
+    }
+    /* Keep edit badge tidy on slim/short widgets */
+    #exp-map-tools .exp-w-badge {
+      display: none !important;
+    }
+    body.exp-edit-mode #exp-map-tools.exp-widget-node {
+      padding-top: 38px !important;
+    }
+    body.exp-edit-mode .search-box.exp-widget-node,
+    body.exp-edit-mode .bottom-bar.exp-widget-node {
+      padding-top: 28px !important;
+    }
+
   </style>
 </head>
 <body>
@@ -7791,9 +7887,12 @@
 
 <script id="exp-grid-engine">
 (function() {
-  const STORAGE_KEY = 'deepal_full_grid_v3';
+  const STORAGE_KEY = 'deepal_full_grid_v4';
   const DENSITIES = { '12x6': { cols: 12, rows: 6 }, '16x8': { cols: 16, rows: 8 } };
   const WIDGET_MAP = [
+    { id: 'search',   label: 'Поиск',          sel: '.search-box',          minC: 3, minR: 1, fixedH: 1 },
+    { id: 'route',    label: 'Маршрут',        sel: '.bottom-bar',          minC: 4, minR: 1, fixedH: 1 },
+    { id: 'maptools', label: 'Кнопки карты',   sel: '#exp-map-tools',       minC: 1, minR: 3, fixedW: 1 },
     { id: 'clock',    label: 'Часы',           sel: '#clock-widget-card',   minC: 2, minR: 1 },
     { id: 'speed',    label: 'Скорость',       sel: '#speed-badge',         minC: 2, minR: 1 },
     { id: 'weather',  label: 'Погода',         sel: '#weather-widget-card', minC: 2, minR: 1 },
@@ -7806,22 +7905,28 @@
       return {
         density: '16x8',
         items: {
-          clock:    { c: 0,  r: 0, w: 3, h: 2, hidden: false },
-          speed:    { c: 3,  r: 0, w: 2, h: 2, hidden: false },
-          weather:  { c: 13, r: 0, w: 3, h: 2, hidden: false },
-          player:   { c: 12, r: 5, w: 4, h: 3, hidden: false },
-          contacts: { c: 0,  r: 6, w: 4, h: 2, hidden: false }
+          search:   { c: 0,  r: 0, w: 6,  h: 1, hidden: false },
+          route:    { c: 0,  r: 7, w: 10, h: 1, hidden: false },
+          maptools: { c: 15, r: 0, w: 1,  h: 6, hidden: false },
+          clock:    { c: 0,  r: 1, w: 3,  h: 2, hidden: false },
+          speed:    { c: 3,  r: 1, w: 2,  h: 2, hidden: false },
+          weather:  { c: 11, r: 0, w: 4,  h: 2, hidden: false },
+          player:   { c: 11, r: 5, w: 4,  h: 3, hidden: false },
+          contacts: { c: 0,  r: 5, w: 4,  h: 2, hidden: false }
         }
       };
     }
     return {
       density: '12x6',
       items: {
-        clock:    { c: 0, r: 0, w: 3, h: 2, hidden: false },
-        speed:    { c: 3, r: 0, w: 2, h: 2, hidden: false },
-        weather:  { c: 9, r: 0, w: 3, h: 2, hidden: false },
-        player:   { c: 8, r: 4, w: 4, h: 2, hidden: false },
-        contacts: { c: 0, r: 5, w: 4, h: 1, hidden: false }
+        search:   { c: 0,  r: 0, w: 5, h: 1, hidden: false },
+        route:    { c: 0,  r: 5, w: 7, h: 1, hidden: false },
+        maptools: { c: 11, r: 0, w: 1, h: 5, hidden: false },
+        clock:    { c: 0,  r: 1, w: 3, h: 2, hidden: false },
+        speed:    { c: 3,  r: 1, w: 2, h: 2, hidden: false },
+        weather:  { c: 8,  r: 0, w: 3, h: 2, hidden: false },
+        player:   { c: 7,  r: 4, w: 4, h: 2, hidden: false },
+        contacts: { c: 0,  r: 4, w: 4, h: 1, hidden: false }
       }
     };
   }
@@ -7866,8 +7971,8 @@
     };
   }
   function clamp(it, meta, cols, rows) {
-    it.w = Math.max(meta.minC, Math.min(cols, Math.round(it.w)));
-    it.h = Math.max(meta.minR, Math.min(rows, Math.round(it.h)));
+    it.w = meta.fixedW ? meta.fixedW : Math.max(meta.minC, Math.min(cols, Math.round(it.w)));
+    it.h = meta.fixedH ? meta.fixedH : Math.max(meta.minR, Math.min(rows, Math.round(it.h)));
     it.c = Math.max(0, Math.min(cols - it.w, Math.round(it.c)));
     it.r = Math.max(0, Math.min(rows - it.h, Math.round(it.r)));
   }
@@ -7980,10 +8085,30 @@
   function resetAll() {
     state = defaults(state.density);
     save();
-    // Lift #speed-badge out of .right-controls so it moves freely across the grid
+    // Lift #speed-badge, .search-box, .bottom-bar out of #nav-box & merge map buttons into 1 slim vertical widget
   const spdEl = document.getElementById('speed-badge');
   if (spdEl && spdEl.parentElement && spdEl.parentElement.classList.contains('right-controls')) {
     document.body.appendChild(spdEl);
+  }
+  const sBoxEl = document.querySelector('#nav-box > .search-box');
+  if (sBoxEl) document.body.appendChild(sBoxEl);
+  const bBarEl = document.querySelector('#nav-box > .bottom-bar');
+  if (bBarEl) document.body.appendChild(bBarEl);
+
+  if (!document.getElementById('exp-map-tools')) {
+    const toolsWrap = document.createElement('div');
+    toolsWrap.id = 'exp-map-tools';
+    const leftGrp = document.querySelector('#nav-box > .left-map-controls');
+    const rightGrp = document.querySelector('#nav-box > .right-controls');
+    if (leftGrp) {
+      Array.from(leftGrp.querySelectorAll('.ctrl-btn')).forEach(function(b) { toolsWrap.appendChild(b); });
+      leftGrp.style.display = 'none';
+    }
+    if (rightGrp) {
+      Array.from(rightGrp.querySelectorAll('.ctrl-btn')).forEach(function(b) { toolsWrap.appendChild(b); });
+      rightGrp.style.display = 'none';
+    }
+    document.body.appendChild(toolsWrap);
   }
 
   renderLines();
@@ -8069,8 +8194,8 @@
       activeOp.snap = next;
       showGhost(next, m);
     } else {
-      const nw = Math.max(90, activeOp.startPx.width + dx);
-      const nh = Math.max(64, activeOp.startPx.height + dy);
+      const nw = activeOp.meta.fixedW ? activeOp.startPx.width : Math.max(90, activeOp.startPx.width + dx);
+      const nh = activeOp.meta.fixedH ? activeOp.startPx.height : Math.max(64, activeOp.startPx.height + dy);
       activeOp.el.style.setProperty('width', Math.round(nw) + 'px', 'important');
       activeOp.el.style.setProperty('height', Math.round(nh) + 'px', 'important');
       const next = {
@@ -8106,6 +8231,8 @@
     const el = document.querySelector(meta.sel);
     if (!el) return;
     el.classList.add('exp-widget-node');
+    if (meta.fixedH) el.classList.add('exp-lock-h');
+    if (meta.fixedW) el.classList.add('exp-lock-w');
 
     const badge = document.createElement('span');
     badge.className = 'exp-w-badge';
