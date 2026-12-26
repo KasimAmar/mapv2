@@ -8523,33 +8523,7 @@
   function resetAll() {
     state = defaults(state.density);
     save();
-    // Lift #speed-badge, .search-box, .bottom-bar out of #nav-box & merge map buttons into 1 slim vertical widget
-  const spdEl = document.getElementById('speed-badge');
-  if (spdEl && spdEl.parentElement && spdEl.parentElement.classList.contains('right-controls')) {
-    document.body.appendChild(spdEl);
-  }
-  const sBoxEl = document.querySelector('#nav-box > .search-box');
-  if (sBoxEl) document.body.appendChild(sBoxEl);
-  const bBarEl = document.querySelector('#nav-box > .bottom-bar');
-  if (bBarEl) document.body.appendChild(bBarEl);
-
-  if (!document.getElementById('exp-map-tools')) {
-    const toolsWrap = document.createElement('div');
-    toolsWrap.id = 'exp-map-tools';
-    const leftGrp = document.querySelector('#nav-box > .left-map-controls');
-    const rightGrp = document.querySelector('#nav-box > .right-controls');
-    if (leftGrp) {
-      Array.from(leftGrp.querySelectorAll('.ctrl-btn')).forEach(function(b) { toolsWrap.appendChild(b); });
-      leftGrp.style.display = 'none';
-    }
-    if (rightGrp) {
-      Array.from(rightGrp.querySelectorAll('.ctrl-btn')).forEach(function(b) { toolsWrap.appendChild(b); });
-      rightGrp.style.display = 'none';
-    }
-    document.body.appendChild(toolsWrap);
-  }
-
-  renderLines();
+    renderLines();
     layout();
     renderSettingsToggles();
   }
@@ -8685,6 +8659,32 @@
   window.addEventListener('touchend', endOp);
   window.addEventListener('mousemove', moveOp);
   window.addEventListener('mouseup', endOp);
+
+  // Lift #speed-badge, .search-box, .bottom-bar out of #nav-box & merge map buttons into 1 slim vertical widget
+  const spdEl = document.getElementById('speed-badge');
+  if (spdEl && spdEl.parentElement && spdEl.parentElement.classList.contains('right-controls')) {
+    document.body.appendChild(spdEl);
+  }
+  const sBoxEl = document.querySelector('#nav-box > .search-box');
+  if (sBoxEl) document.body.appendChild(sBoxEl);
+  const bBarEl = document.querySelector('#nav-box > .bottom-bar');
+  if (bBarEl) document.body.appendChild(bBarEl);
+
+  if (!document.getElementById('exp-map-tools')) {
+    const toolsWrap = document.createElement('div');
+    toolsWrap.id = 'exp-map-tools';
+    const leftGrp = document.querySelector('#nav-box > .left-map-controls');
+    const rightGrp = document.querySelector('#nav-box > .right-controls');
+    if (leftGrp) {
+      Array.from(leftGrp.querySelectorAll('.ctrl-btn')).forEach(function(b) { toolsWrap.appendChild(b); });
+      leftGrp.style.display = 'none';
+    }
+    if (rightGrp) {
+      Array.from(rightGrp.querySelectorAll('.ctrl-btn')).forEach(function(b) { toolsWrap.appendChild(b); });
+      rightGrp.style.display = 'none';
+    }
+    document.body.appendChild(toolsWrap);
+  }
 
   WIDGET_MAP.forEach(function(meta) {
     const el = document.querySelector(meta.sel);
