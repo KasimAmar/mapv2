@@ -3937,6 +3937,85 @@
       font-size: clamp(26px, min(22cqw, 36cqh), 64px) !important;
     }
 
+
+    /* === SOLID VIVID PLAYER ELEMENTS + SLIGHTLY TRANSLUCENT WIDGET BACKGROUND === */
+    .exp-widget-node {
+      background: rgba(18, 22, 31, 0.72) !important;
+      backdrop-filter: blur(18px) !important;
+      -webkit-backdrop-filter: blur(18px) !important;
+    }
+    body:not(.dark-theme) .exp-widget-node {
+      background: rgba(255, 255, 255, 0.78) !important;
+    }
+
+    /* Everything inside Music / Radio widget must be crisp, bright, opacity: 1 */
+    .slot-b-card * {
+      opacity: 1 !important;
+    }
+    .slot-b-card .radio-cover > span {
+      opacity: 1 !important;
+      font-size: clamp(20px, 14cqh, 30px) !important;
+      font-weight: 800 !important;
+      color: #ffffff !important;
+    }
+    .slot-b-card .radio-cover > .radio-cover-sub {
+      font-size: 10px !important;
+      color: rgba(255, 255, 255, 0.90) !important;
+    }
+    .slot-b-card #radio-current-name {
+      color: #ffffff !important;
+      font-weight: 800 !important;
+    }
+    body:not(.dark-theme) .slot-b-card #radio-current-name {
+      color: #0f172a !important;
+    }
+    .slot-b-card #radio-status {
+      color: #cbd5e1 !important;
+    }
+    body:not(.dark-theme) .slot-b-card #radio-status {
+      color: #475569 !important;
+    }
+    .slot-b-card #btn-ymusic {
+      background: #272e3d !important;
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      color: #ffffff !important;
+    }
+    body:not(.dark-theme) .slot-b-card #btn-ymusic {
+      background: #ffffff !important;
+      border: 1px solid rgba(15, 23, 42, 0.16) !important;
+      color: #0f172a !important;
+    }
+    .slot-b-card .exp-p-icon-btn {
+      background: #2c3446 !important;
+      border: 1px solid rgba(255, 255, 255, 0.20) !important;
+      color: #ffffff !important;
+    }
+    body:not(.dark-theme) .slot-b-card .exp-p-icon-btn {
+      background: #ffffff !important;
+      border: 1px solid rgba(15, 23, 42, 0.16) !important;
+      color: #0f172a !important;
+    }
+    .slot-b-card .radio-step-btn {
+      background: #334155 !important;
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      color: #ffffff !important;
+    }
+    body:not(.dark-theme) .slot-b-card .radio-step-btn {
+      background: #ffffff !important;
+      border: 1px solid rgba(15, 23, 42, 0.18) !important;
+      color: #0f172a !important;
+    }
+    .slot-b-card #btn-radio-toggle.radio-play-btn {
+      background: #4f46e5 !important;
+      color: #ffffff !important;
+    }
+    .slot-b-card .radio-vol-icon {
+      color: #f8fafc !important;
+    }
+    body:not(.dark-theme) .slot-b-card .radio-vol-icon {
+      color: #0f172a !important;
+    }
+
   </style>
 </head>
 <body>
