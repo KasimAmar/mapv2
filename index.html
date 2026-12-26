@@ -3288,7 +3288,15 @@
       box-shadow: none !important;
       z-index: 1 !important;
     }
-    #map-wrapper, #map {
+    #map-wrapper {
+      position: absolute !important;
+      top: 50% !important;
+      left: 50% !important;
+      width: 220vmax !important;
+      height: 220vmax !important;
+      border-radius: 0 !important;
+    }
+    #map {
       width: 100% !important;
       height: 100% !important;
       border-radius: 0 !important;
@@ -4564,6 +4572,142 @@
       word-break: break-word !important;
       overflow: hidden !important;
       box-sizing: border-box !important;
+    }
+
+
+    /* === STATION PICKER BUTTONS: FULL-FIT BLURRED/DIMMED LOGO BACKGROUND (object-fit: contain) === */
+    .slot-b-card.exp-widget-node.show-stations .station-btn {
+      position: relative !important;
+      overflow: hidden !important;
+      isolation: isolate !important;
+    }
+    .slot-b-card.exp-widget-node.show-stations .station-btn.has-logo:not(.active) {
+      background: rgba(15, 23, 42, 0.55) !important;
+    }
+    body:not(.dark-theme) .slot-b-card.exp-widget-node.show-stations .station-btn.has-logo:not(.active) {
+      background: #ffffff !important;
+    }
+    .slot-b-card.exp-widget-node.show-stations .station-btn .station-bg-img {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      padding: 6px !important;
+      box-sizing: border-box !important;
+      object-fit: contain !important;
+      object-position: center !important;
+      filter: blur(1.6px) brightness(0.72) saturate(0.95) !important;
+      opacity: 0.42 !important;
+      pointer-events: none !important;
+      z-index: 0 !important;
+    }
+    body:not(.dark-theme) .slot-b-card.exp-widget-node.show-stations .station-btn .station-bg-img {
+      filter: blur(1.4px) brightness(0.96) saturate(0.9) !important;
+      opacity: 0.38 !important;
+    }
+    .slot-b-card.exp-widget-node.show-stations .station-btn.active .station-bg-img {
+      filter: blur(1.4px) brightness(0.9) saturate(1.1) !important;
+      opacity: 0.28 !important;
+    }
+    .slot-b-card.exp-widget-node.show-stations .station-btn::after {
+      content: '' !important;
+      position: absolute !important;
+      inset: 0 !important;
+      background: rgba(15, 23, 42, 0.22) !important;
+      pointer-events: none !important;
+      z-index: 1 !important;
+    }
+    body:not(.dark-theme) .slot-b-card.exp-widget-node.show-stations .station-btn:not(.active)::after {
+      background: rgba(255, 255, 255, 0.26) !important;
+    }
+    .slot-b-card.exp-widget-node.show-stations .station-btn.active::after {
+      background: rgba(37, 99, 235, 0.32) !important;
+    }
+    .slot-b-card.exp-widget-node.show-stations .station-btn .station-btn-label {
+      position: relative !important;
+      z-index: 2 !important;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55) !important;
+    }
+    body:not(.dark-theme) .slot-b-card.exp-widget-node.show-stations .station-btn:not(.active) .station-btn-label {
+      color: #0f172a !important;
+      text-shadow: 0 1px 4px rgba(255, 255, 255, 0.9) !important;
+    }
+
+
+    /* === PREVENT WHITE TRIANGLES ON ROTATED MAP === */
+    #nav-box, .nav-container {
+      overflow: hidden !important;
+    }
+
+
+    /* === MANEUVER BANNER RIGHT BESIDE SEARCH (RESERVED ZONE, 1:1 WIDTH) === */
+    #maneuver-banner {
+      position: fixed !important;
+      margin: 0 !important;
+      right: auto !important;
+      bottom: auto !important;
+      transform: none !important;
+      border-radius: 16px !important;
+      padding: 4px 12px !important;
+      gap: 10px !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+      z-index: 940 !important;
+    }
+    #maneuver-banner .maneuver-icon-box {
+      width: 34px !important;
+      height: 34px !important;
+      min-width: 34px !important;
+      font-size: 20px !important;
+      border-radius: 10px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    #maneuver-banner .maneuver-info {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: baseline !important;
+      gap: 8px !important;
+      min-width: 0 !important;
+      overflow: hidden !important;
+    }
+    #maneuver-banner .maneuver-dist {
+      font-size: clamp(14px, 1.4vw, 18px) !important;
+      font-weight: 800 !important;
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+    }
+    #maneuver-banner .maneuver-street {
+      font-size: clamp(12px, 1.1vw, 15px) !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      min-width: 0 !important;
+    }
+    #exp-maneuver-reserve {
+      position: fixed !important;
+      display: none !important;
+      align-items: center !important;
+      justify-content: center !important;
+      border: 1.5px dashed rgba(37, 99, 235, 0.72) !important;
+      background: rgba(37, 99, 235, 0.14) !important;
+      color: #60a5fa !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      border-radius: 14px !important;
+      pointer-events: none !important;
+      box-sizing: border-box !important;
+      z-index: 290 !important;
+    }
+    body:not(.dark-theme) #exp-maneuver-reserve {
+      color: #1d4ed8 !important;
+      background: rgba(37, 99, 235, 0.10) !important;
+    }
+    body.exp-edit-mode #exp-maneuver-reserve {
+      display: flex !important;
     }
 
   </style>
@@ -6117,6 +6261,9 @@
         wrapper.style.transform = 'translate(-50%, -50%) rotate(0deg)';
         if (arrowSvg) arrowSvg.style.transform = 'rotate(' + bearing + 'deg)';
       }
+      if (typeof map !== 'undefined' && map && map.invalidateSize) {
+        map.invalidateSize({ animate: false, pan: false });
+      }
     }
 
     function updateEtaDisplay(durationSec) {
@@ -6345,6 +6492,11 @@
           carMarker.setLatLng(p0);
           if (followMode) setCarMapView(p0, 17);
           updateOrientation(b);
+        }
+        if (typeof map !== 'undefined' && map && map.invalidateSize) {
+          setTimeout(function() {
+            map.invalidateSize({ animate: false, pan: false });
+          }, 80);
         }
         offRouteStrikes = 0;
         lastRecalcTime = Date.now();
@@ -6710,7 +6862,19 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'station-btn' + (idx === activeStationIdx ? ' active' : '');
-        btn.textContent = st.name;
+        if (st.logo) {
+          btn.classList.add('has-logo');
+          const bgImg = document.createElement('img');
+          bgImg.className = 'station-bg-img';
+          bgImg.src = st.logo;
+          bgImg.alt = '';
+          bgImg.onerror = function() { this.remove(); btn.classList.remove('has-logo'); };
+          btn.appendChild(bgImg);
+        }
+        const lbl = document.createElement('span');
+        lbl.className = 'station-btn-label';
+        lbl.textContent = st.name;
+        btn.appendChild(lbl);
         btn.onclick = function() { playStation(idx); };
         radioGrid.appendChild(btn);
       });
@@ -8341,10 +8505,10 @@
 
 <script id="exp-grid-engine">
 (function() {
-  const STORAGE_KEY = 'deepal_full_grid_v6';
+  const STORAGE_KEY = 'deepal_full_grid_v7';
   const DENSITIES = { '12x6': { cols: 24, rows: 12 }, '16x8': { cols: 32, rows: 16 } };
   const WIDGET_MAP = [
-    { id: 'search',   label: 'Поиск',          sel: '.search-box',          minC: 4, minR: 1, fixedH: 1 },
+    { id: 'search',   label: 'Поиск',          sel: '.search-box',          minC: 4, maxC: 7, minR: 1, fixedH: 1 },
     { id: 'route',    label: 'Маршрут',        sel: '.bottom-bar',          minC: 6, minR: 1, fixedH: 1 },
     { id: 'maptools', label: 'Кнопки карты',   sel: '#exp-map-tools',       minC: 1, minR: 4, fixedW: 1 },
     { id: 'clock',    label: 'Часы',           sel: '#clock-widget-card',   minC: 3, minR: 2 },
@@ -8359,7 +8523,7 @@
       return {
         density: '16x8',
         items: {
-          search:   { c: 0,  r: 0,  w: 12, h: 1, hidden: false },
+          search:   { c: 0,  r: 0,  w: 7,  h: 1, hidden: false },
           route:    { c: 0,  r: 15, w: 18, h: 1, hidden: false },
           maptools: { c: 31, r: 0,  w: 1,  h: 12, hidden: false },
           clock:    { c: 0,  r: 2,  w: 6,  h: 4, hidden: false },
@@ -8373,7 +8537,7 @@
     return {
       density: '12x6',
       items: {
-        search:   { c: 0,  r: 0,  w: 9,  h: 1, hidden: false },
+        search:   { c: 0,  r: 0,  w: 7,  h: 1, hidden: false },
         route:    { c: 0,  r: 11, w: 14, h: 1, hidden: false },
         maptools: { c: 23, r: 0,  w: 1,  h: 9, hidden: false },
         clock:    { c: 0,  r: 2,  w: 5,  h: 3, hidden: false },
@@ -8453,9 +8617,11 @@
     return best;
   }
   function clamp(it, meta, cols, rows) {
-    it.w = meta.fixedW ? meta.fixedW : Math.max(meta.minC, Math.min(cols, Math.round(it.w)));
+    const maxW = meta.maxC ? Math.min(cols, meta.maxC) : cols;
+    it.w = meta.fixedW ? meta.fixedW : Math.max(meta.minC, Math.min(maxW, Math.round(it.w)));
     it.h = meta.fixedH ? meta.fixedH : Math.max(meta.minR, Math.min(rows, Math.round(it.h)));
-    it.c = Math.max(0, Math.min(cols - it.w, Math.round(it.c)));
+    const reserveW = meta.id === 'search' ? it.w * 2 : it.w;
+    it.c = Math.max(0, Math.min(cols - reserveW, Math.round(it.c)));
     it.r = Math.max(0, Math.min(rows - it.h, Math.round(it.r)));
   }
 
@@ -8532,8 +8698,25 @@
       applyBoxImportant(el, px.left, px.top, px.width, px.height);
       if (meta.id === 'search') {
         el.classList.toggle('drop-up', it.r >= m.rows - 3);
+        const manBox = { c: it.c + it.w, r: it.r, w: it.w, h: it.h };
+        const mpx = cellToPx(manBox, m);
+        const mBanner = document.getElementById('maneuver-banner');
+        if (mBanner) {
+          applyBoxImportant(mBanner, mpx.left, mpx.top, mpx.width, mpx.height);
+        }
+        const mRes = document.getElementById('exp-maneuver-reserve');
+        if (mRes) {
+          applyBoxImportant(mRes, mpx.left, mpx.top, mpx.width, mpx.height);
+        }
       }
     });
+    const sIt = state.items.search;
+    const mRes = document.getElementById('exp-maneuver-reserve');
+    if (mRes && sIt && sIt.hidden) {
+      mRes.style.setProperty('display', 'none', 'important');
+    } else if (mRes) {
+      mRes.style.removeProperty('display');
+    }
   }
 
   // Block ANY widget click/popup while in Edit Mode
@@ -8611,18 +8794,21 @@
     return { x: e.clientX, y: e.clientY };
   }
   function collidesAny(cand, ignoreId) {
+    const cw = ignoreId === 'search' ? cand.w * 2 : cand.w;
     return WIDGET_MAP.some(function(meta) {
       if (meta.id === ignoreId) return false;
       const other = state.items[meta.id];
       if (!other || other.hidden) return false;
-      const overlapX = cand.c < other.c + other.w && cand.c + cand.w > other.c;
+      const ow = meta.id === 'search' ? other.w * 2 : other.w;
+      const overlapX = cand.c < other.c + ow && cand.c + cw > other.c;
       const overlapY = cand.r < other.r + other.h && cand.r + cand.h > other.r;
       return overlapX && overlapY;
     });
   }
 
-  function showGhost(snap, m, blocked) {
-    const px = cellToPx(snap, m);
+  function showGhost(snap, m, blocked, metaId) {
+    const gBox = metaId === 'search' ? { c: snap.c, r: snap.r, w: snap.w * 2, h: snap.h } : snap;
+    const px = cellToPx(gBox, m);
     ghost.style.display = 'block';
     ghost.classList.toggle('exp-blocked', !!blocked);
     ghost.style.left = px.left + 'px';
@@ -8640,7 +8826,7 @@
     const startPx = cellToPx(startItem, m);
     activeOp = { type, el, meta, m, startItem, startPx, startX: pt.x, startY: pt.y, snap: Object.assign({}, startItem) };
     el.classList.add(type === 'drag' ? 'exp-dragging' : 'exp-resizing');
-    showGhost(activeOp.snap, m);
+    showGhost(activeOp.snap, m, false, activeOp.meta.id);
   }
   function moveOp(e) {
     if (!activeOp) return;
@@ -8666,7 +8852,7 @@
       const blocked = collidesAny(next, activeOp.meta.id);
       activeOp.snap = next;
       activeOp.blocked = blocked;
-      showGhost(next, m, blocked);
+      showGhost(next, m, blocked, activeOp.meta.id);
     } else {
       const nw = activeOp.meta.fixedW ? activeOp.startPx.width : Math.max(90, activeOp.startPx.width + dx);
       const nh = activeOp.meta.fixedH ? activeOp.startPx.height : Math.max(64, activeOp.startPx.height + dy);
@@ -8682,7 +8868,7 @@
       const blocked = collidesAny(next, activeOp.meta.id);
       activeOp.snap = next;
       activeOp.blocked = blocked;
-      showGhost(next, m, blocked);
+      showGhost(next, m, blocked, activeOp.meta.id);
     }
   }
   function endOp() {
@@ -8715,6 +8901,15 @@
   }
   const sBoxEl = document.querySelector('#nav-box > .search-box');
   if (sBoxEl) document.body.appendChild(sBoxEl);
+  const manEl = document.getElementById('maneuver-banner');
+  if (manEl && manEl.parentElement !== document.body) document.body.appendChild(manEl);
+  let manReserveEl = document.getElementById('exp-maneuver-reserve');
+  if (!manReserveEl) {
+    manReserveEl = document.createElement('div');
+    manReserveEl.id = 'exp-maneuver-reserve';
+    manReserveEl.textContent = 'Манёвр (зарезервировано)';
+    document.body.appendChild(manReserveEl);
+  }
   const bBarEl = document.querySelector('#nav-box > .bottom-bar');
   if (bBarEl) document.body.appendChild(bBarEl);
 
