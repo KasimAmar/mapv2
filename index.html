@@ -4766,6 +4766,89 @@
       max-width: 100% !important;
     }
 
+
+    /* === WEATHER WIDGET REDESIGN (TODAY & TOMORROW: PRECIP %, HUMIDITY %, DAY/NIGHT TEMPS) === */
+    #weather-widget-card.exp-widget-node {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: clamp(8px, 4cqh, 16px) clamp(10px, 4cqw, 16px) !important;
+      gap: clamp(3px, 2cqh, 8px) !important;
+      overflow: hidden !important;
+    }
+    #weather-widget-card.exp-widget-node .weather-top {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: clamp(8px, 3cqw, 14px) !important;
+    }
+    #weather-widget-card.exp-widget-node .weather-icon {
+      width: clamp(30px, min(18cqw, 26cqh), 56px) !important;
+      height: clamp(30px, min(18cqw, 26cqh), 56px) !important;
+      flex-shrink: 0 !important;
+    }
+    #weather-widget-card.exp-widget-node .weather-city {
+      margin: 0 !important;
+      font-size: clamp(11px, min(5.4cqw, 8.8cqh), 16px) !important;
+      font-weight: 500 !important;
+      opacity: 0.85 !important;
+      max-width: 100% !important;
+    }
+    #weather-widget-card.exp-widget-node .weather-forecast.w-detail-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: clamp(6px, 3cqw, 14px) !important;
+      width: 100% !important;
+      padding-top: clamp(5px, 3cqh, 10px) !important;
+      margin-top: clamp(2px, 1.5cqh, 6px) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+      box-sizing: border-box !important;
+    }
+    body:not(.dark-theme) #weather-widget-card.exp-widget-node .weather-forecast.w-detail-grid {
+      border-top-color: rgba(15, 23, 42, 0.12) !important;
+    }
+    #weather-widget-card.exp-widget-node .w-day-col {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      gap: clamp(2px, 1.4cqh, 5px) !important;
+      min-width: 0 !important;
+    }
+    #weather-widget-card.exp-widget-node .w-day-head {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 6px !important;
+      font-size: clamp(10px, min(4.2cqw, 7cqh), 13.5px) !important;
+      white-space: nowrap !important;
+    }
+    #weather-widget-card.exp-widget-node .w-day-name {
+      font-weight: 700 !important;
+      opacity: 0.92 !important;
+    }
+    #weather-widget-card.exp-widget-node .w-day-precip {
+      color: #60a5fa !important;
+      font-weight: 700 !important;
+    }
+    body:not(.dark-theme) #weather-widget-card.exp-widget-node .w-day-precip {
+      color: #2563eb !important;
+    }
+    #weather-widget-card.exp-widget-node .w-day-hum {
+      font-size: clamp(9.5px, min(3.8cqw, 6.2cqh), 12px) !important;
+      opacity: 0.78 !important;
+      white-space: nowrap !important;
+    }
+    #weather-widget-card.exp-widget-node .w-day-temps {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: clamp(6px, 2.5cqw, 12px) !important;
+      font-size: clamp(10.5px, min(4.5cqw, 7.6cqh), 14.5px) !important;
+      font-weight: 700 !important;
+      white-space: nowrap !important;
+    }
+
   </style>
 </head>
 <body>
@@ -4958,9 +5041,29 @@
           <div class="weather-temp" id="weather-temp">--°</div>
         </div>
         <div class="weather-city" id="weather-city">Загрузка · Минск</div>
-        <div class="weather-forecast">
-          <span>Сегодня <strong id="w-today">--°</strong></span>
-          <span>Завтра <strong id="w-tomorrow">--°</strong></span>
+        <div class="weather-forecast w-detail-grid">
+          <div class="w-day-col">
+            <div class="w-day-head">
+              <span class="w-day-name">Сегодня</span>
+              <span class="w-day-precip" title="Вероятность осадков">💧 <strong id="w-today-precip">--%</strong></span>
+            </div>
+            <div class="w-day-hum" title="Влажность">Влажность: <strong id="w-today-hum">--%</strong></div>
+            <div class="w-day-temps">
+              <span title="Днём">☀️ <strong id="w-today">--°</strong></span>
+              <span title="Ночью">🌙 <strong id="w-today-min">--°</strong></span>
+            </div>
+          </div>
+          <div class="w-day-col">
+            <div class="w-day-head">
+              <span class="w-day-name">Завтра</span>
+              <span class="w-day-precip" title="Вероятность осадков">💧 <strong id="w-tomorrow-precip">--%</strong></span>
+            </div>
+            <div class="w-day-hum" title="Влажность">Влажность: <strong id="w-tomorrow-hum">--%</strong></div>
+            <div class="w-day-temps">
+              <span title="Днём">☀️ <strong id="w-tomorrow">--°</strong></span>
+              <span title="Ночью">🌙 <strong id="w-tomorrow-min">--°</strong></span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -5779,7 +5882,45 @@
       document.getElementById('weather-temp').textContent = fmtTemp(data.current.temperature_2m);
       document.getElementById('w-today').textContent = fmtTemp(data.daily.temperature_2m_max[0]);
       document.getElementById('w-tomorrow').textContent = fmtTemp(data.daily.temperature_2m_max[1]);
-      document.getElementById('weather-city').textContent = 'Погода · ' + currentCityName;
+      const tMin0 = document.getElementById('w-today-min');
+      const tMin1 = document.getElementById('w-tomorrow-min');
+      if (tMin0 && data.daily.temperature_2m_min) tMin0.textContent = fmtTemp(data.daily.temperature_2m_min[0]);
+      if (tMin1 && data.daily.temperature_2m_min) tMin1.textContent = fmtTemp(data.daily.temperature_2m_min[1]);
+
+      const precipMax = data.daily && Array.isArray(data.daily.precipitation_probability_max) ? data.daily.precipitation_probability_max : [];
+      function calcDailyPrecip(dayIdx) {
+        if (typeof precipMax[dayIdx] === 'number') return Math.round(precipMax[dayIdx]);
+        if (data.hourly && Array.isArray(data.hourly.precipitation_probability)) {
+          const slice = data.hourly.precipitation_probability.slice(dayIdx * 24, dayIdx * 24 + 24).filter(function(v) { return typeof v === 'number'; });
+          if (slice.length) return Math.round(Math.max.apply(null, slice));
+        }
+        return null;
+      }
+      function calcDailyHum(dayIdx) {
+        if (dayIdx === 0 && data.current && typeof data.current.relative_humidity_2m === 'number') {
+          return Math.round(data.current.relative_humidity_2m);
+        }
+        if (data.hourly && Array.isArray(data.hourly.relative_humidity_2m)) {
+          const slice = data.hourly.relative_humidity_2m.slice(dayIdx * 24, dayIdx * 24 + 24).filter(function(v) { return typeof v === 'number'; });
+          if (slice.length) {
+            const sum = slice.reduce(function(a, b) { return a + b; }, 0);
+            return Math.round(sum / slice.length);
+          }
+        }
+        return null;
+      }
+      const p0 = calcDailyPrecip(0), p1 = calcDailyPrecip(1);
+      const h0 = calcDailyHum(0), h1 = calcDailyHum(1);
+      const p0El = document.getElementById('w-today-precip');
+      const p1El = document.getElementById('w-tomorrow-precip');
+      const h0El = document.getElementById('w-today-hum');
+      const h1El = document.getElementById('w-tomorrow-hum');
+      if (p0El) p0El.textContent = p0 !== null ? (p0 + '%') : '—';
+      if (p1El) p1El.textContent = p1 !== null ? (p1 + '%') : '—';
+      if (h0El) h0El.textContent = h0 !== null ? (h0 + '%') : '—';
+      if (h1El) h1El.textContent = h1 !== null ? (h1 + '%') : '—';
+
+      document.getElementById('weather-city').textContent = (info && info.t ? info.t : 'Погода') + ' · ' + currentCityName;
 
       const ssWeather = document.getElementById('ss-weather');
       if (ssWeather) {
@@ -5801,8 +5942,8 @@
       try {
         const wUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon +
           '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m' +
-          '&hourly=temperature_2m,weather_code,precipitation_probability' +
-          '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset' +
+          '&hourly=temperature_2m,weather_code,precipitation_probability,relative_humidity_2m' +
+          '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset' +
           '&timezone=auto&forecast_days=3';
         const res = await fetch(wUrl);
         const data = await res.json();
