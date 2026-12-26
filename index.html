@@ -3874,6 +3874,69 @@
       height: clamp(38px, 22cqh, 48px) !important;
     }
 
+
+    /* === ROOT FIX: INLINE !important LAYOUT + CLEAN CLOSE BUTTONS + COMPACT CARDS === */
+    #speed-badge.exp-widget-node.exp-hidden,
+    .exp-widget-node.exp-hidden {
+      display: none !important;
+    }
+    .exp-w-hide {
+      z-index: 80 !important;
+      pointer-events: auto !important;
+      width: 28px !important;
+      height: 28px !important;
+      top: 6px !important;
+      right: 6px !important;
+      background: rgba(220, 38, 38, 0.92) !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.55) !important;
+      color: #fff !important;
+      font-size: 16px !important;
+      line-height: 1 !important;
+    }
+    .exp-w-resize {
+      z-index: 80 !important;
+      pointer-events: auto !important;
+    }
+    .exp-w-badge {
+      z-index: 75 !important;
+      top: 6px !important;
+      left: 8px !important;
+    }
+    body.exp-edit-mode .exp-widget-node {
+      padding-top: 32px !important;
+    }
+    body.exp-edit-mode #clock-dim-badge {
+      right: 40px !important;
+      top: 8px !important;
+    }
+    /* Keep player controls clearly visible inside compact 4x2 box */
+    .slot-b-card.exp-widget-node > .radio-hero {
+      gap: 6px 10px !important;
+      align-content: center !important;
+    }
+    .slot-b-card.exp-widget-node .radio-cover {
+      width: clamp(44px, 28cqh, 68px) !important;
+      height: clamp(44px, 28cqh, 68px) !important;
+    }
+    .slot-b-card.exp-widget-node .radio-controls-row,
+    .slot-b-card.exp-widget-node .radio-controls {
+      gap: 14px !important;
+      margin: 0 !important;
+    }
+    /* Compact clock & weather font scaling */
+    #clock-widget-card.exp-widget-node .clock-time,
+    #clock-widget-card.exp-widget-node #clock-time {
+      font-size: clamp(28px, min(24cqw, 44cqh), 72px) !important;
+    }
+    #clock-widget-card.exp-widget-node .clock-date,
+    #clock-widget-card.exp-widget-node #clock-date {
+      font-size: clamp(11px, min(7.5cqw, 12cqh), 18px) !important;
+    }
+    #weather-widget-card.exp-widget-node .weather-temp,
+    #weather-widget-card.exp-widget-node #w-temp {
+      font-size: clamp(26px, min(22cqw, 36cqh), 64px) !important;
+    }
+
   </style>
 </head>
 <body>
@@ -7649,7 +7712,7 @@
 
 <script id="exp-grid-engine">
 (function() {
-  const STORAGE_KEY = 'deepal_full_grid_v2';
+  const STORAGE_KEY = 'deepal_full_grid_v3';
   const DENSITIES = { '12x6': { cols: 12, rows: 6 }, '16x8': { cols: 16, rows: 8 } };
   const WIDGET_MAP = [
     { id: 'clock',    label: 'Часы',           sel: '#clock-widget-card',   minC: 2, minR: 1 },
@@ -7664,11 +7727,11 @@
       return {
         density: '16x8',
         items: {
-          clock:    { c: 0,  r: 0, w: 4, h: 2, hidden: false },
-          speed:    { c: 0,  r: 2, w: 2, h: 2, hidden: false },
-          weather:  { c: 12, r: 0, w: 4, h: 2, hidden: false },
-          player:   { c: 11, r: 5, w: 5, h: 3, hidden: false },
-          contacts: { c: 0,  r: 6, w: 5, h: 2, hidden: false }
+          clock:    { c: 0,  r: 0, w: 3, h: 2, hidden: false },
+          speed:    { c: 3,  r: 0, w: 2, h: 2, hidden: false },
+          weather:  { c: 13, r: 0, w: 3, h: 2, hidden: false },
+          player:   { c: 12, r: 5, w: 4, h: 3, hidden: false },
+          contacts: { c: 0,  r: 6, w: 4, h: 2, hidden: false }
         }
       };
     }
@@ -7676,7 +7739,7 @@
       density: '12x6',
       items: {
         clock:    { c: 0, r: 0, w: 3, h: 2, hidden: false },
-        speed:    { c: 0, r: 2, w: 2, h: 2, hidden: false },
+        speed:    { c: 3, r: 0, w: 2, h: 2, hidden: false },
         weather:  { c: 9, r: 0, w: 3, h: 2, hidden: false },
         player:   { c: 8, r: 4, w: 4, h: 2, hidden: false },
         contacts: { c: 0, r: 5, w: 4, h: 1, hidden: false }
@@ -7777,6 +7840,13 @@
     });
   }
 
+  function applyBoxImportant(el, left, top, width, height) {
+    el.style.setProperty('left', Math.round(left) + 'px', 'important');
+    el.style.setProperty('top', Math.round(top) + 'px', 'important');
+    el.style.setProperty('width', Math.round(width) + 'px', 'important');
+    el.style.setProperty('height', Math.round(height) + 'px', 'important');
+  }
+
   function layout() {
     const m = getMetrics();
     WIDGET_MAP.forEach(function(meta) {
@@ -7784,13 +7854,15 @@
       const it = state.items[meta.id];
       if (!el || !it) return;
       clamp(it, meta, m.cols, m.rows);
-      if (it.hidden) { el.style.display = 'none'; return; }
-      el.style.display = '';
+      if (it.hidden) {
+        el.classList.add('exp-hidden');
+        el.style.setProperty('display', 'none', 'important');
+        return;
+      }
+      el.classList.remove('exp-hidden');
+      el.style.removeProperty('display');
       const px = cellToPx(it, m);
-      el.style.left = px.left + 'px';
-      el.style.top = px.top + 'px';
-      el.style.width = px.width + 'px';
-      el.style.height = px.height + 'px';
+      applyBoxImportant(el, px.left, px.top, px.width, px.height);
     });
   }
 
@@ -7906,8 +7978,8 @@
     if (activeOp.type === 'drag') {
       const lx = activeOp.startPx.left + dx;
       const ty = activeOp.startPx.top + dy;
-      activeOp.el.style.left = lx + 'px';
-      activeOp.el.style.top = ty + 'px';
+      activeOp.el.style.setProperty('left', Math.round(lx) + 'px', 'important');
+      activeOp.el.style.setProperty('top', Math.round(ty) + 'px', 'important');
       const next = {
         c: Math.round((lx - m.originX) / stepX),
         r: Math.round((ty - m.originY) / stepY),
@@ -7920,8 +7992,8 @@
     } else {
       const nw = Math.max(90, activeOp.startPx.width + dx);
       const nh = Math.max(64, activeOp.startPx.height + dy);
-      activeOp.el.style.width = nw + 'px';
-      activeOp.el.style.height = nh + 'px';
+      activeOp.el.style.setProperty('width', Math.round(nw) + 'px', 'important');
+      activeOp.el.style.setProperty('height', Math.round(nh) + 'px', 'important');
       const next = {
         c: activeOp.startItem.c,
         r: activeOp.startItem.r,
@@ -7965,13 +8037,18 @@
     hide.type = 'button';
     hide.className = 'exp-w-hide';
     hide.textContent = '×';
-    hide.addEventListener('pointerdown', function(e) { e.stopPropagation(); });
-    hide.addEventListener('mousedown', function(e) { e.stopPropagation(); });
-    hide.onclick = function(e) {
+    function doHide(e) {
+      e.preventDefault();
       e.stopPropagation();
       state.items[meta.id].hidden = true;
-      save(); layout(); renderSettingsToggles();
-    };
+      save();
+      layout();
+      renderSettingsToggles();
+    }
+    hide.addEventListener('pointerdown', doHide);
+    hide.addEventListener('touchstart', doHide, { passive: false });
+    hide.addEventListener('mousedown', doHide);
+    hide.addEventListener('click', doHide);
     el.appendChild(hide);
 
     const rh = document.createElement('div');
