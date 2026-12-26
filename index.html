@@ -4506,6 +4506,16 @@
       box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.18) !important;
     }
 
+
+    /* Finer square cell look for 24x12 / 32x16 grid */
+    #exp-grid-lines {
+      gap: 6px !important;
+    }
+    .exp-grid-cell {
+      border-radius: 10px !important;
+      border-width: 1px !important;
+    }
+
   </style>
 </head>
 <body>
@@ -4873,8 +4883,8 @@
       </div>
       <div style="font-size:13px; font-weight:700; margin-bottom:6px;">Плотность сетки</div>
       <div style="display:flex; gap:8px; margin-bottom:14px;">
-        <button type="button" class="btn btn-reset" id="set-den-12x6">12 × 6</button>
-        <button type="button" class="btn btn-reset" id="set-den-16x8">16 × 8</button>
+        <button type="button" class="btn btn-reset" id="set-den-12x6">24 × 12</button>
+        <button type="button" class="btn btn-reset" id="set-den-16x8">32 × 16</button>
       </div>
       <div style="font-size:13px; font-weight:700; margin-bottom:6px;">Видимость виджетов</div>
       <div id="set-widgets-toggles" style="display:flex; flex-direction:column; gap:8px;"></div>
@@ -8273,25 +8283,25 @@
 </div>
 <div id="exp-snap-ghost"></div>
 <div id="exp-edit-toolbar">
-  <button type="button" class="exp-tb-btn" id="exp-den-12x6">12×6</button>
-  <button type="button" class="exp-tb-btn" id="exp-den-16x8">16×8</button>
+  <button type="button" class="exp-tb-btn" id="exp-den-12x6">24×12</button>
+  <button type="button" class="exp-tb-btn" id="exp-den-16x8">32×16</button>
   <button type="button" class="exp-tb-btn" id="exp-btn-reset">Сбросить</button>
   <button type="button" class="exp-tb-btn primary" id="exp-btn-done">Готово</button>
 </div>
 
 <script id="exp-grid-engine">
 (function() {
-  const STORAGE_KEY = 'deepal_full_grid_v5';
-  const DENSITIES = { '12x6': { cols: 12, rows: 6 }, '16x8': { cols: 16, rows: 8 } };
+  const STORAGE_KEY = 'deepal_full_grid_v6';
+  const DENSITIES = { '12x6': { cols: 24, rows: 12 }, '16x8': { cols: 32, rows: 16 } };
   const WIDGET_MAP = [
-    { id: 'search',   label: 'Поиск',          sel: '.search-box',          minC: 3, minR: 1, fixedH: 1, edgeOnly: true },
-    { id: 'route',    label: 'Маршрут',        sel: '.bottom-bar',          minC: 4, minR: 1, fixedH: 1, edgeOnly: true },
-    { id: 'maptools', label: 'Кнопки карты',   sel: '#exp-map-tools',       minC: 1, minR: 2, fixedW: 1 },
-    { id: 'clock',    label: 'Часы',           sel: '#clock-widget-card',   minC: 2, minR: 1 },
-    { id: 'speed',    label: 'Скорость',       sel: '#speed-badge',         minC: 2, minR: 1 },
-    { id: 'weather',  label: 'Погода',         sel: '#weather-widget-card', minC: 2, minR: 1 },
-    { id: 'player',   label: 'Радио / Плеер',  sel: '.slot-b-card',         minC: 3, minR: 2 },
-    { id: 'contacts', label: 'Контакты',       sel: '#speed-dial-container',minC: 3, minR: 1 }
+    { id: 'search',   label: 'Поиск',          sel: '.search-box',          minC: 4, minR: 1, fixedH: 1 },
+    { id: 'route',    label: 'Маршрут',        sel: '.bottom-bar',          minC: 6, minR: 1, fixedH: 1 },
+    { id: 'maptools', label: 'Кнопки карты',   sel: '#exp-map-tools',       minC: 1, minR: 4, fixedW: 1 },
+    { id: 'clock',    label: 'Часы',           sel: '#clock-widget-card',   minC: 3, minR: 2 },
+    { id: 'speed',    label: 'Скорость',       sel: '#speed-badge',         minC: 2, minR: 2 },
+    { id: 'weather',  label: 'Погода',         sel: '#weather-widget-card', minC: 3, minR: 2 },
+    { id: 'player',   label: 'Радио / Плеер',  sel: '.slot-b-card',         minC: 5, minR: 3 },
+    { id: 'contacts', label: 'Контакты',       sel: '#speed-dial-container',minC: 4, minR: 2 }
   ];
 
   function defaults(den) {
@@ -8299,28 +8309,28 @@
       return {
         density: '16x8',
         items: {
-          search:   { c: 0,  r: 0, w: 6,  h: 1, hidden: false },
-          route:    { c: 0,  r: 7, w: 10, h: 1, hidden: false },
-          maptools: { c: 15, r: 1, w: 1,  h: 5, hidden: false },
-          clock:    { c: 0,  r: 1, w: 3,  h: 2, hidden: false },
-          speed:    { c: 3,  r: 1, w: 2,  h: 2, hidden: false },
-          weather:  { c: 11, r: 1, w: 4,  h: 2, hidden: false },
-          player:   { c: 11, r: 4, w: 4,  h: 3, hidden: false },
-          contacts: { c: 0,  r: 5, w: 4,  h: 2, hidden: false }
+          search:   { c: 0,  r: 0,  w: 12, h: 1, hidden: false },
+          route:    { c: 0,  r: 15, w: 18, h: 1, hidden: false },
+          maptools: { c: 31, r: 0,  w: 1,  h: 12, hidden: false },
+          clock:    { c: 0,  r: 2,  w: 6,  h: 4, hidden: false },
+          speed:    { c: 6,  r: 2,  w: 4,  h: 3, hidden: false },
+          weather:  { c: 23, r: 0,  w: 7,  h: 4, hidden: false },
+          player:   { c: 21, r: 9,  w: 9,  h: 6, hidden: false },
+          contacts: { c: 0,  r: 11, w: 8,  h: 3, hidden: false }
         }
       };
     }
     return {
       density: '12x6',
       items: {
-        search:   { c: 0,  r: 0, w: 5, h: 1, hidden: false },
-        route:    { c: 0,  r: 5, w: 7, h: 1, hidden: false },
-        maptools: { c: 11, r: 1, w: 1, h: 4, hidden: false },
-        clock:    { c: 0,  r: 1, w: 3, h: 2, hidden: false },
-        speed:    { c: 3,  r: 1, w: 2, h: 2, hidden: false },
-        weather:  { c: 8,  r: 1, w: 3, h: 2, hidden: false },
-        player:   { c: 7,  r: 3, w: 4, h: 2, hidden: false },
-        contacts: { c: 0,  r: 4, w: 4, h: 1, hidden: false }
+        search:   { c: 0,  r: 0,  w: 9,  h: 1, hidden: false },
+        route:    { c: 0,  r: 11, w: 14, h: 1, hidden: false },
+        maptools: { c: 23, r: 0,  w: 1,  h: 9, hidden: false },
+        clock:    { c: 0,  r: 2,  w: 5,  h: 3, hidden: false },
+        speed:    { c: 5,  r: 2,  w: 3,  h: 3, hidden: false },
+        weather:  { c: 17, r: 0,  w: 5,  h: 3, hidden: false },
+        player:   { c: 15, r: 7,  w: 7,  h: 4, hidden: false },
+        contacts: { c: 0,  r: 8,  w: 6,  h: 2, hidden: false }
       }
     };
   }
@@ -8346,13 +8356,11 @@
   const setTogglesBox = document.getElementById('set-widgets-toggles');
 
   function getGap() {
-    return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--exp-gap')) || 12;
+    return 6;
   }
   function getRowWeights(rows) {
     const w = [];
-    for (let i = 0; i < rows; i++) {
-      w.push((i === 0 || i === rows - 1) ? 0.5 : 1);
-    }
+    for (let i = 0; i < rows; i++) w.push(1);
     return w;
   }
   function getMetrics() {
@@ -8385,14 +8393,10 @@
       height: height
     };
   }
-  function nearestRow(relY, m, edgeOnly) {
-    if (edgeOnly) {
-      const mid = (m.rowTop[m.rows - 1] + m.rowH[m.rows - 1]) / 2;
-      return relY < mid ? 0 : m.rows - 1;
-    }
-    let best = 1;
+  function nearestRow(relY, m) {
+    let best = 0;
     let bestDist = Infinity;
-    for (let i = 1; i < m.rows - 1; i++) {
+    for (let i = 0; i < m.rows; i++) {
       const dist = Math.abs(relY - m.rowTop[i]);
       if (dist < bestDist) { bestDist = dist; best = i; }
     }
@@ -8400,22 +8404,16 @@
   }
   function clamp(it, meta, cols, rows) {
     it.w = meta.fixedW ? meta.fixedW : Math.max(meta.minC, Math.min(cols, Math.round(it.w)));
+    it.h = meta.fixedH ? meta.fixedH : Math.max(meta.minR, Math.min(rows, Math.round(it.h)));
     it.c = Math.max(0, Math.min(cols - it.w, Math.round(it.c)));
-    if (meta.edgeOnly) {
-      it.h = 1;
-      it.r = (Math.round(it.r) >= rows / 2) ? rows - 1 : 0;
-    } else {
-      const maxMiddleH = Math.max(1, rows - 2);
-      it.h = Math.max(meta.minR, Math.min(maxMiddleH, Math.round(it.h)));
-      it.r = Math.max(1, Math.min(rows - 1 - it.h, Math.round(it.r)));
-    }
+    it.r = Math.max(0, Math.min(rows - it.h, Math.round(it.r)));
   }
 
   function renderLines() {
     const d = DENSITIES[state.density];
     document.documentElement.style.setProperty('--exp-grid-cols', d.cols);
     document.documentElement.style.setProperty('--exp-grid-rows', d.rows);
-    document.documentElement.style.setProperty('--exp-grid-row-tpl', '0.5fr repeat(' + (d.rows - 2) + ', minmax(0, 1fr)) 0.5fr');
+    document.documentElement.style.setProperty('--exp-grid-row-tpl', 'repeat(' + d.rows + ', minmax(0, 1fr))');
     linesEl.innerHTML = '';
     const f = document.createDocumentFragment();
     for (let i = 0; i < d.cols * d.rows; i++) {
