@@ -4710,6 +4710,23 @@
       display: flex !important;
     }
 
+
+    /* === CENTER COVER + TITLE/STATUS BLOCK HORIZONTALLY IN PLAYER CARD === */
+    .slot-b-card.exp-widget-node > .radio-hero {
+      grid-template-columns: auto minmax(0, auto) !important;
+      justify-content: center !important;
+      justify-items: start !important;
+      align-items: center !important;
+      max-width: 100% !important;
+    }
+    .slot-b-card.exp-widget-node .radio-hero-info {
+      max-width: 100% !important;
+      min-width: 0 !important;
+    }
+    .slot-b-card.exp-widget-node .radio-controls {
+      justify-self: center !important;
+    }
+
   </style>
 </head>
 <body>
@@ -5078,7 +5095,6 @@
       <div style="font-size:13px; font-weight:700; margin-bottom:6px;">Плотность сетки</div>
       <div style="display:flex; gap:8px; margin-bottom:14px;">
         <button type="button" class="btn btn-reset" id="set-den-12x6">24 × 12</button>
-        <button type="button" class="btn btn-reset" id="set-den-16x8">32 × 16</button>
       </div>
       <div style="font-size:13px; font-weight:700; margin-bottom:6px;">Видимость виджетов</div>
       <div id="set-widgets-toggles" style="display:flex; flex-direction:column; gap:8px;"></div>
@@ -8540,17 +8556,16 @@
 <div id="exp-snap-ghost"></div>
 <div id="exp-edit-toolbar">
   <button type="button" class="exp-tb-btn" id="exp-den-12x6">24×12</button>
-  <button type="button" class="exp-tb-btn" id="exp-den-16x8">32×16</button>
   <button type="button" class="exp-tb-btn" id="exp-btn-reset">Сбросить</button>
   <button type="button" class="exp-tb-btn primary" id="exp-btn-done">Готово</button>
 </div>
 
 <script id="exp-grid-engine">
 (function() {
-  const STORAGE_KEY = 'deepal_full_grid_v7';
-  const DENSITIES = { '12x6': { cols: 24, rows: 12 }, '16x8': { cols: 32, rows: 16 } };
+  const STORAGE_KEY = 'deepal_full_grid_v8';
+  const DENSITIES = { '12x6': { cols: 24, rows: 12 } };
   const WIDGET_MAP = [
-    { id: 'search',   label: 'Поиск',          sel: '.search-box',          minC: 4, maxC: 7, minR: 1, fixedH: 1 },
+    { id: 'search',   label: 'Поиск',          sel: '.search-box',          minC: 5, maxC: 12, minR: 1, fixedH: 1 },
     { id: 'route',    label: 'Маршрут',        sel: '.bottom-bar',          minC: 6, minR: 1, fixedH: 1 },
     { id: 'maptools', label: 'Кнопки карты',   sel: '#exp-map-tools',       minC: 1, minR: 4, fixedW: 1 },
     { id: 'clock',    label: 'Часы',           sel: '#clock-widget-card',   minC: 3, minR: 2 },
@@ -8680,12 +8695,10 @@
       f.appendChild(c);
     }
     linesEl.appendChild(f);
-    document.getElementById('exp-den-12x6').classList.toggle('active', state.density === '12x6');
-    document.getElementById('exp-den-16x8').classList.toggle('active', state.density === '16x8');
+    const ed12 = document.getElementById('exp-den-12x6');
+    if (ed12) ed12.classList.add('active');
     const sd12 = document.getElementById('set-den-12x6');
-    const sd16 = document.getElementById('set-den-16x8');
-    if (sd12) sd12.classList.toggle('btn-primary', state.density === '12x6');
-    if (sd16) sd16.classList.toggle('btn-primary', state.density === '16x8');
+    if (sd12) sd12.classList.add('btn-primary');
   }
 
   function renderSettingsToggles() {
@@ -8822,12 +8835,10 @@
     renderLines();
     layout();
   }
-  document.getElementById('exp-den-12x6').onclick = function() { setDensity('12x6'); };
-  document.getElementById('exp-den-16x8').onclick = function() { setDensity('16x8'); };
+  const ed12 = document.getElementById('exp-den-12x6');
+  if (ed12) ed12.onclick = function() { setDensity('12x6'); };
   const sd12 = document.getElementById('set-den-12x6');
-  const sd16 = document.getElementById('set-den-16x8');
   if (sd12) sd12.onclick = function() { setDensity('12x6'); };
-  if (sd16) sd16.onclick = function() { setDensity('16x8'); };
 
   // Attach edit badges, hide buttons, resize handles & window-level drag/resize
   let activeOp = null;
