@@ -4849,6 +4849,60 @@
       white-space: nowrap !important;
     }
 
+
+    /* === DYNAMIC WIDGET BACKGROUND TRANSPARENCY SLIDER === */
+    :root {
+      --exp-widget-alpha: 0.75;
+      --exp-widget-blur: 14px;
+    }
+    .exp-widget-node {
+      background: rgba(18, 22, 31, var(--exp-widget-alpha)) !important;
+      backdrop-filter: blur(var(--exp-widget-blur)) !important;
+      -webkit-backdrop-filter: blur(var(--exp-widget-blur)) !important;
+    }
+    body:not(.dark-theme) .exp-widget-node {
+      background: rgba(255, 255, 255, var(--exp-widget-alpha)) !important;
+      backdrop-filter: blur(var(--exp-widget-blur)) !important;
+      -webkit-backdrop-filter: blur(var(--exp-widget-blur)) !important;
+    }
+
+
+    /* === FULLSCREEN MAP BUTTON (#btn-fullscreen): KEEP MAP, SIDEBAR, SEARCH, ROUTE, MANEUVER & MAP TOOLS; HIDE OTHER WIDGETS === */
+    body.map-fullscreen-open #clock-widget-card,
+    body.map-fullscreen-open #speed-badge,
+    body.map-fullscreen-open #weather-widget-card,
+    body.map-fullscreen-open .slot-b-card,
+    body.map-fullscreen-open #speed-dial-container,
+    body.map-fullscreen-open #exp-maneuver-reserve {
+      display: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    body.map-fullscreen-open .dashboard > .sidebar {
+      display: flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+      z-index: 1200 !important;
+    }
+    body.map-fullscreen-open #nav-box,
+    body.map-fullscreen-open .dashboard > .nav-container {
+      z-index: 1 !important;
+    }
+    body.map-fullscreen-open .search-box.exp-widget-node,
+    body.map-fullscreen-open .bottom-bar.exp-widget-node,
+    body.map-fullscreen-open #exp-map-tools.exp-widget-node {
+      display: flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+    body.map-fullscreen-open #maneuver-banner.visible {
+      display: flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+    }
+
   </style>
 </head>
 <body>
@@ -5238,6 +5292,15 @@
       <div style="font-size:13px; font-weight:700; margin-bottom:6px;">Плотность сетки</div>
       <div style="display:flex; gap:8px; margin-bottom:14px;">
         <button type="button" class="btn btn-reset" id="set-den-12x6">24 × 12</button>
+      </div>
+      <div style="display:flex; align-items:center; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:6px;">
+        <span>Прозрачность виджетов</span>
+        <span id="set-widget-transp-val" style="opacity:0.8;">25%</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+        <span style="font-size:11px; opacity:0.65;">Плотно</span>
+        <input type="range" id="set-widget-transp-slider" min="0" max="100" step="1" value="25" style="flex:1; accent-color:#3b82f6; cursor:pointer;">
+        <span style="font-size:11px; opacity:0.65;">Прозрачно</span>
       </div>
       <div style="font-size:13px; font-weight:700; margin-bottom:6px;">Видимость виджетов</div>
       <div id="set-widgets-toggles" style="display:flex; flex-direction:column; gap:8px;"></div>
@@ -9305,6 +9368,34 @@
             document.body.classList.remove('exp-kb-top');
           }
         }, 200);
+      });
+    }
+  })();
+
+  // Widget background transparency slider (0% = solid, 100% = fully transparent)
+  (function() {
+    const TRANSP_KEY = 'deepal_widget_transparency';
+    const slider = document.getElementById('set-widget-transp-slider');
+    const valLbl = document.getElementById('set-widget-transp-val');
+    function applyTransp(pct) {
+      const clamped = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+      const alpha = +(1 - clamped / 100).toFixed(2);
+      const blur = Math.round(alpha * 18);
+      document.documentElement.style.setProperty('--exp-widget-alpha', String(alpha));
+      document.documentElement.style.setProperty('--exp-widget-blur', blur + 'px');
+      if (slider) slider.value = String(clamped);
+      if (valLbl) valLbl.textContent = clamped + '%';
+    }
+    let savedTransp = 25;
+    try {
+      const raw = localStorage.getItem(TRANSP_KEY);
+      if (raw !== null && raw !== '' && !isNaN(Number(raw))) savedTransp = Number(raw);
+    } catch (e) {}
+    applyTransp(savedTransp);
+    if (slider) {
+      slider.addEventListener('input', function() {
+        applyTransp(this.value);
+        try { localStorage.setItem(TRANSP_KEY, String(this.value)); } catch (e) {}
       });
     }
   })();
