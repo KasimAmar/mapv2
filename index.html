@@ -6024,6 +6024,36 @@
       font-variant-numeric: tabular-nums !important;
       box-sizing: border-box !important;
     }
+    #gps-code-modal .gps-qr-wrap {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      background: #ffffff !important;
+      border-radius: 20px !important;
+      padding: 14px !important;
+      margin: 0 auto !important;
+      width: 210px !important;
+      height: 210px !important;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.10) !important;
+      border: 1px solid rgba(15, 23, 42, 0.08) !important;
+    }
+    #gps-code-modal .gps-qr-wrap svg,
+    #gps-code-modal .gps-qr-wrap img {
+      width: 100% !important;
+      height: 100% !important;
+      display: block !important;
+    }
+    #gps-code-modal .gps-q-actions-3 {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr 1fr !important;
+      gap: 8px !important;
+    }
+    #gps-code-modal .gps-q-actions-3 .btn {
+      padding: 11px 10px !important;
+      font-size: 13.5px !important;
+      border-radius: 13px !important;
+      font-weight: 700 !important;
+    }
     #gps-code-modal #btn-gps-q-connect {
       background: #2563eb !important;
       color: #ffffff !important;
@@ -6056,6 +6086,7 @@
 
   </style>
   <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 </head>
 <body>
 <div id="exp-wp-bg-layer" aria-hidden="true"></div>
@@ -6414,7 +6445,7 @@
   </main>
 </div>
 
-<!-- Быстрое подключение GPS с телефона -->
+<!-- Быстрое подключение GPS с телефона (QR + 6-значный код) -->
 <div class="modal-overlay" id="gps-code-modal">
   <div class="modal-card" id="gps-code-card">
     <div class="modal-title">
@@ -6422,13 +6453,15 @@
       <button type="button" class="btn btn-reset" id="btn-close-gps-q" style="padding: 6px 12px;">✕</button>
     </div>
     <div style="font-size:13px; color:var(--text-muted); text-align:center; line-height:1.35;">
-      Откройте <strong>gps.html</strong> на телефоне и введите 4 цифры:
+      Наведите камеру телефона на QR-код — передача подключится сама:
     </div>
-    <input type="text" id="gps-q-input" class="gps-q-input kb-target" data-kb="num" maxlength="4" placeholder="0000" inputmode="none">
-    <div class="gps-q-status" id="gps-q-status">Ожидание кода...</div>
-    <div class="gps-q-actions">
+    <div class="gps-qr-wrap" id="gps-qr-box"></div>
+    <input type="text" id="gps-q-input" class="gps-q-input kb-target" data-kb="num" maxlength="6" placeholder="000000" inputmode="none">
+    <div class="gps-q-status" id="gps-q-status">Ожидание сканирования...</div>
+    <div class="gps-q-actions-3">
+      <button type="button" class="btn btn-reset" id="btn-gps-q-regen">Новый код</button>
       <button type="button" class="btn btn-reset" id="btn-gps-q-hide">Скрыть</button>
-      <button type="button" class="btn btn-primary" id="btn-gps-q-connect">Подключить</button>
+      <button type="button" class="btn btn-primary" id="btn-gps-q-connect">Готово</button>
     </div>
   </div>
 </div>
@@ -6609,7 +6642,7 @@
               <option value="code">Телефон по коду (gps.html)</option>
               <option value="external">Телефон по Wi-Fi (URL)</option>
             </select>
-            <input type="text" id="sys-gps-code" class="modal-input kb-target" data-kb="num" placeholder="4-значный код (например: 4821)" maxlength="4" inputmode="none" style="display:none; padding:6px 10px; font-size:12px; border-radius:10px; letter-spacing:0.15em; font-weight:700;">
+            <input type="text" id="sys-gps-code" class="modal-input kb-target" data-kb="num" placeholder="6-значный код (например: 482913)" maxlength="6" inputmode="none" style="display:none; padding:6px 10px; font-size:12px; border-radius:10px; letter-spacing:0.15em; font-weight:700;">
             <input type="text" id="sys-gps-url" class="modal-input kb-target" placeholder="http://192.168.43.1:8080/gps" inputmode="none" style="display:none; padding:6px 10px; font-size:12px; border-radius:10px;">
             <div class="sys-box-val" id="sys-gps-diag" style="font-size:11.5px; color:var(--text-muted);">Ожидание координат...</div>
             <button type="button" class="btn btn-danger" id="btn-clear-qr">Очистить Дом / Работа / Историю</button>
@@ -8296,13 +8329,55 @@
     // --- ИСТОЧНИК GPS: ВСТРОЕННЫЙ БРАУЗЕР ИЛИ ВНЕШНИЙ URL (ТЕЛЕФОН ПО WI-FI) ---
     const GPS_SRC_KEY = 'deepal_gps_source';
     const GPS_URL_KEY = 'deepal_ext_gps_url';
-    const GPS_CODE_KEY = 'deepal_gps_room_code';
-    const GPS_RELAY_BASE = 'https://ntfy.sh/deepal-gps-';
+    const GPS_CODE_KEY = 'deepal_gps_room_code6';
+    const GPS_SECRET_KEY = 'deepal_gps_room_secret';
     const gpsSrcSel = document.getElementById('sys-gps-source');
     const gpsCodeInp = document.getElementById('sys-gps-code');
     const gpsUrlInp = document.getElementById('sys-gps-url');
+    function makeGpsCode6() { return String(Math.floor(100000 + Math.random() * 900000)); }
+    function makeGpsSecret() {
+      const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+      let out = '';
+      for (let i = 0; i < 8; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
     let gpsSource = localStorage.getItem(GPS_SRC_KEY) || 'browser';
     let gpsRoomCode = localStorage.getItem(GPS_CODE_KEY) || '';
+    let gpsRoomSecret = localStorage.getItem(GPS_SECRET_KEY) || '';
+    if (!/^\d{6}$/.test(gpsRoomCode)) {
+      gpsRoomCode = makeGpsCode6();
+      gpsRoomSecret = makeGpsSecret();
+      localStorage.setItem(GPS_CODE_KEY, gpsRoomCode);
+      localStorage.setItem(GPS_SECRET_KEY, gpsRoomSecret);
+    }
+    function buildGpsTopic(c, s) {
+      return 'deepal/s05/gps/' + c + (s ? '-' + s : '');
+    }
+    function buildPhoneGpsUrl() {
+      try {
+        const u = new URL('gps.html', location.href);
+        u.searchParams.set('code', gpsRoomCode);
+        if (gpsRoomSecret) u.searchParams.set('key', gpsRoomSecret);
+        return u.toString();
+      } catch (e) {
+        return 'https://kasimamar.github.io/mapv2/gps.html?code=' + gpsRoomCode + (gpsRoomSecret ? '&key=' + gpsRoomSecret : '');
+      }
+    }
+    function renderGpsQr() {
+      const box = document.getElementById('gps-qr-box');
+      if (!box) return;
+      const targetUrl = buildPhoneGpsUrl();
+      if (typeof qrcode === 'function') {
+        try {
+          const qr = qrcode(0, 'M');
+          qr.addData(targetUrl);
+          qr.make();
+          box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+          return;
+        } catch (e) {}
+      }
+      box.innerHTML = '<img alt="QR" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(targetUrl) + '">';
+    }
     let extGpsUrl = localStorage.getItem(GPS_URL_KEY) || 'http://192.168.43.1:8080/gps';
     let extGpsTimer = null;
     let gpsEventSource = null;
@@ -8393,11 +8468,11 @@
         browserWatchId = null;
       }
       if (gpsSource === 'code') {
-        const cleanCode = (gpsRoomCode || '').replace(/\D/g, '').slice(0, 4);
-        if (cleanCode.length !== 4) {
-          document.getElementById('nav-status').textContent = '● Введите 4-значный код с телефона';
+        const cleanCode = (gpsRoomCode || '').replace(/\D/g, '').slice(0, 6);
+        if (cleanCode.length !== 6) {
+          document.getElementById('nav-status').textContent = '● Введите 6-значный код или отсканируйте QR';
           const diagEl = document.getElementById('sys-gps-diag');
-          if (diagEl) diagEl.textContent = 'Откройте gps.html на телефоне и введите 4 цифры выше';
+          if (diagEl) diagEl.textContent = 'Нажмите иконку геометки слева и отсканируйте QR-код';
           return;
         }
         document.getElementById('nav-status').textContent = '● Подключение по коду ' + cleanCode + '...';
@@ -8413,7 +8488,7 @@
               clean: true
             });
             cli.on('connect', function() {
-              cli.subscribe('deepal/s05/gps/' + cleanCode);
+              cli.subscribe(buildGpsTopic(cleanCode, gpsRoomSecret));
               const ns = document.getElementById('nav-status');
               if (ns) ns.textContent = '● Ожидание данных с телефона (код ' + cleanCode + ')';
             });
@@ -8430,6 +8505,10 @@
                   if (diagEl) diagEl.textContent = 'Передача на телефоне остановлена';
                   return;
                 }
+              } catch (e) {}
+              try {
+                const chk = JSON.parse(raw);
+                if (chk && chk.t && Math.abs(Date.now() - Number(chk.t)) > 15000) return;
               } catch (e) {}
               const pos = parseExternalGpsPayload(raw);
               if (pos) {
@@ -8475,14 +8554,14 @@
     }
     if (gpsCodeInp) {
       const saveCode = function() {
-        gpsRoomCode = gpsCodeInp.value.replace(/\D/g, '').slice(0, 4);
+        gpsRoomCode = gpsCodeInp.value.replace(/\D/g, '').slice(0, 6);
         gpsCodeInp.value = gpsRoomCode;
         localStorage.setItem(GPS_CODE_KEY, gpsRoomCode);
-        if (gpsSource === 'code' && gpsRoomCode.length === 4) startGpsEngine();
+        if (gpsSource === 'code' && gpsRoomCode.length === 6) startGpsEngine();
       };
       gpsCodeInp.onchange = saveCode;
       gpsCodeInp.addEventListener('input', function() {
-        if (gpsCodeInp.value.replace(/\D/g, '').length === 4) saveCode();
+        if (gpsCodeInp.value.replace(/\D/g, '').length === 6) saveCode();
       });
     }
     if (gpsUrlInp) {
@@ -8509,15 +8588,19 @@
     function openGpsQuickModal() {
       if (!gpsQModal) return;
       if (gpsQInput) gpsQInput.value = gpsRoomCode || '';
-      const diagEl = document.getElementById('sys-gps-diag');
-      if (gpsQStatus && diagEl) gpsQStatus.textContent = diagEl.textContent || 'Введите 4 цифры кода';
-      gpsQModal.style.display = 'flex';
-      if (gpsQInput) {
-        setTimeout(function() {
-          gpsQInput.focus();
-          if (typeof showKeyboard === 'function') showKeyboard(gpsQInput);
-        }, 60);
+      renderGpsQr();
+      // Start listening immediately so scanning the QR connects automatically!
+      if (gpsSource !== 'code') {
+        gpsSource = 'code';
+        localStorage.setItem(GPS_SRC_KEY, gpsSource);
+        syncGpsSettingsUI();
       }
+      startGpsEngine();
+      const diagEl = document.getElementById('sys-gps-diag');
+      if (gpsQStatus) gpsQStatus.textContent = (lastPhoneFixAt > 0 && Date.now() - lastPhoneFixAt < 6000 && diagEl)
+        ? diagEl.textContent
+        : 'Ожидание сканирования QR-кода...';
+      gpsQModal.style.display = 'flex';
     }
 
     function closeGpsQuickModal() {
@@ -8533,24 +8616,45 @@
     if (btnHideGpsQ) btnHideGpsQ.onclick = closeGpsQuickModal;
     if (gpsQModal) gpsQModal.onclick = function(e) { if (e.target === gpsQModal) closeGpsQuickModal(); };
 
+    const btnRegenGpsQ = document.getElementById('btn-gps-q-regen');
+    if (btnRegenGpsQ) {
+      btnRegenGpsQ.onclick = function() {
+        gpsRoomCode = makeGpsCode6();
+        gpsRoomSecret = makeGpsSecret();
+        localStorage.setItem(GPS_CODE_KEY, gpsRoomCode);
+        localStorage.setItem(GPS_SECRET_KEY, gpsRoomSecret);
+        if (gpsQInput) gpsQInput.value = gpsRoomCode;
+        syncGpsSettingsUI();
+        renderGpsQr();
+        lastPhoneFixAt = 0;
+        updateQuickGpsDot('wait', 'Новый QR-код готов — отсканируйте');
+        startGpsEngine();
+        if (typeof showToast === 'function') showToast('Создан новый код: ' + gpsRoomCode);
+      };
+    }
+
     const btnConnGpsQ = document.getElementById('btn-gps-q-connect');
     if (btnConnGpsQ) {
       btnConnGpsQ.onclick = function() {
-        const clean = (gpsQInput ? gpsQInput.value : '').replace(/\D/g, '').slice(0, 4);
-        if (clean.length !== 4) {
-          if (gpsQStatus) gpsQStatus.textContent = 'Нужно ввести ровно 4 цифры';
-          if (typeof showToast === 'function') showToast('Введите 4 цифры кода');
+        const clean = (gpsQInput ? gpsQInput.value : '').replace(/\D/g, '').slice(0, 6);
+        if (clean.length !== 6) {
+          if (gpsQStatus) gpsQStatus.textContent = 'Нужно ввести ровно 6 цифр';
+          if (typeof showToast === 'function') showToast('Введите 6 цифр кода');
           return;
         }
-        gpsRoomCode = clean;
+        if (clean !== gpsRoomCode) {
+          gpsRoomCode = clean;
+          gpsRoomSecret = '';
+          localStorage.setItem(GPS_CODE_KEY, gpsRoomCode);
+          localStorage.setItem(GPS_SECRET_KEY, '');
+        }
         gpsSource = 'code';
-        localStorage.setItem(GPS_CODE_KEY, gpsRoomCode);
         localStorage.setItem(GPS_SRC_KEY, gpsSource);
         syncGpsSettingsUI();
-        updateQuickGpsDot('wait', 'Подключение по коду ' + clean + '...');
+        updateQuickGpsDot(lastPhoneFixAt > 0 && Date.now() - lastPhoneFixAt < 6000 ? 'live' : 'wait', 'Ожидание сигнала (код ' + clean + ')...');
         startGpsEngine();
         closeGpsQuickModal();
-        if (typeof showToast === 'function') showToast('GPS подключён: код ' + clean);
+        if (typeof showToast === 'function') showToast('GPS готов: код ' + clean);
       };
     }
 
