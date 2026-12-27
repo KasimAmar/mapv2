@@ -5275,6 +5275,187 @@
       margin-bottom: auto !important;
     }
 
+
+    /* === CHARGERS MODAL SPLIT 2-COLUMN LAYOUT (LEFT: 2x3 SQUARE BUTTONS, RIGHT: CALC + LOG ALWAYS OPEN) === */
+    #chargers-modal .modal-card {
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    #chargers-modal .chargers-split-layout {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      display: grid !important;
+      grid-template-columns: minmax(220px, 0.78fr) minmax(0, 1.22fr) !important;
+      gap: clamp(18px, 2.5vw, 34px) !important;
+      align-items: stretch !important;
+      overflow: hidden !important;
+    }
+    #chargers-modal .chargers-left-col {
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: center !important;
+      min-height: 0 !important;
+      min-width: 0 !important;
+      overflow-y: auto !important;
+    }
+    #chargers-modal .chargers-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      grid-auto-rows: auto !important;
+      gap: clamp(10px, 1.4vw, 18px) !important;
+      margin: 0 !important;
+      align-content: center !important;
+    }
+    #chargers-modal .charger-item {
+      aspect-ratio: 1 / 1 !important;
+      width: 100% !important;
+      height: auto !important;
+      min-height: 0 !important;
+      padding: clamp(10px, 1.2vw, 16px) !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: clamp(6px, 0.9vw, 12px) !important;
+      border-radius: 20px !important;
+      box-sizing: border-box !important;
+    }
+    #chargers-modal .charger-logo {
+      width: clamp(46px, 5.2vw, 72px) !important;
+      height: clamp(46px, 5.2vw, 72px) !important;
+      border-radius: 16px !important;
+      flex-shrink: 0 !important;
+    }
+    #chargers-modal .charger-name {
+      font-size: clamp(12px, 1.05vw, 16px) !important;
+      font-weight: 700 !important;
+      text-align: center !important;
+      line-height: 1.15 !important;
+    }
+    #chargers-modal .chargers-right-col {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: clamp(12px, 1.8svh, 18px) !important;
+      min-height: 0 !important;
+      min-width: 0 !important;
+      overflow-y: auto !important;
+      padding-right: 4px !important;
+    }
+    #chargers-modal #ev-calc-box,
+    #chargers-modal #ev-log-box {
+      display: block !important;
+      margin: 0 !important;
+      flex: 0 0 auto !important;
+    }
+    #chargers-modal #ev-log-box {
+      display: flex !important;
+      flex-direction: column !important;
+      flex: 1 1 auto !important;
+      min-height: 140px !important;
+      overflow: hidden !important;
+    }
+    #chargers-modal #ev-log-list {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      overflow-y: auto !important;
+    }
+    #chargers-modal .modal-actions {
+      display: none !important;
+    }
+
+
+    /* === SETTINGS MODAL: LEFT VERTICAL PILL ICON RAIL (LIKE 11.51.17.png) + RIGHT CONTENT PANE === */
+    #settings-card {
+      display: grid !important;
+      grid-template-columns: auto minmax(0, 1fr) !important;
+      grid-template-rows: auto minmax(0, 1fr) auto !important;
+      grid-template-areas:
+        "title title"
+        "rail  body"
+        "rail  actions" !important;
+      column-gap: clamp(18px, 2.8vw, 38px) !important;
+      row-gap: clamp(10px, 1.8svh, 20px) !important;
+      overflow: hidden !important;
+    }
+    #settings-card > .modal-title {
+      grid-area: title !important;
+      margin: 0 !important;
+    }
+    #settings-card > .modal-tabs.settings-icon-rail {
+      grid-area: rail !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: space-evenly !important;
+      gap: clamp(10px, 1.6svh, 16px) !important;
+      width: auto !important;
+      margin: 0 !important;
+      padding: clamp(12px, 1.8svh, 18px) clamp(10px, 1.1vw, 14px) !important;
+      border-radius: 28px !important;
+      background: rgba(15, 23, 42, 0.06) !important;
+      border: 1px solid rgba(15, 23, 42, 0.08) !important;
+      box-sizing: border-box !important;
+      align-self: stretch !important;
+    }
+    body.dark-theme #settings-card > .modal-tabs.settings-icon-rail {
+      background: rgba(255, 255, 255, 0.06) !important;
+      border-color: rgba(255, 255, 255, 0.10) !important;
+    }
+    #settings-card .settings-icon-rail .m-tab-btn {
+      width: clamp(68px, 6.2vw, 88px) !important;
+      min-width: clamp(68px, 6.2vw, 88px) !important;
+      height: clamp(68px, 6.2vw, 88px) !important;
+      padding: 8px 6px !important;
+      border-radius: 20px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 5px !important;
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border: 1px solid rgba(15, 23, 42, 0.08) !important;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08) !important;
+      transition: transform 0.14s ease, background 0.16s ease, color 0.16s ease !important;
+      flex-shrink: 0 !important;
+    }
+    body.dark-theme #settings-card .settings-icon-rail .m-tab-btn:not(.active) {
+      background: rgba(30, 41, 59, 0.85) !important;
+      color: #e2e8f0 !important;
+      border-color: rgba(255, 255, 255, 0.10) !important;
+    }
+    #settings-card .settings-icon-rail .m-tab-btn.active {
+      background: #2563eb !important;
+      color: #ffffff !important;
+      border-color: transparent !important;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.38) !important;
+    }
+    #settings-card .settings-icon-rail .m-tab-btn:active {
+      transform: scale(0.95) !important;
+    }
+    #settings-card .settings-icon-rail .m-tab-lbl {
+      font-size: clamp(10.5px, 0.85vw, 12.5px) !important;
+      font-weight: 700 !important;
+      line-height: 1 !important;
+      white-space: nowrap !important;
+    }
+    #settings-card > .settings-panes-wrap {
+      grid-area: body !important;
+      margin: 0 !important;
+      padding-right: 6px !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+    }
+    #settings-card > .modal-actions {
+      grid-area: actions !important;
+      margin: 0 !important;
+      padding-top: 8px !important;
+      justify-content: flex-end !important;
+    }
+
   </style>
 </head>
 <body>
@@ -5623,14 +5804,30 @@
       <span>⚙️ Настройки дашборда</span>
       <button class="btn btn-reset" id="btn-close-modal-x" style="padding: 6px 12px;">✕</button>
     </div>
-    <div class="modal-tabs five-tabs">
-      <button type="button" class="m-tab-btn active" data-pane="pane-contacts">Контакты</button>
-      <button type="button" class="m-tab-btn" data-pane="pane-shortcuts">Сайты</button>
-      <button type="button" class="m-tab-btn" data-pane="pane-radio">Радио</button>
-      <button type="button" class="m-tab-btn" data-pane="pane-system">Система</button>
-      <button type="button" class="m-tab-btn" data-pane="pane-widgets">Виджеты</button>
+    <div class="modal-tabs five-tabs settings-icon-rail">
+      <button type="button" class="m-tab-btn active" data-pane="pane-contacts" title="Контакты">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="m-tab-lbl">Контакты</span>
+      </button>
+      <button type="button" class="m-tab-btn" data-pane="pane-shortcuts" title="Сайты">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span class="m-tab-lbl">Сайты</span>
+      </button>
+      <button type="button" class="m-tab-btn" data-pane="pane-radio" title="Радио">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+        <span class="m-tab-lbl">Радио</span>
+      </button>
+      <button type="button" class="m-tab-btn" data-pane="pane-system" title="Система">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        <span class="m-tab-lbl">Система</span>
+      </button>
+      <button type="button" class="m-tab-btn" data-pane="pane-widgets" title="Виджеты">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
+        <span class="m-tab-lbl">Виджеты</span>
+      </button>
     </div>
 
+    <div class="settings-panes-wrap">
     <div class="settings-pane active" id="pane-contacts">
       <div id="contacts-form"></div>
     </div>
@@ -5753,6 +5950,8 @@
       </div>
     </div>
 
+    </div>
+
     <div class="modal-actions">
       <button class="btn btn-reset" id="btn-close-modal">Отмена</button>
       <button class="btn btn-go" id="btn-save-contacts">Сохранить</button>
@@ -5802,7 +6001,9 @@
       <span>⚡ Зарядные станции Беларуси</span>
       <button class="btn btn-reset" id="btn-close-chargers" style="padding: 6px 12px;">✕</button>
     </div>
-    <div class="chargers-grid">
+    <div class="chargers-split-layout">
+      <div class="chargers-left-col">
+        <div class="chargers-grid">
       <a class="charger-item" id="chg-malanka" href="https://customer.malankabn.by/map" target="_blank" rel="noopener">
         <div class="charger-logo" style="background: #ffffff; padding: 6px; overflow: hidden;"><img src="./malanka.png" alt="Malanka" style="width: 100%; height: 100%; object-fit: contain;"></div>
         <span class="charger-name">Malanka</span>
@@ -5830,7 +6031,9 @@
         <span class="charger-name">Рядом на карте</span>
       </div>
     </div>
-    <div class="ev-calc-box" id="ev-calc-box">
+      </div>
+      <div class="chargers-right-col">
+        <div class="ev-calc-box" id="ev-calc-box">
       <div class="ev-calc-grid">
         <div class="ev-calc-field">
           <label>Сейчас (%)</label>
@@ -5877,8 +6080,10 @@
         <button type="button" class="btn btn-go" id="btn-ev-log-add">+</button>
       </div>
       <div class="ev-log-list" id="ev-log-list"></div>
+        </div>
+      </div>
     </div>
-    <div class="modal-actions">
+    <div class="modal-actions" style="display:none !important;">
       <button class="btn btn-go" id="btn-toggle-ev-calc">Калькулятор</button>
       <button class="btn btn-reset" id="btn-toggle-ev-log">Журнал зарядок</button>
 
