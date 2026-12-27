@@ -33,18 +33,8 @@
       gap: 18px;
       text-align: center;
     }
-    h1 {
-      margin: 0;
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-    .sub {
-      margin: 0;
-      font-size: 13.5px;
-      color: rgba(248, 250, 252, 0.7);
-      line-height: 1.4;
-    }
+    h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    .sub { margin: 0; font-size: 13.5px; color: rgba(248, 250, 252, 0.7); line-height: 1.4; }
     .code-box {
       background: rgba(15, 23, 42, 0.55);
       border: 1px solid rgba(59, 130, 246, 0.45);
@@ -55,98 +45,51 @@
       gap: 8px;
     }
     .code-lbl {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #93c5fd;
+      font-size: 12px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: #93c5fd;
     }
     .code-val {
-      font-size: 52px;
-      font-weight: 900;
-      letter-spacing: 0.22em;
-      padding-left: 0.22em;
-      color: #ffffff;
-      font-variant-numeric: tabular-nums;
-      line-height: 1;
+      font-size: 52px; font-weight: 900; letter-spacing: 0.22em;
+      padding-left: 0.22em; color: #ffffff;
+      font-variant-numeric: tabular-nums; line-height: 1;
     }
-    .code-actions {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      margin-top: 4px;
-    }
+    .code-actions { display: flex; gap: 8px; justify-content: center; margin-top: 4px; }
     .mini-btn {
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(255, 255, 255, 0.1);
-      color: #f8fafc;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 7px 14px;
-      border-radius: 12px;
-      cursor: pointer;
+      color: #f8fafc; font-size: 13px; font-weight: 700;
+      padding: 7px 14px; border-radius: 12px; cursor: pointer;
     }
     .mini-btn:active { transform: scale(0.95); }
     .status-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 14px;
-      border-radius: 14px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 14px; border-radius: 14px;
       background: rgba(255, 255, 255, 0.07);
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 14px; font-weight: 700;
     }
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #94a3b8;
-    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #94a3b8; flex-shrink: 0; }
     .dot.live { background: #22c55e; box-shadow: 0 0 12px rgba(34, 197, 94, 0.8); }
+    .dot.warn { background: #f59e0b; }
     .dot.err { background: #ef4444; }
-    .stats {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .stat {
       background: rgba(15, 23, 42, 0.42);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
-      padding: 12px;
+      border-radius: 16px; padding: 12px;
     }
     .stat-k { font-size: 11px; color: rgba(248, 250, 252, 0.6); text-transform: uppercase; font-weight: 700; }
     .stat-v { font-size: 24px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
-    .coords {
-      font-size: 12.5px;
-      color: rgba(248, 250, 252, 0.65);
-      font-variant-numeric: tabular-nums;
-    }
+    .coords { font-size: 12.5px; color: rgba(248, 250, 252, 0.65); font-variant-numeric: tabular-nums; }
     .main-btn {
-      width: 100%;
-      border: none;
-      border-radius: 18px;
-      padding: 16px;
-      font-size: 17px;
-      font-weight: 800;
-      cursor: pointer;
-      color: #ffffff;
-      background: #2563eb;
+      width: 100%; border: none; border-radius: 18px; padding: 16px;
+      font-size: 17px; font-weight: 800; cursor: pointer;
+      color: #ffffff; background: #2563eb;
       box-shadow: 0 12px 28px rgba(37, 99, 235, 0.4);
       transition: transform 0.14s ease, background 0.15s ease;
     }
-    .main-btn.stop {
-      background: #dc2626;
-      box-shadow: 0 12px 28px rgba(220, 38, 38, 0.35);
-    }
+    .main-btn.stop { background: #dc2626; box-shadow: 0 12px 28px rgba(220, 38, 38, 0.35); }
     .main-btn:active { transform: scale(0.97); }
-    .hint {
-      font-size: 12px;
-      color: rgba(248, 250, 252, 0.52);
-      line-height: 1.4;
-    }
+    .hint { font-size: 12px; color: rgba(248, 250, 252, 0.52); line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -186,17 +129,20 @@
     <button type="button" class="main-btn" id="btn-toggle">Начать передачу GPS</button>
 
     <div class="hint">
-      Не закрывайте эту вкладку во время поездки. Экран телефона будет поддерживаться включённым автоматически (если браузер поддерживает Wake Lock).
+      Не закрывайте эту вкладку во время поездки. Передача идёт через защищённый WebSocket (MQTT WSS) в реальном времени.
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js"></script>
   <script>
     const CODE_KEY = 'deepal_phone_gps_code';
-    const RELAY_BASE = 'https://ntfy.sh/deepal-gps-';
+    const BROKERS = [
+      'wss://broker.emqx.io:8084/mqtt',
+      'wss://broker.hivemq.com:8884/mqtt'
+    ];
+    const TOPIC_PREFIX = 'deepal/s05/gps/';
 
-    function makeCode() {
-      return String(Math.floor(1000 + Math.random() * 9000));
-    }
+    function makeCode() { return String(Math.floor(1000 + Math.random() * 9000)); }
     let code = localStorage.getItem(CODE_KEY);
     if (!code || !/^\d{4}$/.test(code)) {
       code = makeCode();
@@ -216,6 +162,11 @@
     function renderCode() { codeEl.textContent = code; }
     renderCode();
 
+    function setStatus(txt, mode) {
+      stText.textContent = txt;
+      stDot.className = 'dot' + (mode ? ' ' + mode : '');
+    }
+
     btnCopy.onclick = async function() {
       try {
         await navigator.clipboard.writeText(code);
@@ -233,21 +184,45 @@
     let watchId = null;
     let wakeLock = null;
     let lastSentAt = 0;
+    let client = null;
+    let brokerIdx = 0;
 
-    function setStatus(txt, mode) {
-      stText.textContent = txt;
-      stDot.className = 'dot' + (mode ? ' ' + mode : '');
+    function connectMqtt() {
+      if (typeof mqtt === 'undefined') {
+        setStatus('Библиотека MQTT не загрузилась', 'err');
+        return;
+      }
+      if (client) {
+        try { client.end(true); } catch (e) {}
+        client = null;
+      }
+      const url = BROKERS[brokerIdx % BROKERS.length];
+      setStatus('Подключение к серверу...', 'warn');
+      client = mqtt.connect(url, {
+        clientId: 'deepal_phone_' + code + '_' + Math.random().toString(16).slice(2, 8),
+        reconnectPeriod: 3000,
+        connectTimeout: 8000,
+        clean: true
+      });
+      client.on('connect', function() {
+        setStatus('Передаётся · код ' + code, 'live');
+      });
+      client.on('error', function() {
+        brokerIdx++;
+        setStatus('Переподключение...', 'warn');
+      });
+      client.on('offline', function() {
+        if (watchId !== null) setStatus('Нет сети (переподключение...)', 'err');
+      });
     }
 
     async function requestWake() {
       try {
-        if ('wakeLock' in navigator) {
-          wakeLock = await navigator.wakeLock.request('screen');
-        }
+        if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
       } catch (e) {}
     }
 
-    async function sendFix(pos) {
+    function sendFix(pos) {
       const c = pos.coords;
       const kmh = (c.speed !== null && isFinite(c.speed) && c.speed >= 0) ? Math.round(c.speed * 3.6) : 0;
       const acc = (c.accuracy !== null && isFinite(c.accuracy)) ? Math.round(c.accuracy) : 10;
@@ -256,28 +231,23 @@
       valCoords.textContent = c.latitude.toFixed(5) + ', ' + c.longitude.toFixed(5);
 
       const now = Date.now();
-      if (now - lastSentAt < 1200) return;
+      if (now - lastSentAt < 900) return;
       lastSentAt = now;
 
-      const payload = {
+      const payload = JSON.stringify({
         lat: Number(c.latitude.toFixed(6)),
         lon: Number(c.longitude.toFixed(6)),
         speed: (c.speed !== null && isFinite(c.speed) && c.speed >= 0) ? Number(c.speed.toFixed(2)) : 0,
         heading: (c.heading !== null && isFinite(c.heading)) ? Math.round(c.heading) : null,
         acc: acc,
         t: now
-      };
+      });
 
-      try {
-        const res = await fetch(RELAY_BASE + code, {
-          method: 'POST',
-          body: JSON.stringify(payload),
-          headers: { 'Content-Type': 'text/plain' }
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+      if (client && client.connected) {
+        client.publish(TOPIC_PREFIX + code, payload, { qos: 0, retain: true });
         setStatus('Передаётся · код ' + code, 'live');
-      } catch (e) {
-        setStatus('Ошибка сети (повтор...)', 'err');
+      } else {
+        setStatus('Ожидание связи с сервером...', 'warn');
       }
     }
 
@@ -288,12 +258,12 @@
       }
       btnToggle.textContent = 'Остановить передачу';
       btnToggle.classList.add('stop');
-      setStatus('Поиск спутников...', '');
       requestWake();
+      connectMqtt();
       watchId = navigator.geolocation.watchPosition(
         sendFix,
         function(err) {
-          setStatus(err.code === 1 ? 'Нет разрешения на GPS' : 'Ожидание сигнала GPS...', 'err');
+          setStatus(err.code === 1 ? 'Нет разрешения на GPS' : 'Ожидание сигнала GPS...', 'warn');
         },
         { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
       );
@@ -303,6 +273,10 @@
       if (watchId !== null) {
         navigator.geolocation.clearWatch(watchId);
         watchId = null;
+      }
+      if (client) {
+        try { client.end(true); } catch (e) {}
+        client = null;
       }
       if (wakeLock) {
         try { wakeLock.release(); } catch (e) {}
