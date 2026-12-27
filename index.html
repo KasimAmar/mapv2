@@ -6483,7 +6483,14 @@
             </div>
           </div>
           <div class="sys-box">
-            <div class="sys-box-title">Диагностика GPS и данные</div>
+            <div class="sys-box-title">Источник GPS и данные</div>
+            <select id="sys-gps-source" class="sys-select">
+              <option value="browser">Встроенный GPS браузера</option>
+              <option value="code">Телефон по коду (phone-gps.html)</option>
+              <option value="external">Телефон по Wi-Fi (URL)</option>
+            </select>
+            <input type="text" id="sys-gps-code" class="modal-input kb-target" placeholder="4-значный код (например: 4821)" maxlength="4" inputmode="none" style="display:none; padding:6px 10px; font-size:12px; border-radius:10px; letter-spacing:0.15em; font-weight:700;">
+            <input type="text" id="sys-gps-url" class="modal-input kb-target" placeholder="http://192.168.43.1:8080/gps" inputmode="none" style="display:none; padding:6px 10px; font-size:12px; border-radius:10px;">
             <div class="sys-box-val" id="sys-gps-diag" style="font-size:11.5px; color:var(--text-muted);">Ожидание координат...</div>
             <button type="button" class="btn btn-danger" id="btn-clear-qr">Очистить Дом / Работа / Историю</button>
           </div>
@@ -8165,22 +8172,181 @@
       document.getElementById('nav-status').textContent = '● ' + (reasons[err.code] || 'Нет сигнала GPS');
     }
 
-    if ('geolocation' in navigator) {
-      navigator.geolocation.watchPosition(handleGpsPosition, handleGpsError, {
-        enableHighAccuracy: true,
-        maximumAge: 1000,
-        timeout: 10000
+    // --- ИСТОЧНИК GPS: ВСТРОЕННЫЙ БРАУЗЕР ИЛИ ВНЕШНИЙ URL (ТЕЛЕФОН ПО WI-FI) ---
+    const GPS_SRC_KEY = 'deepal_gps_source';
+    const GPS_URL_KEY = 'deepal_ext_gps_url';
+    const GPS_CODE_KEY = 'deepal_gps_room_code';
+    const GPS_RELAY_BASE = 'https://ntfy.sh/deepal-gps-';
+    const gpsSrcSel = document.getElementById('sys-gps-source');
+    const gpsCodeInp = document.getElementById('sys-gps-code');
+    const gpsUrlInp = document.getElementById('sys-gps-url');
+    let gpsSource = localStorage.getItem(GPS_SRC_KEY) || 'browser';
+    let gpsRoomCode = localStorage.getItem(GPS_CODE_KEY) || '';
+    let extGpsUrl = localStorage.getItem(GPS_URL_KEY) || 'http://192.168.43.1:8080/gps';
+    let extGpsTimer = null;
+    let gpsEventSource = null;
+    let browserWatchId = null;
+
+    function syncGpsSettingsUI() {
+      if (gpsSrcSel) gpsSrcSel.value = gpsSource;
+      if (gpsCodeInp) {
+        gpsCodeInp.value = gpsRoomCode;
+        gpsCodeInp.style.display = (gpsSource === 'code') ? 'block' : 'none';
+      }
+      if (gpsUrlInp) {
+        gpsUrlInp.value = extGpsUrl;
+        gpsUrlInp.style.display = (gpsSource === 'external') ? 'block' : 'none';
+      }
+    }
+
+    function parseExternalGpsPayload(text) {
+      const trimmed = (text || '').trim();
+      if (!trimmed) return null;
+      if (trimmed.charAt(0) === '{') {
+        const d = JSON.parse(trimmed);
+        const lat = Number(d.lat !== undefined ? d.lat : d.latitude);
+        const lon = Number(d.lon !== undefined ? d.lon : (d.lng !== undefined ? d.lng : d.longitude));
+        if (!isFinite(lat) || !isFinite(lon)) return null;
+        let speedMs = d.speed !== undefined && d.speed !== null ? Number(d.speed) : null;
+        if (speedMs !== null && isFinite(speedMs) && d.unit === 'kmh') speedMs = speedMs / 3.6;
+        const heading = d.heading !== undefined ? Number(d.heading) : (d.bearing !== undefined ? Number(d.bearing) : null);
+        const accuracy = d.accuracy !== undefined ? Number(d.accuracy) : (d.acc !== undefined ? Number(d.acc) : 10);
+        return {
+          coords: {
+            latitude: lat,
+            longitude: lon,
+            speed: (speedMs !== null && isFinite(speedMs)) ? speedMs : null,
+            heading: (heading !== null && isFinite(heading)) ? heading : null,
+            accuracy: (isFinite(accuracy) && accuracy > 0) ? accuracy : 10
+          }
+        };
+      }
+      const parts = trimmed.split(',').map(function(p) { return Number(p.trim()); });
+      if (parts.length >= 2 && isFinite(parts[0]) && isFinite(parts[1])) {
+        return {
+          coords: {
+            latitude: parts[0],
+            longitude: parts[1],
+            speed: (parts.length >= 3 && isFinite(parts[2])) ? parts[2] : null,
+            heading: (parts.length >= 4 && isFinite(parts[3])) ? parts[3] : null,
+            accuracy: 10
+          }
+        };
+      }
+      return null;
+    }
+
+    async function pollExternalGps() {
+      if (gpsSource !== 'external' || !extGpsUrl) return;
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const tid = ctrl ? setTimeout(function() { ctrl.abort(); }, 2200) : null;
+      try {
+        const res = await fetch(extGpsUrl, { cache: 'no-store', mode: 'cors', signal: ctrl ? ctrl.signal : undefined });
+        if (tid) clearTimeout(tid);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const txt = await res.text();
+        const pos = parseExternalGpsPayload(txt);
+        if (!pos) throw new Error('Неверный формат данных');
+        handleGpsPosition(pos);
+      } catch (e) {
+        if (tid) clearTimeout(tid);
+        const isMixed = (location.protocol === 'https:' && extGpsUrl.startsWith('http://'));
+        const msg = isMixed ? 'Блокировка HTTP на HTTPS (см. инструкцию)' : 'Нет связи с GPS телефона';
+        const ns = document.getElementById('nav-status');
+        if (ns) ns.textContent = '● ' + msg;
+        const diagEl = document.getElementById('sys-gps-diag');
+        if (diagEl) diagEl.textContent = msg + ' · ' + extGpsUrl;
+      }
+    }
+
+    function startGpsEngine() {
+      if (extGpsTimer) { clearInterval(extGpsTimer); extGpsTimer = null; }
+      if (gpsEventSource) {
+        try { gpsEventSource.close(); } catch (e) {}
+        gpsEventSource = null;
+      }
+      if (browserWatchId !== null && 'geolocation' in navigator) {
+        navigator.geolocation.clearWatch(browserWatchId);
+        browserWatchId = null;
+      }
+      if (gpsSource === 'code') {
+        const cleanCode = (gpsRoomCode || '').replace(/\D/g, '').slice(0, 4);
+        if (cleanCode.length !== 4) {
+          document.getElementById('nav-status').textContent = '● Введите 4-значный код с телефона';
+          const diagEl = document.getElementById('sys-gps-diag');
+          if (diagEl) diagEl.textContent = 'Откройте phone-gps.html на телефоне и введите 4 цифры выше';
+          return;
+        }
+        document.getElementById('nav-status').textContent = '● Подключение по коду ' + cleanCode + '...';
+        if (typeof EventSource !== 'undefined') {
+          gpsEventSource = new EventSource(GPS_RELAY_BASE + cleanCode + '/sse');
+          gpsEventSource.onmessage = function(ev) {
+            try {
+              const env = JSON.parse(ev.data);
+              if (env && env.event === 'message' && env.message) {
+                const pos = parseExternalGpsPayload(env.message);
+                if (pos) handleGpsPosition(pos);
+              }
+            } catch (e) {}
+          };
+          gpsEventSource.onerror = function() {
+            const ns = document.getElementById('nav-status');
+            if (ns) ns.textContent = '● Ожидание сигнала с телефона (код ' + cleanCode + ')';
+          };
+        }
+      } else if (gpsSource === 'external') {
+        document.getElementById('nav-status').textContent = '● Подключение к GPS телефона...';
+        pollExternalGps();
+        extGpsTimer = setInterval(pollExternalGps, 1000);
+      } else if ('geolocation' in navigator) {
+        browserWatchId = navigator.geolocation.watchPosition(handleGpsPosition, handleGpsError, {
+          enableHighAccuracy: true,
+          maximumAge: 1000,
+          timeout: 10000
+        });
+      } else {
+        document.getElementById('nav-status').textContent = '● Браузер не поддерживает GPS';
+      }
+    }
+
+    if (gpsSrcSel) {
+      gpsSrcSel.onchange = function() {
+        gpsSource = gpsSrcSel.value;
+        localStorage.setItem(GPS_SRC_KEY, gpsSource);
+        syncGpsSettingsUI();
+        startGpsEngine();
+      };
+    }
+    if (gpsCodeInp) {
+      const saveCode = function() {
+        gpsRoomCode = gpsCodeInp.value.replace(/\D/g, '').slice(0, 4);
+        gpsCodeInp.value = gpsRoomCode;
+        localStorage.setItem(GPS_CODE_KEY, gpsRoomCode);
+        if (gpsSource === 'code' && gpsRoomCode.length === 4) startGpsEngine();
+      };
+      gpsCodeInp.onchange = saveCode;
+      gpsCodeInp.addEventListener('input', function() {
+        if (gpsCodeInp.value.replace(/\D/g, '').length === 4) saveCode();
       });
-      setInterval(function() {
+    }
+    if (gpsUrlInp) {
+      gpsUrlInp.onchange = function() {
+        extGpsUrl = gpsUrlInp.value.trim();
+        localStorage.setItem(GPS_URL_KEY, extGpsUrl);
+        if (gpsSource === 'external') startGpsEngine();
+      };
+    }
+    syncGpsSettingsUI();
+    startGpsEngine();
+    setInterval(function() {
+      if (gpsSource === 'browser' && 'geolocation' in navigator) {
         navigator.geolocation.getCurrentPosition(handleGpsPosition, function() {}, {
           enableHighAccuracy: true,
           maximumAge: 1500,
           timeout: 5000
         });
-      }, 2500);
-    } else {
-      document.getElementById('nav-status').textContent = '● Браузер не поддерживает GPS';
-    }
+      }
+    }, 2500);
 
     const ymBase = 'https://yandex.by/maps/?';
 
