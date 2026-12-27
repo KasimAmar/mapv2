@@ -5129,8 +5129,10 @@
       max-width: 70svw !important;
     }
     .modal-card.shifted {
-      transform: translateY(-10svh) !important;
-      max-height: 58svh !important;
+      transform: translateY(-6svh) !important;
+    }
+    #chargers-modal .modal-card.shifted {
+      transform: none !important;
     }
     @media (min-width: 2200px) {
       .modal-card,
@@ -5454,6 +5456,135 @@
       margin: 0 !important;
       padding-top: 8px !important;
       justify-content: flex-end !important;
+    }
+
+
+    /* === DIALER MODAL SPLIT 2-COLUMN LAYOUT (LEFT: KEYPAD, RIGHT: CONTACTS ALWAYS OPEN) === */
+    #dialer-drawer {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr) !important;
+      grid-template-rows: auto minmax(0, 1fr) !important;
+      grid-template-areas:
+        "header header"
+        "pad    contacts" !important;
+      column-gap: clamp(18px, 2.8vw, 38px) !important;
+      row-gap: clamp(12px, 2svh, 22px) !important;
+      overflow: hidden !important;
+    }
+    #dialer-drawer > .dialer-header {
+      grid-area: header !important;
+      margin: 0 !important;
+    }
+    #dialer-drawer > .dialer-tabs {
+      display: none !important;
+    }
+    #dialer-drawer > #dpane-pad {
+      grid-area: pad !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: clamp(10px, 1.5svh, 16px) !important;
+      margin: 0 !important;
+      min-height: 0 !important;
+      min-width: 0 !important;
+      overflow: hidden !important;
+    }
+    #dialer-drawer #dialer-pad {
+      flex: 1 1 auto !important;
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      grid-auto-rows: minmax(0, 1fr) !important;
+      gap: clamp(8px, 1.1vw, 14px) !important;
+      min-height: 0 !important;
+    }
+    #dialer-drawer .dial-key {
+      height: 100% !important;
+      min-height: 0 !important;
+      border-radius: 22px !important;
+    }
+    #dialer-drawer .dialer-call-row {
+      flex: 0 0 auto !important;
+      margin: 0 !important;
+    }
+    #dialer-drawer > #dpane-contacts {
+      grid-area: contacts !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: clamp(10px, 1.6svh, 16px) !important;
+      margin: 0 !important;
+      min-height: 0 !important;
+      min-width: 0 !important;
+      overflow: hidden !important;
+      padding-left: clamp(8px, 1.5vw, 18px) !important;
+      border-left: 1px solid rgba(15, 23, 42, 0.10) !important;
+    }
+    body.dark-theme #dialer-drawer > #dpane-contacts {
+      border-left-color: rgba(255, 255, 255, 0.10) !important;
+    }
+    #dialer-drawer #dialer-contacts-list {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      overflow-y: auto !important;
+      padding-right: 4px !important;
+    }
+    #dialer-drawer #btn-dial-edit-contacts {
+      flex: 0 0 auto !important;
+    }
+
+
+    /* === CHARGERS MODAL: CALCULATOR ONLY (NO LOG) + SLEEK COMPACT NUMPAD === */
+    #chargers-modal #ev-log-box {
+      display: none !important;
+    }
+    #chargers-modal .chargers-right-col {
+      justify-content: center !important;
+    }
+    #chargers-modal #ev-calc-box {
+      padding: clamp(16px, 2vw, 24px) !important;
+      border-radius: 22px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 16px !important;
+    }
+
+    /* Sleek modern numeric keypad */
+    #virtual-kb.kb-num-mode {
+      width: 312px !important;
+      max-width: 92vw !important;
+      padding: 14px !important;
+      gap: 8px !important;
+      border-radius: 24px !important;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.34) !important;
+    }
+    #virtual-kb.kb-num-mode .kb-row {
+      gap: 8px !important;
+    }
+    #virtual-kb.kb-num-mode .kb-key {
+      height: 54px !important;
+      min-width: 0 !important;
+      flex: 1 1 0 !important;
+      border-radius: 14px !important;
+      font-size: 22px !important;
+      font-weight: 700 !important;
+      padding: 0 6px !important;
+    }
+    #virtual-kb.kb-num-mode .kb-row:last-child .kb-key {
+      height: 48px !important;
+      font-size: 16px !important;
+    }
+    #virtual-kb.kb-num-mode .kb-row:last-child .kb-key.kb-done {
+      flex: 1.9 1 0 !important;
+      font-size: 15px !important;
+      font-weight: 700 !important;
+    }
+    /* When editing EV calculator inside Chargers modal, float numpad over the LEFT column so ALL calculator inputs stay 100% uncovered! */
+    body.exp-chg-kb #virtual-kb.kb-num-mode {
+      position: fixed !important;
+      left: 17vw !important;
+      right: auto !important;
+      top: 50% !important;
+      bottom: auto !important;
+      transform: translateY(-50%) !important;
     }
 
   </style>
@@ -7916,7 +8047,9 @@
       if (modal.style.display === 'flex') settingsCard.classList.add('shifted');
       if (notesModal.style.display === 'flex') notesCard.classList.add('shifted');
       const chgCard = chargersModal.querySelector('.modal-card');
-      if (chargersModal.style.display === 'flex' && chgCard) chgCard.classList.add('shifted');
+      if (chargersModal.style.display === 'flex' && chgCard) {
+        document.body.classList.add('exp-chg-kb');
+      }
       setTimeout(function() {
         try { target.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
       }, 60);
@@ -7929,6 +8062,7 @@
       if (notesCard) notesCard.classList.remove('shifted');
       const chgCard = chargersModal.querySelector('.modal-card');
       if (chgCard) chgCard.classList.remove('shifted');
+      document.body.classList.remove('exp-chg-kb');
       if (sugBox && sugBox.style.display === 'block') {
         sugBox.style.display = 'none';
         leftCtrls.style.display = 'flex';
