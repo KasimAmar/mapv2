@@ -5113,9 +5113,10 @@
       width: 70svw !important;
       max-width: 70vw !important;
       max-width: 70svw !important;
-      height: auto !important;
-      max-height: 90vh !important;
-      max-height: 90svh !important;
+      height: 95vh !important;
+      height: 95svh !important;
+      max-height: 95vh !important;
+      max-height: 95svh !important;
       border-radius: 28px !important;
       overflow-y: auto !important;
       transform: none !important;
@@ -5139,11 +5140,98 @@
         width: 70svw !important;
         max-width: 70vw !important;
         max-width: 70svw !important;
-        max-height: 90vh !important;
-        max-height: 90svh !important;
+        height: 95vh !important;
+        height: 95svh !important;
+        max-height: 95vh !important;
+        max-height: 95svh !important;
         border-radius: 34px !important;
         padding: 32px 36px !important;
       }
+    }
+
+
+    /* === CALENDAR / NOTES SPLIT 2-COLUMN LAYOUT (LEFT: COMPACT CALENDAR, RIGHT: FORM + LIST) === */
+    #notes-card {
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    #notes-card > .modal-title {
+      flex: 0 0 auto !important;
+      margin-bottom: 12px !important;
+    }
+    #notes-card .notes-layout.notes-split-v2 {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) !important;
+      gap: clamp(14px, 2vw, 28px) !important;
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      align-items: stretch !important;
+      overflow: hidden !important;
+    }
+    #notes-card .notes-left-col {
+      display: flex !important;
+      flex-direction: column !important;
+      min-height: 0 !important;
+      min-width: 0 !important;
+      overflow: hidden !important;
+    }
+    #notes-card .notes-left-col .cal-box {
+      flex: 1 1 auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      margin: 0 !important;
+      padding: clamp(10px, 1.5vw, 18px) !important;
+      min-height: 0 !important;
+      box-sizing: border-box !important;
+    }
+    #notes-card .cal-nav {
+      flex: 0 0 auto !important;
+      margin-bottom: 8px !important;
+    }
+    #notes-card #cal-days-grid {
+      flex: 1 1 auto !important;
+      display: grid !important;
+      grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+      grid-auto-rows: minmax(34px, 1fr) !important;
+      gap: clamp(4px, 0.5vw, 8px) !important;
+      min-height: 0 !important;
+    }
+    #notes-card .cal-day {
+      aspect-ratio: auto !important;
+      height: 100% !important;
+      min-height: 32px !important;
+      font-size: clamp(13px, 1.15vw, 19px) !important;
+      border-radius: 12px !important;
+      padding: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    #notes-card .notes-right-col {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 14px !important;
+      min-height: 0 !important;
+      min-width: 0 !important;
+      overflow: hidden !important;
+    }
+    #notes-card .notes-form-group {
+      flex: 0 0 auto !important;
+    }
+    #notes-card .notes-saved-wrap {
+      flex: 1 1 auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+    }
+    #notes-card #notes-reminders-list {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      overflow-y: auto !important;
+      padding-right: 4px !important;
     }
 
   </style>
@@ -5800,8 +5888,8 @@
       <span>📅 Запись и напоминания</span>
       <button class="btn btn-reset" id="btn-close-notes" style="padding: 6px 12px;">✕</button>
     </div>
-    <div class="notes-layout">
-      <div>
+    <div class="notes-layout notes-split-v2">
+      <div class="notes-left-col">
         <div class="cal-box">
           <div class="cal-nav">
             <button type="button" class="cal-nav-btn" id="btn-cal-prev">‹</button>
@@ -5813,22 +5901,26 @@
           </div>
           <div class="cal-grid" id="cal-days-grid" style="margin-top:4px;"></div>
         </div>
-        <div style="margin-bottom: 8px;">
-          <label class="notes-field-label">⏰ Время напоминания</label>
-          <input type="time" id="notes-time-input" class="modal-input" style="font-size: 18px; font-weight: 700; text-align: center;">
-        </div>
-        <div style="margin-bottom: 10px;">
-          <label class="notes-field-label">✏️ Текст напоминания</label>
-          <textarea id="notes-text-input" class="modal-input kb-target" rows="2" placeholder="Например: Отключить зарядку в 21:00" inputmode="none" style="resize: none;"></textarea>
-        </div>
-        <div style="display: flex; gap: 8px;">
-          <button type="button" class="btn btn-go" id="btn-save-reminder" style="flex: 1;">Сохранить</button>
-          <button type="button" class="btn btn-reset" id="btn-cancel-edit-rem" style="display: none;">Отмена</button>
-        </div>
       </div>
-      <div>
-        <span class="notes-field-label" style="margin-bottom: 8px;">📋 Сохранённые задачи</span>
-        <div class="notes-list-col" id="notes-reminders-list"></div>
+      <div class="notes-right-col">
+        <div class="notes-form-group">
+          <div style="margin-bottom: 8px;">
+            <label class="notes-field-label">⏰ Время напоминания</label>
+            <input type="time" id="notes-time-input" class="modal-input" style="font-size: 18px; font-weight: 700; text-align: center;">
+          </div>
+          <div style="margin-bottom: 10px;">
+            <label class="notes-field-label">✏️ Текст напоминания</label>
+            <textarea id="notes-text-input" class="modal-input kb-target" rows="2" placeholder="Например: Отключить зарядку в 21:00" inputmode="none" style="resize: none;"></textarea>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-go" id="btn-save-reminder" style="flex: 1;">Сохранить</button>
+            <button type="button" class="btn btn-reset" id="btn-cancel-edit-rem" style="display: none;">Отмена</button>
+          </div>
+        </div>
+        <div class="notes-saved-wrap">
+          <span class="notes-field-label" style="margin-bottom: 6px; display: block;">📋 Сохранённые задачи</span>
+          <div class="notes-list-col" id="notes-reminders-list"></div>
+        </div>
       </div>
     </div>
   </div>
