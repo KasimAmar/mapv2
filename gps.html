@@ -30,30 +30,38 @@
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
       text-align: center;
     }
     h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
-    .sub { margin: 0; font-size: 13.5px; color: rgba(248, 250, 252, 0.7); line-height: 1.4; }
+    .sub { margin: 0; font-size: 13.5px; color: rgba(248, 250, 252, 0.72); line-height: 1.4; }
+    .pair-badge {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 6px 12px; border-radius: 99px;
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #86efac; font-size: 12.5px; font-weight: 700;
+      margin: 0 auto;
+    }
     .code-box {
       background: rgba(15, 23, 42, 0.55);
       border: 1px solid rgba(59, 130, 246, 0.45);
       border-radius: 22px;
-      padding: 18px 14px;
+      padding: 16px 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
     .code-lbl {
-      font-size: 12px; font-weight: 700; text-transform: uppercase;
+      font-size: 11.5px; font-weight: 700; text-transform: uppercase;
       letter-spacing: 0.08em; color: #93c5fd;
     }
     .code-val {
-      font-size: 52px; font-weight: 900; letter-spacing: 0.22em;
-      padding-left: 0.22em; color: #ffffff;
-      font-variant-numeric: tabular-nums; line-height: 1;
+      font-size: 40px; font-weight: 900; letter-spacing: 0.16em;
+      padding-left: 0.16em; color: #ffffff;
+      font-variant-numeric: tabular-nums; line-height: 1.05;
     }
-    .code-actions { display: flex; gap: 8px; justify-content: center; margin-top: 4px; }
+    .code-actions { display: flex; gap: 8px; justify-content: center; margin-top: 6px; }
     .mini-btn {
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(255, 255, 255, 0.1);
@@ -96,12 +104,14 @@
   <div class="card">
     <div>
       <h1>📡 GPS для машины</h1>
-      <p class="sub">Введите этот 4-значный код в машине:<br><strong>Настройки → Система → Телефон по коду</strong></p>
+      <p class="sub" id="sub-text">Отсканируйте QR-код на экране машины, чтобы подключиться автоматически.</p>
     </div>
 
+    <div class="pair-badge" id="pair-badge" style="display:none;">✓ Подключено по QR-коду</div>
+
     <div class="code-box">
-      <span class="code-lbl">Код подключения</span>
-      <div class="code-val" id="code-val">0000</div>
+      <span class="code-lbl">Код подключения (6 цифр)</span>
+      <div class="code-val" id="code-val">000000</div>
       <div class="code-actions">
         <button type="button" class="mini-btn" id="btn-copy">Скопировать</button>
         <button type="button" class="mini-btn" id="btn-regen">Новый код</button>
@@ -129,27 +139,61 @@
     <button type="button" class="main-btn" id="btn-toggle">Начать передачу GPS</button>
 
     <div class="hint">
-      Не закрывайте эту вкладку во время поездки. Передача идёт через защищённый WebSocket (MQTT WSS) в реальном времени.
+      Защищённый приватный канал (MQTT WSS, без сохранения старых координат). Не закрывайте вкладку во время поездки.
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js"></script>
   <script>
-    const CODE_KEY = 'deepal_phone_gps_code';
+    const CODE_KEY = 'deepal_phone_gps_code6';
+    const KEY_KEY = 'deepal_phone_gps_secret';
     const BROKERS = [
       'wss://broker.emqx.io:8084/mqtt',
       'wss://broker.hivemq.com:8884/mqtt'
     ];
     const TOPIC_PREFIX = 'deepal/s05/gps/';
 
-    function makeCode() { return String(Math.floor(1000 + Math.random() * 9000)); }
-    let code = localStorage.getItem(CODE_KEY);
-    if (!code || !/^\d{4}$/.test(code)) {
-      code = makeCode();
+    function makeCode6() {
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+    function makeSecret() {
+      const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+      let out = '';
+      for (let i = 0; i < 8; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    const params = new URLSearchParams(location.search);
+    const urlCode = (params.get('code') || '').replace(/\D/g, '').slice(0, 6);
+    const urlKey = (params.get('key') || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 16);
+    let pairedByQr = false;
+
+    let code = '';
+    let secret = '';
+    if (urlCode.length === 6) {
+      code = urlCode;
+      secret = urlKey || '';
       localStorage.setItem(CODE_KEY, code);
+      localStorage.setItem(KEY_KEY, secret);
+      pairedByQr = true;
+    } else {
+      code = localStorage.getItem(CODE_KEY) || '';
+      secret = localStorage.getItem(KEY_KEY) || '';
+      if (!/^\d{6}$/.test(code)) {
+        code = makeCode6();
+        secret = makeSecret();
+        localStorage.setItem(CODE_KEY, code);
+        localStorage.setItem(KEY_KEY, secret);
+      }
+    }
+
+    function currentTopic() {
+      return TOPIC_PREFIX + code + (secret ? '-' + secret : '');
     }
 
     const codeEl = document.getElementById('code-val');
+    const subText = document.getElementById('sub-text');
+    const pairBadge = document.getElementById('pair-badge');
     const stDot = document.getElementById('st-dot');
     const stText = document.getElementById('st-text');
     const valSpeed = document.getElementById('val-speed');
@@ -161,6 +205,11 @@
 
     function renderCode() { codeEl.textContent = code; }
     renderCode();
+
+    if (pairedByQr) {
+      pairBadge.style.display = 'inline-flex';
+      subText.textContent = 'Код автоматически получен из QR-кода машины. Нажмите кнопку ниже, чтобы начать передачу.';
+    }
 
     function setStatus(txt, mode) {
       stText.textContent = txt;
@@ -176,9 +225,13 @@
     };
 
     btnRegen.onclick = function() {
-      code = makeCode();
+      code = makeCode6();
+      secret = makeSecret();
       localStorage.setItem(CODE_KEY, code);
+      localStorage.setItem(KEY_KEY, secret);
+      pairBadge.style.display = 'none';
       renderCode();
+      if (client) connectMqtt();
     };
 
     let watchId = null;
@@ -189,18 +242,12 @@
 
     function connectMqtt() {
       if (typeof mqtt === 'undefined') {
-        setStatus('Библиотека MQTT не загрузилась', 'err');
+        setStatus('Библиотека связи не загрузилась', 'err');
         return;
       }
       if (client) {
-        const cToClose = client;
+        try { client.end(true); } catch (e) {}
         client = null;
-        try {
-          if (cToClose.connected) {
-            cToClose.publish(TOPIC_PREFIX + code, JSON.stringify({ status: 'stopped', t: Date.now() }), { qos: 0, retain: true });
-          }
-          setTimeout(function() { try { cToClose.end(true); } catch (e) {} }, 180);
-        } catch (e) {}
       }
       const url = BROKERS[brokerIdx % BROKERS.length];
       setStatus('Подключение к серверу...', 'warn');
@@ -250,7 +297,7 @@
       });
 
       if (client && client.connected) {
-        client.publish(TOPIC_PREFIX + code, payload, { qos: 0, retain: true });
+        client.publish(currentTopic(), payload, { qos: 0, retain: false });
         setStatus('Передаётся · код ' + code, 'live');
       } else {
         setStatus('Ожидание связи с сервером...', 'warn');
@@ -281,8 +328,14 @@
         watchId = null;
       }
       if (client) {
-        try { client.end(true); } catch (e) {}
+        const cToClose = client;
         client = null;
+        try {
+          if (cToClose.connected) {
+            cToClose.publish(currentTopic(), JSON.stringify({ status: 'stopped', t: Date.now() }), { qos: 0, retain: false });
+          }
+          setTimeout(function() { try { cToClose.end(true); } catch (e) {} }, 180);
+        } catch (e) {}
       }
       if (wakeLock) {
         try { wakeLock.release(); } catch (e) {}
@@ -301,6 +354,11 @@
     document.addEventListener('visibilitychange', function() {
       if (document.visibilityState === 'visible' && watchId !== null) requestWake();
     });
+
+    // When opened via QR scan from the car, automatically attempt to start GPS streaming
+    if (pairedByQr) {
+      setTimeout(function() { startSharing(); }, 450);
+    }
   </script>
 </body>
 </html>
