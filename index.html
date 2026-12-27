@@ -6688,10 +6688,7 @@
         <div class="trip-stat-val"><span id="trip-max-speed">0</span><span class="trip-stat-unit">км/ч</span></div>
       </div>
     </div>
-    <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;" id="trip-parked-info">Парковка не сохранена</div>
     <div class="modal-actions">
-      <button class="btn btn-go" id="btn-save-parked">🅿️ Я припарковался</button>
-      <button class="btn btn-reset" id="btn-go-parked" style="display:none;">К машине</button>
       <button class="btn btn-danger" id="btn-reset-trip">Сбросить поездку</button>
       <button class="btn btn-reset" id="btn-close-trip">Закрыть</button>
     </div>
@@ -9746,50 +9743,6 @@
       list.unshift({ name: name, lat: lat, lon: lon });
       localStorage.setItem('pwa_recent_dests', JSON.stringify(list.slice(0, 5)));
     }
-
-    // Сохранение парковки
-    function updateParkedUI() {
-      const infoEl = document.getElementById('trip-parked-info');
-      const goBtn = document.getElementById('btn-go-parked');
-      if (!infoEl || !goBtn) return;
-      try {
-        const p = JSON.parse(localStorage.getItem('pwa_parked_spot'));
-        if (p && Number.isFinite(p.lat) && Number.isFinite(p.lon)) {
-          infoEl.textContent = '🅿️ Припарковано: ' + (p.time || '') + ' (' + p.lat.toFixed(5) + ', ' + p.lon.toFixed(5) + ')';
-          goBtn.style.display = 'inline-block';
-          return;
-        }
-      } catch (e) {}
-      infoEl.textContent = 'Парковка не сохранена';
-      goBtn.style.display = 'none';
-    }
-    const saveParkedBtn = document.getElementById('btn-save-parked');
-    const goParkedBtn = document.getElementById('btn-go-parked');
-    if (saveParkedBtn) {
-      saveParkedBtn.onclick = function() {
-        if (!hasAccurateFix) {
-          showToast('Дождитесь сигнала GPS');
-          return;
-        }
-        const tStr = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', timeZone: userTz });
-        localStorage.setItem('pwa_parked_spot', JSON.stringify({ lat: userLat, lon: userLon, time: tStr }));
-        updateParkedUI();
-        showToast('Место парковки сохранено');
-      };
-    }
-    if (goParkedBtn) {
-      goParkedBtn.onclick = function() {
-        try {
-          const p = JSON.parse(localStorage.getItem('pwa_parked_spot'));
-          if (p && Number.isFinite(p.lat) && Number.isFinite(p.lon)) {
-            tripModal.style.display = 'none';
-            buildRoute(p.lat, p.lon, false);
-            showToast('Маршрут к машине');
-          }
-        } catch (e) {}
-      };
-    }
-    updateParkedUI();
 
     // Калькулятор зарядки электромобиля
     const evCalcBox = document.getElementById('ev-calc-box');
