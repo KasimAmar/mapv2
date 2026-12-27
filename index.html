@@ -5738,6 +5738,118 @@
       }
     }
 
+    /* === LINKS WIDGET (10 SITES WITH FAVICONS, MIN 5x1, UNLIMITED MAX) === */
+    #links-widget-card {
+      padding: clamp(6px, 0.8vw, 10px) clamp(8px, 1vw, 12px) !important;
+      overflow: hidden !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      container-type: size !important;
+    }
+    body.map-fullscreen-open #links-widget-card {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      visibility: hidden !important;
+    }
+    .exp-links-grid {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-start;
+      align-content: center;
+      gap: 6px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .exp-links-grid::-webkit-scrollbar { display: none; }
+    .exp-link-tile {
+      flex: 1 1 auto;
+      min-width: clamp(82px, 18cqw, 140px);
+      height: min(100%, 48px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      background: rgba(255, 255, 255, 0.62);
+      color: var(--text-main);
+      font-size: clamp(12px, 1.05vw, 14px);
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      box-sizing: border-box;
+      transition: transform 0.14s ease, background 0.15s ease;
+      overflow: hidden;
+    }
+    body.dark-theme .exp-link-tile {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+    }
+    .exp-link-tile:active {
+      transform: scale(0.96);
+    }
+    .exp-link-fav {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      object-fit: contain;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 1px;
+    }
+    .exp-link-letter {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .exp-link-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .exp-link-empty {
+      background: transparent !important;
+      border: 1.5px dashed rgba(59, 130, 246, 0.45) !important;
+      color: #3b82f6 !important;
+    }
+    /* Settings -> Сайты: compact 2-column grid for 10 sites (no scroll) */
+    #pane-shortcuts #shortcuts-form {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px 14px !important;
+    }
+    #pane-shortcuts .shortcuts-form-row {
+      display: grid !important;
+      grid-template-columns: 0.9fr 1.35fr !important;
+      gap: 6px !important;
+      margin: 0 !important;
+    }
+    #pane-shortcuts .shortcuts-form-row .modal-input {
+      padding: clamp(7px, 0.9svh, 10px) 10px !important;
+      font-size: clamp(12px, 0.9vw, 13.5px) !important;
+      border-radius: 12px !important;
+    }
+    @media (max-width: 900px) {
+      #pane-shortcuts #shortcuts-form {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -6009,6 +6121,7 @@
     </div>
 
     <div class="widget-card speed-dial-card" id="speed-dial-container"></div>
+    <div class="widget-card" id="links-widget-card"><div class="exp-links-grid" id="exp-links-grid"></div></div>
   </section>
 
   <main class="nav-container" id="nav-box">
@@ -6116,7 +6229,7 @@
 
     <div class="settings-pane" id="pane-shortcuts">
       <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;">
-        Настройте 2 компактные кнопки справа от «Яндекс Музыки» (например, VK Видео, Кинопоиск, Telegram Web, Spotify).
+        До 10 сайтов для виджета «Ссылки» с автоматическими фавиконками (первые 2 также привязаны к слотам плеера).
       </div>
       <div id="shortcuts-form"></div>
     </div>
@@ -7004,18 +7117,41 @@
     loadWeather(userLat, userLon);
     updateNetworkUI();
 
-    // --- 3. БЫСТРЫЕ САЙТЫ (НАСТРАИВАЕМЫЕ СЛОТЫ МЕДИА) ---
+    // --- 3. БЫСТРЫЕ САЙТЫ (ДО 10 ССЫЛОК ДЛЯ ВИДЖЕТА «ССЫЛКИ» С ФАВИКОНКАМИ) ---
+    const MAX_SHORTCUTS = 10;
     const DEFAULT_SHORTCUTS = [
       { name: 'VK Видео', url: 'https://vkvideo.ru' },
-      { name: 'Кинопоиск', url: 'https://hd.kinopoisk.ru' }
+      { name: 'Кинопоиск', url: 'https://hd.kinopoisk.ru' },
+      { name: '', url: '' },
+      { name: '', url: '' },
+      { name: '', url: '' },
+      { name: '', url: '' },
+      { name: '', url: '' },
+      { name: '', url: '' },
+      { name: '', url: '' },
+      { name: '', url: '' }
     ];
 
+    function getFaviconUrl(rawUrl) {
+      try {
+        const norm = normalizeUrl(rawUrl);
+        const host = new URL(norm).hostname;
+        if (!host) return '';
+        return 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=64';
+      } catch (e) {
+        return '';
+      }
+    }
+
     function getShortcuts() {
+      let arr = null;
       try {
         const saved = JSON.parse(localStorage.getItem('pwa_media_shortcuts'));
-        if (Array.isArray(saved) && saved.length === 2) return saved;
+        if (Array.isArray(saved) && saved.length > 0) arr = saved.slice(0, MAX_SHORTCUTS);
       } catch (e) {}
-      return DEFAULT_SHORTCUTS.map(function(s) { return { name: s.name, url: s.url }; });
+      if (!arr) arr = DEFAULT_SHORTCUTS.map(function(s) { return { name: s.name, url: s.url }; });
+      while (arr.length < MAX_SHORTCUTS) arr.push({ name: '', url: '' });
+      return arr;
     }
 
     function renderShortcuts() {
@@ -7036,6 +7172,58 @@
           btn.onclick = function() { openSettingsModal('pane-shortcuts'); };
         }
       });
+
+      const linksBox = document.getElementById('exp-links-grid');
+      if (linksBox) {
+        linksBox.innerHTML = '';
+        const filled = list.filter(function(sc) { return sc && sc.name && sc.url; });
+        if (!filled.length) {
+          const addBtn = document.createElement('button');
+          addBtn.type = 'button';
+          addBtn.className = 'exp-link-tile exp-link-empty';
+          addBtn.textContent = '+ Добавить сайты';
+          addBtn.onclick = function() { openSettingsModal('pane-shortcuts'); };
+          linksBox.appendChild(addBtn);
+        } else {
+          filled.forEach(function(sc) {
+            const tile = document.createElement('a');
+            tile.className = 'exp-link-tile';
+            const normUrl = normalizeUrl(sc.url);
+            tile.href = normUrl;
+            tile.target = '_blank';
+            tile.rel = 'noopener';
+            tile.title = sc.name + ' — ' + normUrl;
+
+            const favUrl = getFaviconUrl(sc.url);
+            const fallbackLetter = (sc.name.trim().charAt(0) || '?').toUpperCase();
+            if (favUrl) {
+              const img = document.createElement('img');
+              img.className = 'exp-link-fav';
+              img.src = favUrl;
+              img.alt = '';
+              img.loading = 'lazy';
+              img.onerror = function() {
+                const badge = document.createElement('span');
+                badge.className = 'exp-link-letter';
+                badge.textContent = fallbackLetter;
+                if (img.parentNode) img.parentNode.replaceChild(badge, img);
+              };
+              tile.appendChild(img);
+            } else {
+              const badge = document.createElement('span');
+              badge.className = 'exp-link-letter';
+              badge.textContent = fallbackLetter;
+              tile.appendChild(badge);
+            }
+
+            const lbl = document.createElement('span');
+            lbl.className = 'exp-link-name';
+            lbl.textContent = sc.name;
+            tile.appendChild(lbl);
+            linksBox.appendChild(tile);
+          });
+        }
+      }
     }
     renderShortcuts();
 
@@ -7925,10 +8113,11 @@
 
     const chargersModal = document.getElementById('chargers-modal');
     document.getElementById('btn-chargers').onclick = function() { chargersModal.style.display = 'flex'; };
-    document.getElementById('btn-close-chargers').onclick = function() { chargersModal.style.display = 'none'; };
-    chargersModal.onclick = function(e) { if (e.target === chargersModal) chargersModal.style.display = 'none'; };
+    document.getElementById('btn-close-chargers').onclick = function() { chargersModal.style.display = 'none'; hideKeyboard(); };
+    chargersModal.onclick = function(e) { if (e.target === chargersModal) { chargersModal.style.display = 'none'; hideKeyboard(); } };
     document.getElementById('btn-chargers-nearby').onclick = function() {
       chargersModal.style.display = 'none';
+      hideKeyboard();
       window.open(ymBase + 'text=' + encodeURIComponent('Зарядка электромобилей') + '&ll=' + userLon + ',' + userLat + '&z=14', '_blank', 'noopener');
     };
 
@@ -8246,6 +8435,29 @@
         leftCtrls.style.display = 'flex';
       }
     }
+
+    // Automatically hide virtual keyboard whenever any modal/overlay closes
+    (function watchModalsForKb() {
+      const overlays = document.querySelectorAll('.modal-overlay, #dialer-overlay');
+      if (!overlays.length || typeof MutationObserver === 'undefined') return;
+      const obs = new MutationObserver(function(muts) {
+        if (!kb || kb.style.display === 'none') return;
+        for (let i = 0; i < muts.length; i++) {
+          const el = muts[i].target;
+          const isHidden = (el.classList.contains('modal-overlay') && el.style.display === 'none') ||
+                           (el.id === 'dialer-overlay' && !el.classList.contains('open'));
+          if (isHidden) {
+            if (!activeInput || el.contains(activeInput)) {
+              hideKeyboard();
+              break;
+            }
+          }
+        }
+      });
+      overlays.forEach(function(ov) {
+        obs.observe(ov, { attributes: true, attributeFilter: ['style', 'class'] });
+      });
+    })();
 
     document.addEventListener('pointerdown', function(e) {
       if (!e.target.closest('.search-box, .keyboard')) {
@@ -9699,17 +9911,18 @@
 
 <script id="exp-grid-engine">
 (function() {
-  const STORAGE_KEY = 'deepal_full_grid_v8';
+  const STORAGE_KEY = 'deepal_full_grid_v10';
   const DENSITIES = { '12x6': { cols: 24, rows: 12 } };
   const WIDGET_MAP = [
-    { id: 'search',   label: 'Поиск',          sel: '.search-box',          minC: 5, maxC: 12, minR: 1, fixedH: 1 },
-    { id: 'route',    label: 'Маршрут',        sel: '.bottom-bar',          minC: 6, minR: 1, fixedH: 1 },
-    { id: 'maptools', label: 'Кнопки карты',   sel: '#exp-map-tools',       minC: 1, minR: 4, fixedW: 1 },
-    { id: 'clock',    label: 'Часы',           sel: '#clock-widget-card',   minC: 3, minR: 2 },
-    { id: 'speed',    label: 'Скорость',       sel: '#speed-badge',         minC: 2, minR: 2 },
-    { id: 'weather',  label: 'Погода',         sel: '#weather-widget-card', minC: 3, minR: 2 },
-    { id: 'player',   label: 'Радио / Плеер',  sel: '.slot-b-card',         minC: 5, minR: 3 },
-    { id: 'contacts', label: 'Контакты',       sel: '#speed-dial-container',minC: 4, minR: 2 }
+    { id: 'search',   label: 'Поиск',          sel: '.search-box',          defW: 5,  defH: 1, minC: 5,  maxC: 12, minR: 1, fixedH: 1 },
+    { id: 'route',    label: 'Маршрут',        sel: '.bottom-bar',          defW: 10, defH: 1, minC: 10, minR: 1, fixedH: 1 },
+    { id: 'maptools', label: 'Кнопки карты',   sel: '#exp-map-tools',       defW: 1,  defH: 7, minC: 1,  minR: 6, fixedW: 1 },
+    { id: 'clock',    label: 'Часы',           sel: '#clock-widget-card',   defW: 4,  defH: 3, minC: 3,  minR: 3 },
+    { id: 'speed',    label: 'Скорость',       sel: '#speed-badge',         defW: 3,  defH: 3, minC: 2,  minR: 2 },
+    { id: 'weather',  label: 'Погода',         sel: '#weather-widget-card', defW: 5,  defH: 4, minC: 4,  minR: 4 },
+    { id: 'player',   label: 'Радио / Плеер',  sel: '.slot-b-card',         defW: 5,  defH: 4, minC: 5,  minR: 4 },
+    { id: 'contacts', label: 'Контакты',       sel: '#speed-dial-container',defW: 6,  defH: 2, minC: 4,  minR: 2 },
+    { id: 'links',    label: 'Ссылки',         sel: '#links-widget-card',   defW: 5,  defH: 1, minC: 5,  minR: 1 }
   ];
 
   function defaults(den) {
@@ -9731,14 +9944,15 @@
     return {
       density: '12x6',
       items: {
-        search:   { c: 0,  r: 0,  w: 7,  h: 1, hidden: false },
-        route:    { c: 0,  r: 11, w: 14, h: 1, hidden: false },
-        maptools: { c: 23, r: 0,  w: 1,  h: 9, hidden: false },
-        clock:    { c: 0,  r: 2,  w: 5,  h: 3, hidden: false },
-        speed:    { c: 5,  r: 2,  w: 3,  h: 3, hidden: false },
-        weather:  { c: 17, r: 0,  w: 5,  h: 3, hidden: false },
-        player:   { c: 15, r: 7,  w: 7,  h: 4, hidden: false },
-        contacts: { c: 0,  r: 8,  w: 6,  h: 2, hidden: false }
+        search:   { c: 0,  r: 0,  w: 5,  h: 1, hidden: false },
+        route:    { c: 0,  r: 11, w: 10, h: 1, hidden: false },
+        maptools: { c: 23, r: 0,  w: 1,  h: 7, hidden: false },
+        clock:    { c: 0,  r: 2,  w: 4,  h: 3, hidden: false },
+        speed:    { c: 4,  r: 2,  w: 3,  h: 3, hidden: false },
+        weather:  { c: 17, r: 0,  w: 5,  h: 4, hidden: false },
+        player:   { c: 17, r: 7,  w: 5,  h: 4, hidden: false },
+        contacts: { c: 0,  r: 8,  w: 6,  h: 2, hidden: false },
+        links:    { c: 11, r: 11, w: 5,  h: 1, hidden: false }
       }
     };
   }
@@ -9859,8 +10073,8 @@
         if (wasHidden) {
           const d = DENSITIES[state.density];
           const maxW = meta.maxC ? Math.min(d.cols, meta.maxC) : d.cols;
-          it.w = meta.fixedW ? meta.fixedW : Math.min(maxW, Math.max(meta.minC, 4));
-          it.h = meta.fixedH ? meta.fixedH : Math.min(d.rows, Math.max(meta.minR, 3));
+          it.w = meta.fixedW ? meta.fixedW : Math.min(maxW, Math.max(meta.minC, meta.defW || 4));
+          it.h = meta.fixedH ? meta.fixedH : Math.min(d.rows, Math.max(meta.minR, meta.defH || 3));
           clamp(it, meta, d.cols, d.rows);
           if (collidesAny(it, meta.id)) {
             const reserveW = meta.id === 'search' ? it.w * 2 : it.w;
