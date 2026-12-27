@@ -5845,78 +5845,62 @@
 
     /* === TRIP / BOARD COMPUTER WIDGET === */
     #trip-widget-card {
-      padding: clamp(8px, 1vw, 12px) clamp(10px, 1.2vw, 14px) !important;
+      padding: 8px !important;
       overflow: hidden !important;
       display: flex !important;
-      flex-direction: column !important;
-      justify-content: space-between !important;
-      gap: 6px !important;
+      align-items: stretch !important;
+      justify-content: stretch !important;
       cursor: pointer !important;
       container-type: size !important;
-    }
-    .exp-tw-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: clamp(11px, 0.95vw, 13px);
-      font-weight: 800;
-      color: var(--text-muted);
-      letter-spacing: 0.02em;
-    }
-    .exp-tw-reset {
-      border: 1px solid rgba(15,23,42,0.1);
-      background: rgba(255,255,255,0.6);
-      color: var(--text-main);
-      border-radius: 8px;
-      padding: 2px 8px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    body.dark-theme .exp-tw-reset {
-      background: rgba(255,255,255,0.1);
-      border-color: rgba(255,255,255,0.14);
-      color: #f8fafc;
+      box-sizing: border-box !important;
     }
     .exp-tw-grid {
+      width: 100%;
+      height: 100%;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-template-rows: repeat(2, minmax(0, 1fr));
-      gap: 6px;
-      flex: 1 1 auto;
+      gap: 8px;
+      min-width: 0;
       min-height: 0;
     }
     .exp-tw-cell {
       display: flex;
       flex-direction: column;
+      align-items: center;
       justify-content: center;
-      padding: 4px 8px;
-      border-radius: 10px;
-      background: rgba(255,255,255,0.52);
-      border: 1px solid rgba(15,23,42,0.06);
+      text-align: center;
+      padding: 4px 6px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.56);
+      border: 1px solid rgba(15,23,42,0.07);
       min-width: 0;
+      min-height: 0;
+      box-sizing: border-box;
     }
     body.dark-theme .exp-tw-cell {
-      background: rgba(255,255,255,0.07);
-      border-color: rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.08);
+      border-color: rgba(255,255,255,0.1);
     }
     .exp-tw-lbl {
-      font-size: clamp(9.5px, 0.78vw, 11px);
+      font-size: clamp(10px, min(4.2cqw, 11cqh), 13px);
       color: var(--text-muted);
-      font-weight: 600;
+      font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      max-width: 100%;
+      margin-bottom: 2px;
     }
     .exp-tw-val {
-      font-size: clamp(14px, 1.35vw, 19px);
+      font-size: clamp(15px, min(8cqw, 20cqh), 26px);
       font-weight: 800;
       color: var(--text-main);
-      line-height: 1.15;
+      line-height: 1.1;
       white-space: nowrap;
     }
     .exp-tw-val small {
-      font-size: 0.65em;
+      font-size: 0.56em;
       font-weight: 700;
       color: var(--text-muted);
       margin-left: 2px;
@@ -5924,35 +5908,17 @@
 
     /* === REMINDERS WIDGET === */
     #reminders-widget-card {
-      padding: clamp(8px, 1vw, 12px) clamp(10px, 1.2vw, 14px) !important;
+      padding: 8px !important;
       overflow: hidden !important;
       display: flex !important;
       flex-direction: column !important;
-      gap: 6px !important;
       cursor: pointer !important;
       container-type: size !important;
-    }
-    .exp-rm-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: clamp(11px, 0.95vw, 13px);
-      font-weight: 800;
-      color: var(--text-muted);
-    }
-    .exp-rm-badge {
-      background: rgba(37,99,235,0.14);
-      color: #2563eb;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 1px 7px;
-      border-radius: 999px;
-    }
-    body.dark-theme .exp-rm-badge {
-      background: rgba(59,130,246,0.28);
-      color: #93c5fd;
+      box-sizing: border-box !important;
     }
     .exp-rm-list {
+      width: 100%;
+      height: 100%;
       display: flex;
       flex-direction: column;
       gap: 5px;
@@ -6638,10 +6604,6 @@
     <div class="widget-card" id="links-widget-card"><div class="exp-links-grid" id="exp-links-grid"></div></div>
     <div class="widget-card" id="quick-routes-widget-card"><div class="exp-qr-row" id="exp-qr-row"></div></div>
     <div class="widget-card" id="trip-widget-card" title="Открыть данные поездки">
-      <div class="exp-tw-head">
-        <span>🚘 Поездка</span>
-        <button type="button" class="exp-tw-reset" id="btn-tw-reset" title="Сбросить поездку">↻ Сброс</button>
-      </div>
       <div class="exp-tw-grid">
         <div class="exp-tw-cell"><div class="exp-tw-lbl">Дистанция</div><div class="exp-tw-val"><span id="tw-dist">0.0</span><small>км</small></div></div>
         <div class="exp-tw-cell"><div class="exp-tw-lbl">Время</div><div class="exp-tw-val"><span id="tw-duration">00:00</span></div></div>
@@ -6650,10 +6612,6 @@
       </div>
     </div>
     <div class="widget-card" id="reminders-widget-card" title="Открыть календарь и напоминания">
-      <div class="exp-rm-head">
-        <span>📅 Напоминания</span>
-        <span class="exp-rm-badge" id="exp-rm-count">0</span>
-      </div>
       <div class="exp-rm-list" id="exp-rm-list"></div>
     </div>
   </section>
@@ -8164,16 +8122,9 @@
       showToast('Счётчик поездки сброшен');
     };
     const twCard = document.getElementById('trip-widget-card');
-    const twResetBtn = document.getElementById('btn-tw-reset');
-    if (twResetBtn) {
-      twResetBtn.onclick = function(e) {
-        e.stopPropagation();
-        document.getElementById('btn-reset-trip').click();
-      };
-    }
     if (twCard) {
       twCard.onclick = function(e) {
-        if (e.target && e.target.closest('.exp-tw-reset, .exp-w-hide, .exp-w-resize')) return;
+        if (e.target && e.target.closest('.exp-w-hide, .exp-w-resize')) return;
         if (document.body.classList.contains('exp-edit-mode')) return;
         updateTripUI();
         tripModal.style.display = 'flex';
@@ -11056,7 +11007,7 @@
     { id: 'player',   label: 'Радио / Плеер',  sel: '.slot-b-card',         defW: 5,  defH: 4, minC: 5,  minR: 4 },
     { id: 'contacts', label: 'Контакты',       sel: '#speed-dial-container',defW: 6,  defH: 2, minC: 4,  minR: 2 },
     { id: 'links',       label: 'Ссылки',            sel: '#links-widget-card',        defW: 5,  defH: 1, minC: 5,  minR: 1 },
-    { id: 'quickroutes', label: 'Быстрые маршруты',  sel: '#quick-routes-widget-card', defW: 5,  defH: 1, minC: 4,  minR: 1, fixedH: 1 },
+    { id: 'quickroutes', label: 'Быстрые маршруты',  sel: '#quick-routes-widget-card', defW: 6,  defH: 1, minC: 6,  minR: 1, fixedH: 1 },
     { id: 'trip',        label: 'Поездка',           sel: '#trip-widget-card',         defW: 5,  defH: 2, minC: 4,  minR: 2 },
     { id: 'reminders',   label: 'Напоминания',       sel: '#reminders-widget-card',    defW: 6,  defH: 2, minC: 4,  minR: 2 }
   ];
@@ -11089,7 +11040,7 @@
         player:   { c: 17, r: 7,  w: 5,  h: 4, hidden: false },
         contacts: { c: 0,  r: 8,  w: 6,  h: 2, hidden: false },
         links:       { c: 11, r: 11, w: 5,  h: 1, hidden: false },
-        quickroutes: { c: 11, r: 0,  w: 5,  h: 1, hidden: false },
+        quickroutes: { c: 11, r: 0,  w: 6,  h: 1, hidden: false },
         trip:        { c: 17, r: 4,  w: 5,  h: 2, hidden: false },
         reminders:   { c: 0,  r: 5,  w: 6,  h: 2, hidden: false }
       }
