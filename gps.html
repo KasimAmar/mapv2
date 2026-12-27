@@ -181,8 +181,12 @@
       secret = localStorage.getItem(KEY_KEY) || '';
       if (!/^\d{6}$/.test(code)) {
         code = makeCode6();
-        secret = makeSecret();
+        secret = '';
         localStorage.setItem(CODE_KEY, code);
+        localStorage.setItem(KEY_KEY, secret);
+      } else if (!urlCode && secret) {
+        // Manual 6-digit entry on the car has no secret key, so keep topic code-only
+        secret = '';
         localStorage.setItem(KEY_KEY, secret);
       }
     }
@@ -226,7 +230,7 @@
 
     btnRegen.onclick = function() {
       code = makeCode6();
-      secret = makeSecret();
+      secret = '';
       localStorage.setItem(CODE_KEY, code);
       localStorage.setItem(KEY_KEY, secret);
       pairBadge.style.display = 'none';
