@@ -5742,6 +5742,264 @@
       }
     }
 
+    /* === GPS DOT ON SPEED WIDGET === */
+    #speed-badge { position: relative; }
+    .speed-gps-dot {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #94a3b8;
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.65);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+      pointer-events: none;
+      z-index: 2;
+    }
+    body.dark-theme .speed-gps-dot {
+      box-shadow: 0 0 0 2px rgba(15,23,42,0.7);
+    }
+    .speed-gps-dot.gps-live {
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34,197,94,0.85), 0 0 0 2px rgba(255,255,255,0.7);
+    }
+    .speed-gps-dot.gps-wait {
+      background: #f59e0b;
+      box-shadow: 0 0 8px rgba(245,158,11,0.75), 0 0 0 2px rgba(255,255,255,0.7);
+    }
+
+    /* === QUICK ROUTES WIDGET (Дом / Работа / Зарядка) === */
+    #quick-routes-widget-card {
+      padding: clamp(5px, 0.6vw, 8px) clamp(8px, 0.9vw, 10px) !important;
+      overflow: hidden !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      container-type: size !important;
+    }
+    body.map-fullscreen-open #quick-routes-widget-card,
+    body.map-fullscreen-open #trip-widget-card,
+    body.map-fullscreen-open #reminders-widget-card {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      visibility: hidden !important;
+    }
+    .exp-qr-row {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .exp-qr-btn {
+      flex: 1 1 0;
+      min-width: 0;
+      height: min(100%, 48px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 8px;
+      border-radius: 12px;
+      border: 1px solid rgba(15,23,42,0.08);
+      background: rgba(255,255,255,0.66);
+      color: var(--text-main);
+      font-size: clamp(12px, 1vw, 14px);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+    body.dark-theme .exp-qr-btn {
+      background: rgba(255,255,255,0.09);
+      border-color: rgba(255,255,255,0.12);
+      color: #f8fafc;
+    }
+    .exp-qr-btn:active { transform: scale(0.96); }
+    .exp-qr-btn.is-unset {
+      border-style: dashed;
+      opacity: 0.85;
+    }
+    .exp-qr-edit {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(15,23,42,0.08);
+      color: var(--text-main);
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      margin-left: 2px;
+    }
+    body.dark-theme .exp-qr-edit {
+      background: rgba(255,255,255,0.14);
+      color: #f8fafc;
+    }
+
+    /* === TRIP / BOARD COMPUTER WIDGET === */
+    #trip-widget-card {
+      padding: clamp(8px, 1vw, 12px) clamp(10px, 1.2vw, 14px) !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      gap: 6px !important;
+      cursor: pointer !important;
+      container-type: size !important;
+    }
+    .exp-tw-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: clamp(11px, 0.95vw, 13px);
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+    .exp-tw-reset {
+      border: 1px solid rgba(15,23,42,0.1);
+      background: rgba(255,255,255,0.6);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    body.dark-theme .exp-tw-reset {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.14);
+      color: #f8fafc;
+    }
+    .exp-tw-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    .exp-tw-cell {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 4px 8px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.52);
+      border: 1px solid rgba(15,23,42,0.06);
+      min-width: 0;
+    }
+    body.dark-theme .exp-tw-cell {
+      background: rgba(255,255,255,0.07);
+      border-color: rgba(255,255,255,0.08);
+    }
+    .exp-tw-lbl {
+      font-size: clamp(9.5px, 0.78vw, 11px);
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .exp-tw-val {
+      font-size: clamp(14px, 1.35vw, 19px);
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+    .exp-tw-val small {
+      font-size: 0.65em;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-left: 2px;
+    }
+
+    /* === REMINDERS WIDGET === */
+    #reminders-widget-card {
+      padding: clamp(8px, 1vw, 12px) clamp(10px, 1.2vw, 14px) !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 6px !important;
+      cursor: pointer !important;
+      container-type: size !important;
+    }
+    .exp-rm-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: clamp(11px, 0.95vw, 13px);
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+    .exp-rm-badge {
+      background: rgba(37,99,235,0.14);
+      color: #2563eb;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    body.dark-theme .exp-rm-badge {
+      background: rgba(59,130,246,0.28);
+      color: #93c5fd;
+    }
+    .exp-rm-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .exp-rm-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.52);
+      border: 1px solid rgba(15,23,42,0.06);
+      font-size: clamp(11.5px, 0.95vw, 13px);
+      min-width: 0;
+    }
+    body.dark-theme .exp-rm-item {
+      background: rgba(255,255,255,0.07);
+      border-color: rgba(255,255,255,0.08);
+    }
+    .exp-rm-time {
+      font-weight: 800;
+      color: var(--accent-blue, #2563eb);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .exp-rm-text {
+      color: var(--text-main);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .exp-rm-empty {
+      font-size: clamp(11.5px, 0.95vw, 13px);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1 1 auto;
+      text-align: center;
+      opacity: 0.85;
+    }
+
     /* === LINKS WIDGET (10 SITES WITH FAVICONS, MIN 5x1, UNLIMITED MAX) === */
     #links-widget-card {
       padding: clamp(6px, 0.8vw, 10px) clamp(8px, 1vw, 12px) !important;
@@ -6378,6 +6636,26 @@
 
     <div class="widget-card speed-dial-card" id="speed-dial-container"></div>
     <div class="widget-card" id="links-widget-card"><div class="exp-links-grid" id="exp-links-grid"></div></div>
+    <div class="widget-card" id="quick-routes-widget-card"><div class="exp-qr-row" id="exp-qr-row"></div></div>
+    <div class="widget-card" id="trip-widget-card" title="Открыть данные поездки">
+      <div class="exp-tw-head">
+        <span>🚘 Поездка</span>
+        <button type="button" class="exp-tw-reset" id="btn-tw-reset" title="Сбросить поездку">↻ Сброс</button>
+      </div>
+      <div class="exp-tw-grid">
+        <div class="exp-tw-cell"><div class="exp-tw-lbl">Дистанция</div><div class="exp-tw-val"><span id="tw-dist">0.0</span><small>км</small></div></div>
+        <div class="exp-tw-cell"><div class="exp-tw-lbl">Время</div><div class="exp-tw-val"><span id="tw-duration">00:00</span></div></div>
+        <div class="exp-tw-cell"><div class="exp-tw-lbl">Средняя</div><div class="exp-tw-val"><span id="tw-avg">0</span><small>км/ч</small></div></div>
+        <div class="exp-tw-cell"><div class="exp-tw-lbl">Макс.</div><div class="exp-tw-val"><span id="tw-max">0</span><small>км/ч</small></div></div>
+      </div>
+    </div>
+    <div class="widget-card" id="reminders-widget-card" title="Открыть календарь и напоминания">
+      <div class="exp-rm-head">
+        <span>📅 Напоминания</span>
+        <span class="exp-rm-badge" id="exp-rm-count">0</span>
+      </div>
+      <div class="exp-rm-list" id="exp-rm-list"></div>
+    </div>
   </section>
 
   <main class="nav-container" id="nav-box">
@@ -6418,6 +6696,7 @@
 
     <div class="right-controls">
       <div class="speed-badge" id="speed-badge" title="Открыть данные поездки">
+        <span class="speed-gps-dot" id="speed-gps-dot" title="Статус GPS"></span>
         <div class="speed-val" id="speed-val">0</div>
         <div class="speed-unit">км/ч</div>
         <div class="speed-trip-mini" id="speed-trip-mini">0.0 км</div>
@@ -6541,6 +6820,13 @@
               <div class="sys-box-title">Плотность сетки</div>
               <div style="display:flex; gap:8px;">
                 <button type="button" class="btn btn-reset" id="set-den-12x6" style="min-width:120px;">24 × 12</button>
+              </div>
+            </div>
+            <div class="widgets-ctrl-group">
+              <div class="sys-box-title">Быстрые пресеты</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-reset" id="set-preset-drive" style="flex:1;">🛣 Трасса</button>
+                <button type="button" class="btn btn-reset" id="set-preset-park" style="flex:1;">🛋 Парковка</button>
               </div>
             </div>
             <div class="widgets-ctrl-group">
@@ -7706,17 +7992,18 @@
       'pwa_radio_vol',
       'pwa_quick_routes',
       'pwa_recent_dests',
-      'pwa_parked_spot',
       'pwa_speed_limit',
       'pwa_auto_ss_sec',
       'pwa_ui_scale',
       'pwa_ev_calc',
-      'pwa_ev_log',
       'pwa_custom_radio',
       'pwa_speed_beep',
       'pwa_no_map',
       'pwa_active_wp',
-      'pwa_reminders'
+      'pwa_reminders',
+      'deepal_full_grid_v10',
+      'deepal_gps_source',
+      'deepal_ext_gps_url'
     ];
 
     document.getElementById('btn-export-backup').onclick = function() {
@@ -7849,6 +8136,15 @@
       if (elAvg) elAvg.textContent = avgSpeed;
       const elMax = document.getElementById('trip-max-speed');
       if (elMax) elMax.textContent = Math.round(tripMaxSpeed);
+
+      const twDist = document.getElementById('tw-dist');
+      if (twDist) twDist.textContent = km.toFixed(1);
+      const twDur = document.getElementById('tw-duration');
+      if (twDur) twDur.textContent = formatDurationMMSS(elapsedMs);
+      const twAvg = document.getElementById('tw-avg');
+      if (twAvg) twAvg.textContent = avgSpeed;
+      const twMax = document.getElementById('tw-max');
+      if (twMax) twMax.textContent = Math.round(tripMaxSpeed);
     }
 
     const tripModal = document.getElementById('trip-modal');
@@ -7867,7 +8163,26 @@
       updateTripUI();
       showToast('Счётчик поездки сброшен');
     };
-    setInterval(function() { if (tripModal.style.display === 'flex') updateTripUI(); }, 1000);
+    const twCard = document.getElementById('trip-widget-card');
+    const twResetBtn = document.getElementById('btn-tw-reset');
+    if (twResetBtn) {
+      twResetBtn.onclick = function(e) {
+        e.stopPropagation();
+        document.getElementById('btn-reset-trip').click();
+      };
+    }
+    if (twCard) {
+      twCard.onclick = function(e) {
+        if (e.target && e.target.closest('.exp-tw-reset, .exp-w-hide, .exp-w-resize')) return;
+        if (document.body.classList.contains('exp-edit-mode')) return;
+        updateTripUI();
+        tripModal.style.display = 'flex';
+      };
+    }
+    setInterval(function() {
+      const twVisible = twCard && !twCard.classList.contains('exp-hidden');
+      if (tripModal.style.display === 'flex' || twVisible) updateTripUI();
+    }, 1000);
 
     function syncRouteLayer() { if (routePolyline) routePolyline.redraw(); }
     map.on('zoom zoomend moveend', syncRouteLayer);
@@ -8582,6 +8897,12 @@
         btnGpsQuick.classList.toggle('gps-live', state === 'live');
         btnGpsQuick.classList.toggle('gps-wait', state === 'wait');
       }
+      const speedGpsDot = document.getElementById('speed-gps-dot');
+      if (speedGpsDot) {
+        speedGpsDot.classList.toggle('gps-live', state === 'live');
+        speedGpsDot.classList.toggle('gps-wait', state === 'wait');
+        speedGpsDot.title = state === 'live' ? 'GPS активен' : (state === 'wait' ? 'Ожидание свежего GPS' : 'GPS не подключён');
+      }
       if (gpsQStatus && text) gpsQStatus.textContent = text;
     }
 
@@ -9222,7 +9543,77 @@
       const qr = getQuickRoutes();
       qr[type] = { title: title, lat: lat, lon: lon };
       localStorage.setItem('pwa_quick_routes', JSON.stringify(qr));
+      if (typeof renderQuickRoutesWidget === 'function') renderQuickRoutesWidget();
     }
+
+    function renderQuickRoutesWidget() {
+      const row = document.getElementById('exp-qr-row');
+      if (!row) return;
+      row.innerHTML = '';
+      const qr = getQuickRoutes();
+      [
+        { key: 'home', icon: '🏠', defName: 'Дом' },
+        { key: 'work', icon: '🏢', defName: 'Работа' }
+      ].forEach(function(item) {
+        const data = qr[item.key];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'exp-qr-btn' + (data ? '' : ' is-unset');
+        const label = document.createElement('span');
+        label.textContent = data ? (item.icon + ' ' + item.defName) : (item.icon + ' Задать ' + item.defName);
+        btn.appendChild(label);
+        if (data) {
+          const edit = document.createElement('span');
+          edit.className = 'exp-qr-edit';
+          edit.textContent = '✎';
+          edit.title = destLatLng ? 'Сохранить выбранную точку' : 'Обновить на текущий GPS';
+          edit.onclick = function(e) {
+            e.stopPropagation();
+            if (!destLatLng && !hasAccurateFix) {
+              showToast('Выберите точку на карте или дождитесь GPS');
+              return;
+            }
+            const tLat = destLatLng ? destLatLng[0] : userLat;
+            const tLon = destLatLng ? destLatLng[1] : userLon;
+            saveQuickRoutePoint(item.key, item.defName, tLat, tLon);
+            showToast('Адрес «' + item.defName + '» обновлён');
+          };
+          btn.appendChild(edit);
+        }
+        btn.onclick = function() {
+          if (document.body.classList.contains('exp-edit-mode')) return;
+          if (data) {
+            addrInput.value = item.defName;
+            clearBtn.style.display = 'block';
+            sugBox.style.display = 'none';
+            leftCtrls.style.display = 'flex';
+            hideKeyboard();
+            buildRoute(data.lat, data.lon, false);
+          } else {
+            if (!destLatLng && !hasAccurateFix) {
+              showToast('Выберите точку на карте или дождитесь GPS');
+              return;
+            }
+            const tLat = destLatLng ? destLatLng[0] : userLat;
+            const tLon = destLatLng ? destLatLng[1] : userLon;
+            saveQuickRoutePoint(item.key, item.defName, tLat, tLon);
+            showToast('Адрес «' + item.defName + '» сохранён');
+          }
+        };
+        row.appendChild(btn);
+      });
+      const chgBtn = document.createElement('button');
+      chgBtn.type = 'button';
+      chgBtn.className = 'exp-qr-btn';
+      chgBtn.innerHTML = '<span>⚡ Зарядка</span>';
+      chgBtn.onclick = function() {
+        if (document.body.classList.contains('exp-edit-mode')) return;
+        const cBtn = document.getElementById('btn-chargers');
+        if (cBtn) cBtn.click();
+      };
+      row.appendChild(chgBtn);
+    }
+    setTimeout(renderQuickRoutesWidget, 0);
 
     function showQuickRoutesPanel() {
       const qr = getQuickRoutes();
@@ -9317,15 +9708,14 @@
     document.addEventListener('focusin', function(e) {
       if (e.target === addrInput || e.target.classList.contains('kb-target')) {
         showKeyboard(e.target);
-        if (e.target === addrInput && !addrInput.value.trim()) showQuickRoutesPanel();
+        if (e.target === addrInput && !addrInput.value.trim()) { sugBox.style.display = 'none'; leftCtrls.style.display = 'flex'; }
       }
     });
 
     async function searchAddress(query) {
       const q = (query || '').trim();
       if (q.length < 2) {
-        if (!q) showQuickRoutesPanel();
-        else { sugBox.style.display = 'none'; leftCtrls.style.display = 'flex'; }
+        sugBox.style.display = 'none'; leftCtrls.style.display = 'flex';
         return;
       }
       let url = 'https://nominatim.openstreetmap.org/search?format=json&accept-language=ru&limit=6&q=' + encodeURIComponent(q);
@@ -9399,7 +9789,8 @@
     clearBtn.onclick = function() {
       addrInput.value = '';
       clearBtn.style.display = 'none';
-      showQuickRoutesPanel();
+      sugBox.style.display = 'none';
+      leftCtrls.style.display = 'flex';
     };
 
     // --- 8. КАЛЕНДАРЬ ЗАМЕТОК И НАПОМИНАНИЙ СО ЗВУКОМ ---
@@ -9472,7 +9863,7 @@
 
     function saveRemindersStore() {
       localStorage.setItem('pwa_reminders', JSON.stringify(reminders));
-      updateNotesBadge(); renderCalGrid(); renderRemindersList();
+      updateNotesBadge(); renderCalGrid(); renderRemindersList(); renderRemindersWidget();
     }
 
     btnSaveRem.onclick = function() {
@@ -9501,6 +9892,50 @@
       editingRemId = null; notesTextInput.value = '';
       btnSaveRem.textContent = 'Сохранить'; btnCancelEditRem.style.display = 'none';
     };
+
+    function renderRemindersWidget() {
+      const listEl = document.getElementById('exp-rm-list');
+      const countEl = document.getElementById('exp-rm-count');
+      if (!listEl) return;
+      const upcoming = reminders
+        .filter(function(r) { return !r.triggered; })
+        .slice()
+        .sort(function(a, b) { return (a.date + 'T' + a.time).localeCompare(b.date + 'T' + b.time); });
+      if (countEl) countEl.textContent = String(upcoming.length);
+      listEl.innerHTML = '';
+      if (!upcoming.length) {
+        const empty = document.createElement('div');
+        empty.className = 'exp-rm-empty';
+        empty.textContent = 'Задач нет · нажмите, чтобы добавить';
+        listEl.appendChild(empty);
+        return;
+      }
+      const todayKey = localDateKey(new Date());
+      upcoming.slice(0, 3).forEach(function(r) {
+        const item = document.createElement('div');
+        item.className = 'exp-rm-item';
+        const p = r.date.split('-');
+        const dateTag = r.date === todayKey ? 'Сегодня' : (parseInt(p[2], 10) + ' ' + MONTHS_SHORT[parseInt(p[1], 10) - 1]);
+        const tSpan = document.createElement('span');
+        tSpan.className = 'exp-rm-time';
+        tSpan.textContent = dateTag + ' ' + (r.time || '');
+        const txtSpan = document.createElement('span');
+        txtSpan.className = 'exp-rm-text';
+        txtSpan.textContent = r.text || '';
+        item.appendChild(tSpan);
+        item.appendChild(txtSpan);
+        listEl.appendChild(item);
+      });
+    }
+    const rmWidgetCard = document.getElementById('reminders-widget-card');
+    if (rmWidgetCard) {
+      rmWidgetCard.onclick = function(e) {
+        if (e.target && e.target.closest('.exp-w-hide, .exp-w-resize')) return;
+        if (document.body.classList.contains('exp-edit-mode')) return;
+        const notesBtn = document.getElementById('btn-notes');
+        if (notesBtn) notesBtn.click();
+      };
+    }
 
     function renderRemindersList() {
       const listEl = document.getElementById('notes-reminders-list');
@@ -9550,6 +9985,8 @@
         listEl.appendChild(card);
       });
     }
+
+    setTimeout(renderRemindersWidget, 0);
 
     function playReminderBeep() {
       try {
@@ -10618,7 +11055,10 @@
     { id: 'weather',  label: 'Погода',         sel: '#weather-widget-card', defW: 5,  defH: 4, minC: 4,  minR: 4 },
     { id: 'player',   label: 'Радио / Плеер',  sel: '.slot-b-card',         defW: 5,  defH: 4, minC: 5,  minR: 4 },
     { id: 'contacts', label: 'Контакты',       sel: '#speed-dial-container',defW: 6,  defH: 2, minC: 4,  minR: 2 },
-    { id: 'links',    label: 'Ссылки',         sel: '#links-widget-card',   defW: 5,  defH: 1, minC: 5,  minR: 1 }
+    { id: 'links',       label: 'Ссылки',            sel: '#links-widget-card',        defW: 5,  defH: 1, minC: 5,  minR: 1 },
+    { id: 'quickroutes', label: 'Быстрые маршруты',  sel: '#quick-routes-widget-card', defW: 5,  defH: 1, minC: 4,  minR: 1, fixedH: 1 },
+    { id: 'trip',        label: 'Поездка',           sel: '#trip-widget-card',         defW: 5,  defH: 2, minC: 4,  minR: 2 },
+    { id: 'reminders',   label: 'Напоминания',       sel: '#reminders-widget-card',    defW: 6,  defH: 2, minC: 4,  minR: 2 }
   ];
 
   function defaults(den) {
@@ -10648,7 +11088,10 @@
         weather:  { c: 17, r: 0,  w: 5,  h: 4, hidden: false },
         player:   { c: 17, r: 7,  w: 5,  h: 4, hidden: false },
         contacts: { c: 0,  r: 8,  w: 6,  h: 2, hidden: false },
-        links:    { c: 11, r: 11, w: 5,  h: 1, hidden: false }
+        links:       { c: 11, r: 11, w: 5,  h: 1, hidden: false },
+        quickroutes: { c: 11, r: 0,  w: 5,  h: 1, hidden: false },
+        trip:        { c: 17, r: 4,  w: 5,  h: 2, hidden: false },
+        reminders:   { c: 0,  r: 5,  w: 6,  h: 2, hidden: false }
       }
     };
   }
@@ -10662,6 +11105,19 @@
       }
     } catch (e) {}
     return defaults('12x6');
+  })();
+  (function migrateNewWidgets() {
+    const defItems = defaults('12x6').items;
+    let changed = false;
+    WIDGET_MAP.forEach(function(meta) {
+      if (!state.items[meta.id] && defItems[meta.id]) {
+        state.items[meta.id] = Object.assign({}, defItems[meta.id]);
+        changed = true;
+      }
+    });
+    if (changed) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
   })();
   function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
 
@@ -10885,6 +11341,29 @@
     renderSettingsToggles();
   }
   document.getElementById('exp-btn-reset').onclick = resetAll;
+  const presetDriveBtn = document.getElementById('set-preset-drive');
+  const presetParkBtn = document.getElementById('set-preset-park');
+  function applyVisibilityPreset(showIds) {
+    WIDGET_MAP.forEach(function(meta) {
+      if (!state.items[meta.id]) return;
+      state.items[meta.id].hidden = showIds.indexOf(meta.id) === -1;
+    });
+    save();
+    layout();
+    renderSettingsToggles();
+  }
+  if (presetDriveBtn) {
+    presetDriveBtn.onclick = function() {
+      applyVisibilityPreset(['search', 'route', 'maptools', 'speed', 'player', 'quickroutes', 'trip', 'clock']);
+      if (typeof showToast === 'function') showToast('Пресет «Трасса» применён');
+    };
+  }
+  if (presetParkBtn) {
+    presetParkBtn.onclick = function() {
+      applyVisibilityPreset(['clock', 'weather', 'player', 'contacts', 'links', 'reminders', 'trip']);
+      if (typeof showToast === 'function') showToast('Пресет «Парковка» применён');
+    };
+  }
   if (setResetBtn) setResetBtn.onclick = resetAll;
 
   function setDensity(den) {
