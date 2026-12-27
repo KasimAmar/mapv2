@@ -2529,7 +2529,7 @@
       color: var(--accent-blue) !important;
     }
     .dial-key { border-radius: 99px !important; border: none !important; }
-    .dialer-call-btn { border-radius: 99px !important; background: #16a34a !important; }
+    .dialer-call-btn { border-radius: 16px !important; background: #16a34a !important; }
     .dialer-call-btn:active { transform: scale(0.96); }
 
     .modal-input, .sys-select, textarea.modal-input {
@@ -2609,7 +2609,7 @@
       background: var(--accent-blue) !important;
       color: #ffffff !important;
       border: none !important;
-      border-radius: 99px !important;
+      border-radius: 14px !important;
       font-weight: 700 !important;
       box-shadow: 0 6px 18px rgba(26, 140, 255, 0.34) !important;
     }
@@ -5288,31 +5288,34 @@
       flex: 1 1 auto !important;
       min-height: 0 !important;
       display: grid !important;
-      grid-template-columns: minmax(220px, 0.78fr) minmax(0, 1.22fr) !important;
-      gap: clamp(18px, 2.5vw, 34px) !important;
-      align-items: stretch !important;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+      gap: clamp(20px, 2.6vw, 36px) !important;
+      align-items: start !important;
       overflow: hidden !important;
     }
     #chargers-modal .chargers-left-col {
       display: flex !important;
       flex-direction: column !important;
-      justify-content: center !important;
+      justify-content: flex-start !important;
+      height: 100% !important;
       min-height: 0 !important;
       min-width: 0 !important;
-      overflow-y: auto !important;
+      overflow: hidden !important;
     }
     #chargers-modal .chargers-grid {
       display: grid !important;
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      grid-auto-rows: auto !important;
+      grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
       gap: clamp(10px, 1.4vw, 18px) !important;
       margin: 0 !important;
-      align-content: center !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      align-content: stretch !important;
     }
     #chargers-modal .charger-item {
-      aspect-ratio: 1 / 1 !important;
+      aspect-ratio: auto !important;
       width: 100% !important;
-      height: auto !important;
+      height: 100% !important;
       min-height: 0 !important;
       padding: clamp(10px, 1.2vw, 16px) !important;
       display: flex !important;
@@ -5462,7 +5465,7 @@
     /* === DIALER MODAL SPLIT 2-COLUMN LAYOUT (LEFT: KEYPAD, RIGHT: CONTACTS ALWAYS OPEN) === */
     #dialer-drawer {
       display: grid !important;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr) !important;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
       grid-template-rows: auto minmax(0, 1fr) !important;
       grid-template-areas:
         "header header"
@@ -5505,6 +5508,10 @@
       flex: 0 0 auto !important;
       margin: 0 !important;
     }
+    #dialer-drawer #btn-dial-call,
+    #dialer-drawer #btn-dial-plus {
+      border-radius: 16px !important;
+    }
     #dialer-drawer > #dpane-contacts {
       grid-area: contacts !important;
       display: flex !important;
@@ -5537,7 +5544,11 @@
       display: none !important;
     }
     #chargers-modal .chargers-right-col {
-      justify-content: center !important;
+      justify-content: flex-start !important;
+      align-items: stretch !important;
+      height: 100% !important;
+      overflow: hidden !important;
+      padding-right: 0 !important;
     }
     #chargers-modal #ev-calc-box {
       padding: clamp(16px, 2vw, 24px) !important;
@@ -5585,6 +5596,142 @@
       top: 50% !important;
       bottom: auto !important;
       transform: translateY(-50%) !important;
+    }
+
+    /* === SETTINGS: SYSTEM & WIDGETS 2-COLUMN NO-SCROLL LAYOUT === */
+    #pane-widgets.active,
+    #pane-system.active {
+      display: flex !important;
+      flex-direction: column !important;
+      height: 100% !important;
+      min-height: 0 !important;
+    }
+    .widgets-split,
+    .sys-split-2col {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+      gap: clamp(12px, 1.4vw, 18px) !important;
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      align-items: stretch !important;
+    }
+    .sys-col {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: clamp(8px, 1.1svh, 12px) !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+    }
+    .sys-col-heading {
+      font-size: clamp(11px, 0.85vw, 12.5px) !important;
+      font-weight: 800 !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.05em !important;
+      color: var(--text-muted) !important;
+      padding: 0 4px !important;
+      flex: 0 0 auto !important;
+    }
+    #pane-system .sys-box,
+    #pane-widgets .sys-box {
+      padding: clamp(10px, 1.3svh, 14px) clamp(12px, 1.2vw, 16px) !important;
+      border-radius: 16px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: clamp(6px, 0.85svh, 9px) !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+    }
+    #pane-system .sys-col > .sys-box {
+      flex: 1 1 auto !important;
+      justify-content: center !important;
+    }
+    #pane-system .sys-box-title,
+    #pane-widgets .sys-box-title {
+      font-size: clamp(12px, 0.92vw, 13.5px) !important;
+      font-weight: 700 !important;
+      line-height: 1.2 !important;
+      margin: 0 !important;
+    }
+    #pane-system .sys-box-val {
+      font-size: clamp(11.5px, 0.85vw, 12.5px) !important;
+      line-height: 1.25 !important;
+    }
+    #pane-system .btn,
+    #pane-widgets .btn {
+      padding: clamp(7px, 0.9svh, 10px) clamp(10px, 1vw, 14px) !important;
+      font-size: clamp(12px, 0.9vw, 13.5px) !important;
+      border-radius: 12px !important;
+    }
+    #pane-system .sys-select {
+      padding: clamp(6px, 0.8svh, 9px) 10px !important;
+      font-size: clamp(12px, 0.9vw, 13.5px) !important;
+      border-radius: 11px !important;
+    }
+    #pane-system .sys-check-row {
+      font-size: clamp(11.5px, 0.85vw, 12.5px) !important;
+      margin-top: 2px !important;
+      gap: 7px !important;
+    }
+    #pane-system .wp-picker-grid {
+      gap: 8px !important;
+    }
+    #pane-system .wp-slot {
+      height: clamp(46px, 6.2svh, 64px) !important;
+      min-height: 0 !important;
+      border-radius: 12px !important;
+    }
+    /* Widgets pane left + right cards */
+    #pane-widgets .widgets-ctrl-col {
+      justify-content: space-between !important;
+      gap: clamp(10px, 1.5svh, 16px) !important;
+    }
+    #pane-widgets .widgets-ctrl-group {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 7px !important;
+    }
+    #pane-widgets .widgets-vis-col {
+      justify-content: flex-start !important;
+      gap: clamp(10px, 1.4svh, 14px) !important;
+    }
+    #pane-widgets #set-widgets-toggles {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: clamp(8px, 1svh, 12px) !important;
+      flex: 1 1 auto !important;
+      align-content: start !important;
+    }
+    #pane-widgets #set-widgets-toggles > div {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      justify-content: space-between !important;
+      gap: 8px !important;
+      padding: clamp(9px, 1.2svh, 13px) clamp(10px, 1vw, 13px) !important;
+      border-radius: 14px !important;
+      background: rgba(15, 23, 42, 0.04) !important;
+      border: 1px solid rgba(15, 23, 42, 0.09) !important;
+      box-sizing: border-box !important;
+    }
+    body.dark-theme #pane-widgets #set-widgets-toggles > div {
+      background: rgba(255, 255, 255, 0.06) !important;
+      border-color: rgba(255, 255, 255, 0.11) !important;
+    }
+    #pane-widgets #set-widgets-toggles > div > span {
+      font-size: clamp(12px, 0.92vw, 13.5px) !important;
+      font-weight: 700 !important;
+      line-height: 1.2 !important;
+    }
+    #pane-widgets #set-widgets-toggles > div > button {
+      width: 100% !important;
+      padding: clamp(6px, 0.8svh, 9px) 10px !important;
+      font-size: clamp(11.5px, 0.85vw, 13px) !important;
+      border-radius: 10px !important;
+    }
+    @media (max-width: 900px) {
+      .widgets-split,
+      .sys-split-2col {
+        grid-template-columns: 1fr !important;
+      }
     }
 
   </style>
@@ -5982,101 +6129,124 @@
     </div>
 
     <div class="settings-pane" id="pane-widgets">
-      <div style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
-        Перетаскивайте и меняйте размер виджетов поверх полноэкранной карты с привязкой к сетке. Кнопки карты, поиска и бокового меню защищены от перекрытия.
+      <div class="widgets-split">
+        <div class="sys-col">
+          <div class="sys-col-heading">Сетка и оформление</div>
+          <div class="sys-box widgets-ctrl-col" style="flex:1 1 auto;">
+            <div class="widgets-ctrl-group">
+              <div style="font-size:12.5px; color:var(--text-muted); line-height:1.35;">
+                Перетаскивайте и меняйте размер виджетов поверх карты с привязкой к сетке. Боковое меню защищено от перекрытия.
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+                <button type="button" class="btn btn-primary" id="set-grid-edit-toggle" style="flex:1;">Включить режим сетки</button>
+                <button type="button" class="btn btn-reset" id="set-grid-reset" style="flex:1;">Сбросить расположение</button>
+              </div>
+            </div>
+            <div class="widgets-ctrl-group">
+              <div class="sys-box-title">Плотность сетки</div>
+              <div style="display:flex; gap:8px;">
+                <button type="button" class="btn btn-reset" id="set-den-12x6" style="min-width:120px;">24 × 12</button>
+              </div>
+            </div>
+            <div class="widgets-ctrl-group">
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <span class="sys-box-title">Прозрачность виджетов</span>
+                <strong id="set-widget-transp-val" style="color:var(--accent-blue); font-size:13px;">25%</strong>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span style="font-size:11.5px; opacity:0.65;">Плотно</span>
+                <input type="range" id="set-widget-transp-slider" min="0" max="100" step="1" value="25" style="flex:1; accent-color:#3b82f6; cursor:pointer;">
+                <span style="font-size:11.5px; opacity:0.65;">Прозрачно</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="sys-col">
+          <div class="sys-col-heading">Видимость виджетов</div>
+          <div class="sys-box widgets-vis-col" style="flex:1 1 auto;">
+            <div id="set-widgets-toggles"></div>
+          </div>
+        </div>
       </div>
-      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
-        <button type="button" class="btn btn-primary" id="set-grid-edit-toggle">Включить режим сетки</button>
-        <button type="button" class="btn btn-reset" id="set-grid-reset">Сбросить расположение</button>
-      </div>
-      <div style="font-size:13px; font-weight:700; margin-bottom:6px;">Плотность сетки</div>
-      <div style="display:flex; gap:8px; margin-bottom:14px;">
-        <button type="button" class="btn btn-reset" id="set-den-12x6">24 × 12</button>
-      </div>
-      <div style="display:flex; align-items:center; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:6px;">
-        <span>Прозрачность виджетов</span>
-        <span id="set-widget-transp-val" style="opacity:0.8;">25%</span>
-      </div>
-      <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
-        <span style="font-size:11px; opacity:0.65;">Плотно</span>
-        <input type="range" id="set-widget-transp-slider" min="0" max="100" step="1" value="25" style="flex:1; accent-color:#3b82f6; cursor:pointer;">
-        <span style="font-size:11px; opacity:0.65;">Прозрачно</span>
-      </div>
-      <div style="font-size:13px; font-weight:700; margin-bottom:6px;">Видимость виджетов</div>
-      <div id="set-widgets-toggles" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div>
 
     <div class="settings-pane" id="pane-system">
-      <div class="sys-grid">
-        <div class="sys-box">
-          <div class="sys-box-title">Экран и голос</div>
-          <div class="sys-box-val" id="sys-wakelock-status">Wake Lock: проверка...</div>
-          <button type="button" class="btn btn-reset" id="btn-test-voice">🔊 Проверить голос навигатора</button>
-        </div>
-        <div class="sys-box">
-          <div class="sys-box-title">Резервная копия (на случай очистки кэша)</div>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button type="button" class="btn btn-go" id="btn-export-backup" style="flex:1;">Экспорт JSON</button>
-            <button type="button" class="btn btn-reset" id="btn-import-backup" style="flex:1;">Импорт JSON</button>
-            <input type="file" id="import-backup-file" accept=".json,application/json" style="display:none;">
+      <div class="sys-split-2col">
+        <div class="sys-col">
+          <div class="sys-col-heading">Экран и движение</div>
+          <div class="sys-box">
+            <div class="sys-box-title">Экран и голос</div>
+            <div class="sys-box-val" id="sys-wakelock-status">Wake Lock: проверка...</div>
+            <button type="button" class="btn btn-reset" id="btn-test-voice">🔊 Проверить голос навигатора</button>
+          </div>
+          <div class="sys-box">
+            <div class="sys-box-title">Масштаб интерфейса</div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <input type="range" id="sys-ui-scale" min="85" max="160" step="5" value="100" style="flex:1; accent-color:var(--accent-blue);">
+              <strong id="sys-ui-scale-val" style="min-width:44px; text-align:right; color:var(--accent-blue); font-size:13px;">100%</strong>
+            </div>
+          </div>
+          <div class="sys-box">
+            <div class="sys-box-title">Порог скорости (предупреждение)</div>
+            <select id="sys-speed-limit" class="sys-select">
+              <option value="0">Выключено</option>
+              <option value="60">60 км/ч</option>
+              <option value="70">70 км/ч</option>
+              <option value="80">80 км/ч</option>
+              <option value="90">90 км/ч</option>
+              <option value="100">100 км/ч</option>
+              <option value="110">110 км/ч</option>
+              <option value="120">120 км/ч</option>
+            </select>
+            <label class="sys-check-row">
+              <input type="checkbox" id="sys-speed-beep">
+              <span>Тихий звуковой сигнал (раз в 15 сек)</span>
+            </label>
+          </div>
+          <div class="sys-box">
+            <div class="sys-box-title">Автозаставка при бездействии</div>
+            <select id="sys-auto-ss" class="sys-select">
+              <option value="0">Выключено</option>
+              <option value="120">Через 2 минуты</option>
+              <option value="300">Через 5 минут</option>
+              <option value="600">Через 10 минут</option>
+            </select>
           </div>
         </div>
-        <div class="sys-box">
-          <div class="sys-box-title">Сеть и кэш погоды</div>
-          <div class="sys-box-val" id="sys-net-status">Онлайн</div>
-          <button type="button" class="btn btn-reset" id="btn-refresh-weather">↻ Обновить погоду</button>
-        </div>
-        <div class="sys-box">
-          <div class="sys-box-title">Порог скорости (визуальное предупреждение)</div>
-          <select id="sys-speed-limit" class="sys-select">
-            <option value="0">Выключено</option>
-            <option value="60">60 км/ч</option>
-            <option value="70">70 км/ч</option>
-            <option value="80">80 км/ч</option>
-            <option value="90">90 км/ч</option>
-            <option value="100">100 км/ч</option>
-            <option value="110">110 км/ч</option>
-            <option value="120">120 км/ч</option>
-          </select>
-          <label class="sys-check-row">
-            <input type="checkbox" id="sys-speed-beep">
-            <span>Тихий звуковой сигнал (раз в 15 сек)</span>
-          </label>
-        </div>
-        <div class="sys-box">
-          <div class="sys-box-title">Автозаставка при бездействии</div>
-          <select id="sys-auto-ss" class="sys-select">
-            <option value="0">Выключено</option>
-            <option value="120">Через 2 минуты</option>
-            <option value="300">Через 5 минут</option>
-            <option value="600">Через 10 минут</option>
-          </select>
-        </div>
-        <div class="sys-box">
-          <div class="sys-box-title">Масштаб интерфейса</div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <input type="range" id="sys-ui-scale" min="85" max="160" step="5" value="100" style="flex:1; accent-color:var(--accent-blue);">
-            <strong id="sys-ui-scale-val" style="min-width:42px; text-align:right; color:var(--accent-blue);">100%</strong>
+
+        <div class="sys-col">
+          <div class="sys-col-heading">Обои, сеть и данные</div>
+          <div class="sys-box">
+            <div class="sys-box-title">Обои экрана (без карты, 3 слота)</div>
+            <div class="wp-picker-grid" id="wp-picker-grid">
+              <button type="button" class="wp-slot active" data-wp-slot="0"><span>1</span></button>
+              <button type="button" class="wp-slot" data-wp-slot="1"><span>2</span></button>
+              <button type="button" class="wp-slot" data-wp-slot="2"><span>3</span></button>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <input type="file" id="wp-file-input" accept="image/*" style="display:none;">
+              <button type="button" class="btn btn-go" id="btn-wp-upload" style="flex:1;">Загрузить фото</button>
+              <button type="button" class="btn btn-reset" id="btn-wp-reset">Сбросить</button>
+            </div>
           </div>
-        </div>
-        <div class="sys-box">
-          <div class="sys-box-title">Обои экрана (режим без карты, 3 слота — можно свайпать)</div>
-          <div class="wp-picker-grid" id="wp-picker-grid">
-            <button type="button" class="wp-slot active" data-wp-slot="0"><span>1</span></button>
-            <button type="button" class="wp-slot" data-wp-slot="1"><span>2</span></button>
-            <button type="button" class="wp-slot" data-wp-slot="2"><span>3</span></button>
+          <div class="sys-box">
+            <div class="sys-box-title">Сеть и кэш погоды</div>
+            <div class="sys-box-val" id="sys-net-status">Онлайн</div>
+            <button type="button" class="btn btn-reset" id="btn-refresh-weather">↻ Обновить погоду</button>
           </div>
-          <div style="display:flex; gap:8px; margin-top:8px;">
-            <input type="file" id="wp-file-input" accept="image/*" style="display:none;">
-            <button type="button" class="btn btn-go" id="btn-wp-upload" style="flex:1;">Загрузить фото в слот</button>
-            <button type="button" class="btn btn-reset" id="btn-wp-reset">Сбросить</button>
+          <div class="sys-box">
+            <div class="sys-box-title">Резервная копия настроек</div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-go" id="btn-export-backup" style="flex:1;">Экспорт JSON</button>
+              <button type="button" class="btn btn-reset" id="btn-import-backup" style="flex:1;">Импорт JSON</button>
+              <input type="file" id="import-backup-file" accept=".json,application/json" style="display:none;">
+            </div>
           </div>
-          <div style="font-size:12px; color:var(--text-muted); margin-top:6px;">В режиме без карты свайп влево/вправо по фону переключает между 3 обоями.</div>
-        </div>
-        <div class="sys-box">
-          <div class="sys-box-title">Диагностика GPS и данные</div>
-          <div class="sys-box-val" id="sys-gps-diag" style="font-size:12px; color:var(--text-muted);">Ожидание координат...</div>
-          <button type="button" class="btn btn-danger" id="btn-clear-qr">Очистить Дом / Работа / Историю</button>
+          <div class="sys-box">
+            <div class="sys-box-title">Диагностика GPS и данные</div>
+            <div class="sys-box-val" id="sys-gps-diag" style="font-size:11.5px; color:var(--text-muted);">Ожидание координат...</div>
+            <button type="button" class="btn btn-danger" id="btn-clear-qr">Очистить Дом / Работа / Историю</button>
+          </div>
         </div>
       </div>
     </div>
