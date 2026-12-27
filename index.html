@@ -7076,8 +7076,12 @@
         }
       });
 
-      container.innerHTML = '';
-      container.appendChild(grid);
+      const oldGrid = container.querySelector('.speed-dial-grid');
+      if (oldGrid) {
+        oldGrid.replaceWith(grid);
+      } else {
+        container.insertBefore(grid, container.firstChild);
+      }
     }
 
     // --- МОДАЛЬНОЕ ОКНО НАСТРОЕК ---
@@ -9904,6 +9908,8 @@
       }
       el.classList.remove('exp-hidden');
       el.style.removeProperty('display');
+      const _badge = el.querySelector('.exp-w-badge');
+      if (_badge) _badge.textContent = meta.label + ' · ' + it.w + '×' + it.h;
       const px = cellToPx(it, m);
       applyBoxImportant(el, px.left, px.top, px.width, px.height);
       if (meta.id === 'search') {
@@ -10057,6 +10063,8 @@
         h: activeOp.startItem.h
       };
       clamp(next, activeOp.meta, m.cols, m.rows);
+      const _rb = activeOp.el.querySelector('.exp-w-badge');
+      if (_rb) _rb.textContent = activeOp.meta.label + ' · ' + next.w + '×' + next.h;
       const blocked = collidesAny(next, activeOp.meta.id);
       activeOp.snap = next;
       activeOp.blocked = blocked;
@@ -10073,6 +10081,8 @@
         h: Math.round((nh + m.gap) / stepY)
       };
       clamp(next, activeOp.meta, m.cols, m.rows);
+      const _rb2 = activeOp.el.querySelector('.exp-w-badge');
+      if (_rb2) _rb2.textContent = activeOp.meta.label + ' · ' + next.w + '×' + next.h;
       const blocked = collidesAny(next, activeOp.meta.id);
       activeOp.snap = next;
       activeOp.blocked = blocked;
@@ -10146,7 +10156,7 @@
 
     const badge = document.createElement('span');
     badge.className = 'exp-w-badge';
-    badge.textContent = meta.label;
+    badge.textContent = state.items[meta.id] ? (meta.label + ' · ' + state.items[meta.id].w + '×' + state.items[meta.id].h) : meta.label;
     el.appendChild(badge);
 
     const hide = document.createElement('button');
