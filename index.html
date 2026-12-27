@@ -4903,6 +4903,188 @@
       opacity: 1 !important;
     }
 
+
+    /* === 2.5K DEEPAL S05 PROPORTIONAL SCALE, BREATHING ROOM & ZERO OVERLAP === */
+
+    /* 1. Clock widget */
+    #clock-widget-card.exp-widget-node {
+      gap: clamp(4px, 2.5cqh, 16px) !important;
+      padding: clamp(10px, 4cqh, 24px) !important;
+    }
+    #clock-widget-card.exp-widget-node #clock-time,
+    #clock-widget-card.exp-widget-node .clock-time {
+      font-size: clamp(44px, min(26cqw, 44cqh), 175px) !important;
+      line-height: 1 !important;
+      letter-spacing: -0.02em !important;
+    }
+    #clock-widget-card.exp-widget-node #clock-date,
+    #clock-widget-card.exp-widget-node .clock-date {
+      font-size: clamp(15px, min(6cqw, 11cqh), 40px) !important;
+      line-height: 1.2 !important;
+    }
+
+    /* 2. Speed widget */
+    #speed-badge.exp-widget-node {
+      gap: clamp(4px, 2.5cqh, 14px) !important;
+      padding: clamp(10px, 4cqh, 24px) !important;
+    }
+    #speed-badge.exp-widget-node #speed-val,
+    #speed-badge.exp-widget-node .speed-val {
+      font-size: clamp(54px, min(32cqw, 52cqh), 195px) !important;
+      line-height: 0.95 !important;
+    }
+    #speed-badge.exp-widget-node .speed-unit {
+      font-size: clamp(15px, min(6.2cqw, 11cqh), 40px) !important;
+      line-height: 1.1 !important;
+    }
+    #speed-badge.exp-widget-node #speed-trip-mini,
+    #speed-badge.exp-widget-node .speed-trip-mini {
+      font-size: clamp(13px, min(5cqw, 9cqh), 32px) !important;
+      line-height: 1.1 !important;
+    }
+
+    /* 3. Weather widget — zero overlap between icon and temperature + bigger 2.5K fonts */
+    #weather-widget-card.exp-widget-node {
+      gap: clamp(6px, 3cqh, 16px) !important;
+      padding: clamp(10px, 4cqh, 24px) clamp(12px, 4.5cqw, 26px) !important;
+    }
+    #weather-widget-card.exp-widget-node .weather-top {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: clamp(14px, 4.5cqw, 34px) !important;
+      width: 100% !important;
+    }
+    #weather-widget-card.exp-widget-node .weather-icon {
+      width: clamp(44px, min(15cqw, 25cqh), 104px) !important;
+      height: clamp(44px, min(15cqw, 25cqh), 104px) !important;
+      min-width: clamp(44px, min(15cqw, 25cqh), 104px) !important;
+      flex: 0 0 auto !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      overflow: visible !important;
+    }
+    #weather-widget-card.exp-widget-node .weather-icon svg {
+      width: 100% !important;
+      height: 100% !important;
+      display: block !important;
+    }
+    #weather-widget-card.exp-widget-node #weather-temp,
+    #weather-widget-card.exp-widget-node .weather-temp {
+      font-size: clamp(36px, min(18cqw, 30cqh), 118px) !important;
+      line-height: 1 !important;
+      white-space: nowrap !important;
+      flex: 0 0 auto !important;
+    }
+    #weather-widget-card.exp-widget-node .weather-city {
+      font-size: clamp(14px, min(5cqw, 8.6cqh), 30px) !important;
+    }
+    #weather-widget-card.exp-widget-node .w-day-head {
+      font-size: clamp(12.5px, min(4.2cqw, 7cqh), 26px) !important;
+    }
+    #weather-widget-card.exp-widget-node .w-day-hum {
+      font-size: clamp(11.5px, min(3.7cqw, 6cqh), 22px) !important;
+    }
+    #weather-widget-card.exp-widget-node .w-day-temps {
+      font-size: clamp(13.5px, min(4.6cqw, 7.6cqh), 28px) !important;
+    }
+
+    /* 4. Music / Radio player — unclipped Yandex Music pill + spacious 2.5K controls */
+    .slot-b-card.exp-widget-node {
+      padding: clamp(14px, 3.8cqh, 26px) clamp(16px, 3.8cqw, 30px) !important;
+    }
+    .slot-b-card.exp-widget-node > .media-top-row {
+      gap: clamp(10px, 2cqw, 16px) !important;
+      padding: 0 0 clamp(8px, 2cqh, 14px) 0 !important;
+      flex-wrap: nowrap !important;
+    }
+    .slot-b-card.exp-widget-node #btn-ymusic {
+      flex: 0 0 auto !important;
+      width: auto !important;
+      min-width: 0 !important;
+      max-width: calc(100% - 76px) !important;
+      height: clamp(46px, 12cqh, 72px) !important;
+      min-height: clamp(46px, 12cqh, 72px) !important;
+      padding: 6px clamp(16px, 3.2cqw, 26px) !important;
+      gap: clamp(8px, 1.8cqw, 14px) !important;
+      white-space: nowrap !important;
+      overflow: visible !important;
+    }
+    .slot-b-card.exp-widget-node #btn-ymusic .ym-star-icon {
+      width: clamp(28px, 7cqh, 44px) !important;
+      height: clamp(28px, 7cqh, 44px) !important;
+      flex-shrink: 0 !important;
+    }
+    .slot-b-card.exp-widget-node #btn-ymusic .ym-text-wrap {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      justify-content: center !important;
+      line-height: 1.15 !important;
+      white-space: nowrap !important;
+      overflow: visible !important;
+    }
+    .slot-b-card.exp-widget-node #btn-ymusic .ym-text-wrap > div:first-child {
+      font-size: clamp(13px, min(2.8cqw, 4cqh), 22px) !important;
+      font-weight: 700 !important;
+      white-space: nowrap !important;
+    }
+    .slot-b-card.exp-widget-node #btn-ymusic .ym-subtitle {
+      display: block !important;
+      font-size: clamp(11px, min(2.2cqw, 3cqh), 17px) !important;
+      opacity: 0.72 !important;
+      white-space: nowrap !important;
+    }
+    .slot-b-card.exp-widget-node #exp-btn-playlist {
+      width: clamp(46px, 12cqh, 70px) !important;
+      height: clamp(46px, 12cqh, 70px) !important;
+      flex-shrink: 0 !important;
+    }
+    .slot-b-card.exp-widget-node #exp-btn-playlist svg {
+      width: 48% !important;
+      height: 48% !important;
+    }
+
+    .slot-b-card.exp-widget-node:not(.show-stations) > .radio-hero {
+      gap: clamp(18px, 6cqh, 42px) !important;
+      padding: clamp(8px, 2.5cqh, 20px) 0 !important;
+    }
+    .slot-b-card.exp-widget-node .exp-radio-pair {
+      gap: clamp(16px, 4.5cqw, 40px) !important;
+    }
+    .slot-b-card.exp-widget-node #radio-cover {
+      width: clamp(84px, min(26cqw, 36cqh), 220px) !important;
+      height: clamp(84px, min(26cqw, 36cqh), 220px) !important;
+      border-radius: clamp(18px, 4.5cqh, 36px) !important;
+    }
+    .slot-b-card.exp-widget-node #radio-current-name {
+      font-size: clamp(22px, min(6cqw, 9.2cqh), 52px) !important;
+    }
+    .slot-b-card.exp-widget-node #radio-status {
+      font-size: clamp(14px, min(3.4cqw, 5cqh), 28px) !important;
+    }
+    .slot-b-card.exp-widget-node:not(.show-stations) > .radio-hero > .radio-controls {
+      gap: clamp(22px, 6.5cqw, 56px) !important;
+    }
+    .slot-b-card.exp-widget-node .radio-step-btn {
+      width: clamp(48px, min(11cqw, 16cqh), 92px) !important;
+      height: clamp(48px, min(11cqw, 16cqh), 92px) !important;
+    }
+    .slot-b-card.exp-widget-node .radio-step-btn svg {
+      width: 48% !important;
+      height: 48% !important;
+    }
+    .slot-b-card.exp-widget-node #btn-radio-toggle.radio-play-btn {
+      width: clamp(64px, min(14cqw, 22cqh), 124px) !important;
+      min-width: clamp(64px, min(14cqw, 22cqh), 124px) !important;
+      height: clamp(64px, min(14cqw, 22cqh), 124px) !important;
+    }
+    .slot-b-card.exp-widget-node #btn-radio-toggle.radio-play-btn svg {
+      width: 48% !important;
+      height: 48% !important;
+    }
+
   </style>
 </head>
 <body>
