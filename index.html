@@ -5565,34 +5565,34 @@
       gap: 16px !important;
     }
 
-    /* Sleek modern numeric keypad */
+    /* Sleek modern numeric keypad (sized for 2.5K car touchscreen) */
     #virtual-kb.kb-num-mode {
-      width: 312px !important;
+      width: clamp(380px, 24vw, 520px) !important;
       max-width: 92vw !important;
-      padding: 14px !important;
-      gap: 8px !important;
-      border-radius: 24px !important;
+      padding: 18px !important;
+      gap: 10px !important;
+      border-radius: 28px !important;
       box-shadow: 0 22px 54px rgba(0, 0, 0, 0.34) !important;
     }
     #virtual-kb.kb-num-mode .kb-row {
-      gap: 8px !important;
+      gap: 10px !important;
     }
     #virtual-kb.kb-num-mode .kb-key {
-      height: 54px !important;
+      height: clamp(66px, 7.2vh, 84px) !important;
       min-width: 0 !important;
       flex: 1 1 0 !important;
-      border-radius: 14px !important;
-      font-size: 22px !important;
+      border-radius: 16px !important;
+      font-size: clamp(26px, 2.2vw, 32px) !important;
       font-weight: 700 !important;
-      padding: 0 6px !important;
+      padding: 0 8px !important;
     }
     #virtual-kb.kb-num-mode .kb-row:last-child .kb-key {
-      height: 48px !important;
-      font-size: 16px !important;
+      height: clamp(58px, 6.2vh, 72px) !important;
+      font-size: clamp(19px, 1.4vw, 22px) !important;
     }
     #virtual-kb.kb-num-mode .kb-row:last-child .kb-key.kb-done {
       flex: 1.9 1 0 !important;
-      font-size: 15px !important;
+      font-size: clamp(18px, 1.35vw, 21px) !important;
       font-weight: 700 !important;
     }
     /* Align numeric keypad (chargers calculator) to exact bottom-left edge of the full keyboard */
