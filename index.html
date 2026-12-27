@@ -5963,6 +5963,7 @@
     #btn-toggle-map { display: none !important; }
 
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js" defer></script>
 </head>
 <body>
 <div id="exp-wp-bg-layer" aria-hidden="true"></div>
@@ -6486,7 +6487,7 @@
             <div class="sys-box-title">Источник GPS и данные</div>
             <select id="sys-gps-source" class="sys-select">
               <option value="browser">Встроенный GPS браузера</option>
-              <option value="code">Телефон по коду (phone-gps.html)</option>
+              <option value="code">Телефон по коду (gps.html)</option>
               <option value="external">Телефон по Wi-Fi (URL)</option>
             </select>
             <input type="text" id="sys-gps-code" class="modal-input kb-target" placeholder="4-значный код (например: 4821)" maxlength="4" inputmode="none" style="display:none; padding:6px 10px; font-size:12px; border-radius:10px; letter-spacing:0.15em; font-weight:700;">
@@ -8262,7 +8263,7 @@
     function startGpsEngine() {
       if (extGpsTimer) { clearInterval(extGpsTimer); extGpsTimer = null; }
       if (gpsEventSource) {
-        try { gpsEventSource.close(); } catch (e) {}
+        try { if (gpsEventSource.end) gpsEventSource.end(true); else if (gpsEventSource.close) gpsEventSource.close(); } catch (e) {}
         gpsEventSource = null;
       }
       if (browserWatchId !== null && 'geolocation' in navigator) {
@@ -8274,25 +8275,42 @@
         if (cleanCode.length !== 4) {
           document.getElementById('nav-status').textContent = '● Введите 4-значный код с телефона';
           const diagEl = document.getElementById('sys-gps-diag');
-          if (diagEl) diagEl.textContent = 'Откройте phone-gps.html на телефоне и введите 4 цифры выше';
+          if (diagEl) diagEl.textContent = 'Откройте gps.html на телефоне и введите 4 цифры выше';
           return;
         }
         document.getElementById('nav-status').textContent = '● Подключение по коду ' + cleanCode + '...';
-        if (typeof EventSource !== 'undefined') {
-          gpsEventSource = new EventSource(GPS_RELAY_BASE + cleanCode + '/sse');
-          gpsEventSource.onmessage = function(ev) {
-            try {
-              const env = JSON.parse(ev.data);
-              if (env && env.event === 'message' && env.message) {
-                const pos = parseExternalGpsPayload(env.message);
-                if (pos) handleGpsPosition(pos);
-              }
-            } catch (e) {}
+        if (typeof mqtt !== 'undefined') {
+          const brokers = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+          let bIdx = 0;
+          const connectCarMqtt = function() {
+            if (gpsEventSource) { try { gpsEventSource.end(true); } catch (e) {} }
+            const cli = mqtt.connect(brokers[bIdx % brokers.length], {
+              clientId: 'deepal_car_' + cleanCode + '_' + Math.random().toString(16).slice(2, 8),
+              reconnectPeriod: 3000,
+              connectTimeout: 8000,
+              clean: true
+            });
+            cli.on('connect', function() {
+              cli.subscribe('deepal/s05/gps/' + cleanCode);
+              const ns = document.getElementById('nav-status');
+              if (ns) ns.textContent = '● Ожидание данных с телефона (код ' + cleanCode + ')';
+            });
+            cli.on('message', function(_topic, message) {
+              const pos = parseExternalGpsPayload(message.toString());
+              if (pos) handleGpsPosition(pos);
+            });
+            cli.on('error', function() {
+              bIdx++;
+              const ns = document.getElementById('nav-status');
+              if (ns) ns.textContent = '● Переподключение GPS (код ' + cleanCode + ')...';
+            });
+            gpsEventSource = cli;
           };
-          gpsEventSource.onerror = function() {
-            const ns = document.getElementById('nav-status');
-            if (ns) ns.textContent = '● Ожидание сигнала с телефона (код ' + cleanCode + ')';
-          };
+          connectCarMqtt();
+        } else {
+          const ns = document.getElementById('nav-status');
+          if (ns) ns.textContent = '● Загрузка модуля связи GPS...';
+          setTimeout(function() { if (gpsSource === 'code') startGpsEngine(); }, 1500);
         }
       } else if (gpsSource === 'external') {
         document.getElementById('nav-status').textContent = '● Подключение к GPS телефона...';
