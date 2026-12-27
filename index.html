@@ -5470,7 +5470,7 @@
       grid-template-areas:
         "header header"
         "pad    contacts" !important;
-      column-gap: clamp(18px, 2.8vw, 38px) !important;
+      column-gap: 0 !important;
       row-gap: clamp(12px, 2svh, 22px) !important;
       overflow: hidden !important;
     }
@@ -5487,9 +5487,11 @@
       flex-direction: column !important;
       gap: clamp(10px, 1.5svh, 16px) !important;
       margin: 0 !important;
+      padding-right: clamp(18px, 2.2vw, 30px) !important;
       min-height: 0 !important;
       min-width: 0 !important;
       overflow: hidden !important;
+      box-sizing: border-box !important;
     }
     #dialer-drawer #dialer-pad {
       flex: 1 1 auto !important;
@@ -5521,8 +5523,9 @@
       min-height: 0 !important;
       min-width: 0 !important;
       overflow: hidden !important;
-      padding-left: clamp(8px, 1.5vw, 18px) !important;
+      padding-left: clamp(18px, 2.2vw, 30px) !important;
       border-left: 1px solid rgba(15, 23, 42, 0.10) !important;
+      box-sizing: border-box !important;
     }
     body.dark-theme #dialer-drawer > #dpane-contacts {
       border-left-color: rgba(255, 255, 255, 0.10) !important;
@@ -5682,8 +5685,9 @@
     }
     /* Widgets pane left + right cards */
     #pane-widgets .widgets-ctrl-col {
-      justify-content: space-between !important;
-      gap: clamp(10px, 1.5svh, 16px) !important;
+      justify-content: flex-start !important;
+      gap: clamp(14px, 2svh, 22px) !important;
+      flex: 0 0 auto !important;
     }
     #pane-widgets .widgets-ctrl-group {
       display: flex !important;
@@ -6132,7 +6136,7 @@
       <div class="widgets-split">
         <div class="sys-col">
           <div class="sys-col-heading">Сетка и оформление</div>
-          <div class="sys-box widgets-ctrl-col" style="flex:1 1 auto;">
+          <div class="sys-box widgets-ctrl-col">
             <div class="widgets-ctrl-group">
               <div style="font-size:12.5px; color:var(--text-muted); line-height:1.35;">
                 Перетаскивайте и меняйте размер виджетов поверх карты с привязкой к сетке. Боковое меню защищено от перекрытия.
@@ -9846,7 +9850,29 @@
       btn.style.padding = '5px 12px';
       btn.textContent = it.hidden ? 'Скрыт' : 'Показан';
       btn.onclick = function() {
-        it.hidden = !it.hidden;
+        const wasHidden = !!it.hidden;
+        it.hidden = !wasHidden;
+        if (wasHidden) {
+          const d = DENSITIES[state.density];
+          const maxW = meta.maxC ? Math.min(d.cols, meta.maxC) : d.cols;
+          it.w = meta.fixedW ? meta.fixedW : Math.min(maxW, Math.max(meta.minC, 4));
+          it.h = meta.fixedH ? meta.fixedH : Math.min(d.rows, Math.max(meta.minR, 3));
+          clamp(it, meta, d.cols, d.rows);
+          if (collidesAny(it, meta.id)) {
+            const reserveW = meta.id === 'search' ? it.w * 2 : it.w;
+            let placed = false;
+            for (let r = 0; r <= d.rows - it.h && !placed; r++) {
+              for (let c = 0; c <= d.cols - reserveW && !placed; c++) {
+                const cand = { c: c, r: r, w: it.w, h: it.h };
+                if (!collidesAny(cand, meta.id)) {
+                  it.c = c;
+                  it.r = r;
+                  placed = true;
+                }
+              }
+            }
+          }
+        }
         save();
         layout();
         renderSettingsToggles();
