@@ -5827,16 +5827,16 @@
       border: 1.5px dashed rgba(59, 130, 246, 0.45) !important;
       color: #3b82f6 !important;
     }
-    /* Settings -> Сайты: compact 2-column grid for 10 sites (no scroll) */
+    /* Settings -> Сайты: clean 1-column list for up to 10 sites */
     #pane-shortcuts #shortcuts-form {
       display: grid !important;
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      gap: 8px 14px !important;
+      grid-template-columns: 1fr !important;
+      gap: 8px !important;
     }
     #pane-shortcuts .shortcuts-form-row {
       display: grid !important;
-      grid-template-columns: 0.9fr 1.35fr !important;
-      gap: 6px !important;
+      grid-template-columns: minmax(150px, 0.85fr) minmax(0, 1.6fr) !important;
+      gap: 10px !important;
       margin: 0 !important;
     }
     #pane-shortcuts .shortcuts-form-row .modal-input {
@@ -5846,6 +5846,70 @@
     }
     @media (max-width: 900px) {
       #pane-shortcuts #shortcuts-form {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+    /* === SETTINGS -> CONTACTS: 8 SLOTS, 4 FAVORITES (2-COL NO-SCROLL) === */
+    #pane-contacts #contacts-form {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 10px 14px !important;
+    }
+    #pane-contacts .contact-form-row {
+      display: grid !important;
+      grid-template-columns: 38px 0.85fr 1.15fr !important;
+      gap: 6px !important;
+      align-items: center !important;
+      margin: 0 !important;
+    }
+    #pane-contacts .contact-fav-btn {
+      width: 38px !important;
+      height: 38px !important;
+      border-radius: 11px !important;
+      border: 1px solid rgba(15, 23, 42, 0.12) !important;
+      background: rgba(15, 23, 42, 0.04) !important;
+      color: #94a3b8 !important;
+      font-size: 19px !important;
+      line-height: 1 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      cursor: pointer !important;
+      padding: 0 !important;
+      transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease !important;
+    }
+    body.dark-theme #pane-contacts .contact-fav-btn {
+      background: rgba(255, 255, 255, 0.07) !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+    }
+    #pane-contacts .contact-fav-btn.is-fav {
+      background: rgba(245, 158, 11, 0.16) !important;
+      border-color: rgba(245, 158, 11, 0.45) !important;
+      color: #f59e0b !important;
+    }
+    #pane-contacts .contact-fav-btn:active {
+      transform: scale(0.92) !important;
+    }
+    #pane-contacts .contact-form-row .modal-input {
+      padding: clamp(7px, 0.9svh, 10px) 10px !important;
+      font-size: clamp(12px, 0.9vw, 13.5px) !important;
+      border-radius: 12px !important;
+      min-width: 0 !important;
+    }
+    .contacts-hint-bar {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .dialer-fav-star {
+      color: #f59e0b;
+      font-size: 14px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    @media (max-width: 900px) {
+      #pane-contacts #contacts-form {
         grid-template-columns: 1fr !important;
       }
     }
@@ -6224,12 +6288,13 @@
 
     <div class="settings-panes-wrap">
     <div class="settings-pane active" id="pane-contacts">
+      <div class="contacts-hint-bar">До 8 контактов: отметьте звёздочкой ★ до 4 избранных — они выводятся на виджет. Все 8 доступны в телефононабирателе.</div>
       <div id="contacts-form"></div>
     </div>
 
     <div class="settings-pane" id="pane-shortcuts">
       <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;">
-        До 10 сайтов для виджета «Ссылки» с автоматическими фавиконками (первые 2 также привязаны к слотам плеера).
+        До 10 сайтов для виджета «Ссылки» с автоматическими фавиконками.
       </div>
       <div id="shortcuts-form"></div>
     </div>
@@ -7156,22 +7221,7 @@
 
     function renderShortcuts() {
       const list = getShortcuts();
-      const ids = ['btn-media-slot2', 'btn-media-slot3'];
-      ids.forEach(function(id, idx) {
-        const btn = document.getElementById(id);
-        if (!btn) return;
-        const sc = list[idx];
-        if (sc && sc.name && sc.url) {
-          btn.classList.remove('empty-slot');
-          btn.innerHTML = '<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">' + escapeHtml(sc.name) + '</div><div class="ym-subtitle">Сайт</div>';
-          btn.title = sc.url;
-          btn.onclick = function() { window.open(normalizeUrl(sc.url), '_blank', 'noopener'); };
-        } else {
-          btn.classList.add('empty-slot');
-          btn.innerHTML = '<div style="font-size:18px;">+</div><div class="ym-subtitle">Слот ' + (idx + 1) + '</div>';
-          btn.onclick = function() { openSettingsModal('pane-shortcuts'); };
-        }
-      });
+
 
       const linksBox = document.getElementById('exp-links-grid');
       if (linksBox) {
@@ -7227,31 +7277,53 @@
     }
     renderShortcuts();
 
-    // --- 4. БЫСТРЫЙ НАБОР НОМЕРОВ ---
+    // --- 4. БЫСТРЫЙ НАБОР НОМЕРОВ (ДО 8 КОНТАКТОВ, 4 ИЗБРАННЫХ НА ВИДЖЕТ) ---
+    const MAX_CONTACTS = 8;
+    const MAX_FAV_CONTACTS = 4;
     const AVATAR_COLORS = ['#16a34a', '#92400e', '#2563eb', '#7c3aed'];
     const PHONE_SVG = '<svg viewBox="0 0 24 24" width="65%" height="65%" fill="#ffffff"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 5a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>';
 
     function getContacts() {
+      let arr = null;
       try {
         const saved = JSON.parse(localStorage.getItem('pwa_speed_dial'));
-        if (Array.isArray(saved) && saved.length === 4) return saved;
+        if (Array.isArray(saved) && saved.length > 0) {
+          const migratingOld4 = saved.every(function(c) { return c && typeof c.fav === 'undefined'; });
+          arr = saved.slice(0, MAX_CONTACTS).map(function(c, idx) {
+            return {
+              name: (c && c.name) ? String(c.name) : '',
+              phone: (c && c.phone) ? String(c.phone) : '',
+              fav: migratingOld4 ? (idx < MAX_FAV_CONTACTS) : !!(c && c.fav)
+            };
+          });
+        }
       } catch (e) {}
-      return [{ name: '', phone: '' }, { name: '', phone: '' }, { name: '', phone: '' }, { name: '', phone: '' }];
+      if (!arr) {
+        arr = [];
+        for (let i = 0; i < MAX_CONTACTS; i++) {
+          arr.push({ name: '', phone: '', fav: i < MAX_FAV_CONTACTS });
+        }
+      }
+      while (arr.length < MAX_CONTACTS) {
+        arr.push({ name: '', phone: '', fav: false });
+      }
+      return arr;
     }
 
     function renderSpeedDial() {
       const container = document.getElementById('speed-dial-container');
-      const contacts = getContacts();
+      const favs = getContacts().filter(function(c) { return c.fav && c.name && c.phone; }).slice(0, MAX_FAV_CONTACTS);
       const grid = document.createElement('div');
       grid.className = 'speed-dial-grid';
 
-      contacts.forEach(function(c, idx) {
-        if (c.name && c.phone) {
+      for (let idx = 0; idx < MAX_FAV_CONTACTS; idx++) {
+        const c = favs[idx];
+        if (c) {
           const a = document.createElement('a');
           a.className = 'contact-item';
           a.href = 'tel:' + c.phone.replace(/[^+\d]/g, '');
           const safeInitial = escapeHtml(c.name.trim().charAt(0).toUpperCase());
-          a.innerHTML = '<div class="contact-avatar" style="background:' + AVATAR_COLORS[idx] + '">' +
+          a.innerHTML = '<div class="contact-avatar" style="background:' + AVATAR_COLORS[idx % AVATAR_COLORS.length] + '">' +
             safeInitial + '<span class="contact-badge">' + PHONE_SVG + '</span></div>' +
             '<span class="contact-name">' + escapeHtml(c.name) + '</span>';
           grid.appendChild(a);
@@ -7262,7 +7334,7 @@
           btn.innerHTML = '<div class="contact-avatar empty">+</div><span class="contact-name">Добавить</span>';
           grid.appendChild(btn);
         }
-      });
+      }
 
       const oldGrid = container.querySelector('.speed-dial-grid');
       if (oldGrid) {
@@ -7297,8 +7369,46 @@
       contacts.forEach(function(c, i) {
         const row = document.createElement('div');
         row.className = 'contact-form-row';
-        row.innerHTML = '<input type="text" class="modal-input kb-target" data-idx="' + i + '" data-field="name" placeholder="Имя ' + (i + 1) + '" value="' + escapeHtml(c.name) + '" inputmode="none">' +
-          '<input type="text" class="modal-input kb-target" data-idx="' + i + '" data-field="phone" placeholder="+375..." value="' + escapeHtml(c.phone) + '" inputmode="none">';
+        const favBtn = document.createElement('button');
+        favBtn.type = 'button';
+        favBtn.className = 'contact-fav-btn' + (c.fav ? ' is-fav' : '');
+        favBtn.dataset.favIdx = String(i);
+        favBtn.title = 'Избранный (выводится на виджет, макс. 4)';
+        favBtn.textContent = c.fav ? '★' : '☆';
+        favBtn.onclick = function() {
+          const isNowFav = favBtn.classList.contains('is-fav');
+          if (!isNowFav) {
+            const count = formBox.querySelectorAll('.contact-fav-btn.is-fav').length;
+            if (count >= MAX_FAV_CONTACTS) {
+              if (typeof showToast === 'function') showToast('В избранном максимум 4 контакта');
+              return;
+            }
+          }
+          favBtn.classList.toggle('is-fav', !isNowFav);
+          favBtn.textContent = !isNowFav ? '★' : '☆';
+        };
+        row.appendChild(favBtn);
+
+        const nameInp = document.createElement('input');
+        nameInp.type = 'text';
+        nameInp.className = 'modal-input kb-target';
+        nameInp.dataset.idx = String(i);
+        nameInp.dataset.field = 'name';
+        nameInp.placeholder = 'Имя ' + (i + 1);
+        nameInp.value = c.name || '';
+        nameInp.setAttribute('inputmode', 'none');
+        row.appendChild(nameInp);
+
+        const phoneInp = document.createElement('input');
+        phoneInp.type = 'text';
+        phoneInp.className = 'modal-input kb-target';
+        phoneInp.dataset.idx = String(i);
+        phoneInp.dataset.field = 'phone';
+        phoneInp.placeholder = '+375...';
+        phoneInp.value = c.phone || '';
+        phoneInp.setAttribute('inputmode', 'none');
+        row.appendChild(phoneInp);
+
         formBox.appendChild(row);
       });
 
@@ -7333,8 +7443,12 @@
       formBox.querySelectorAll('.modal-input').forEach(function(inp) {
         updatedContacts[parseInt(inp.dataset.idx, 10)][inp.dataset.field] = inp.value.trim();
       });
+      formBox.querySelectorAll('.contact-fav-btn').forEach(function(btn) {
+        updatedContacts[parseInt(btn.dataset.favIdx, 10)].fav = btn.classList.contains('is-fav');
+      });
       localStorage.setItem('pwa_speed_dial', JSON.stringify(updatedContacts));
       renderSpeedDial();
+      if (typeof renderDialerContacts === 'function') renderDialerContacts();
 
       const updatedShortcuts = getShortcuts();
       shortcutsFormBox.querySelectorAll('.modal-input').forEach(function(inp) {
@@ -9482,7 +9596,7 @@
         const a = document.createElement('a');
         a.className = 'dialer-contact-row';
         a.href = 'tel:' + c.phone.replace(/[^+\d]/g, '');
-        a.innerHTML = '<div style="min-width:0;"><div class="dialer-c-name">' + escapeHtml(c.name) + '</div><div class="dialer-c-phone">' + escapeHtml(c.phone) + '</div></div>' +
+        a.innerHTML = '<div style="min-width:0;"><div class="dialer-c-name">' + escapeHtml(c.name) + (c.fav ? '<span class="dialer-fav-star" title="Избранный">★</span>' : '') + '</div><div class="dialer-c-phone">' + escapeHtml(c.phone) + '</div></div>' +
           '<div class="dialer-c-call">' + PHONE_SVG + '</div>';
         list.appendChild(a);
       });
