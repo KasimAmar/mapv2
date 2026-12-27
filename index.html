@@ -5085,6 +5085,67 @@
       height: 48% !important;
     }
 
+
+    /* === ALL POPUPS / MODALS / DRAWERS CENTERED ON SCREEN === */
+    .modal-overlay,
+    .dialer-overlay,
+    .rem-alert-overlay {
+      display: none;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 20px !important;
+      box-sizing: border-box !important;
+    }
+    .dialer-overlay.open {
+      display: flex !important;
+    }
+    .modal-card,
+    .modal-card.wide,
+    .dialer-drawer {
+      position: relative !important;
+      margin: auto !important;
+      inset: auto !important;
+      left: auto !important;
+      right: auto !important;
+      top: auto !important;
+      bottom: auto !important;
+      width: 70vw !important;
+      width: 70svw !important;
+      max-width: 70vw !important;
+      max-width: 70svw !important;
+      height: auto !important;
+      max-height: 90vh !important;
+      max-height: 90svh !important;
+      border-radius: 28px !important;
+      overflow-y: auto !important;
+      transform: none !important;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42) !important;
+    }
+    .modal-card.wide {
+      width: 70vw !important;
+      width: 70svw !important;
+      max-width: 70vw !important;
+      max-width: 70svw !important;
+    }
+    .modal-card.shifted {
+      transform: translateY(-10svh) !important;
+      max-height: 58svh !important;
+    }
+    @media (min-width: 2200px) {
+      .modal-card,
+      .modal-card.wide,
+      .dialer-drawer {
+        width: 70vw !important;
+        width: 70svw !important;
+        max-width: 70vw !important;
+        max-width: 70svw !important;
+        max-height: 90vh !important;
+        max-height: 90svh !important;
+        border-radius: 34px !important;
+        padding: 32px 36px !important;
+      }
+    }
+
   </style>
 </head>
 <body>
