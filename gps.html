@@ -193,8 +193,14 @@
         return;
       }
       if (client) {
-        try { client.end(true); } catch (e) {}
+        const cToClose = client;
         client = null;
+        try {
+          if (cToClose.connected) {
+            cToClose.publish(TOPIC_PREFIX + code, JSON.stringify({ status: 'stopped', t: Date.now() }), { qos: 0, retain: true });
+          }
+          setTimeout(function() { try { cToClose.end(true); } catch (e) {} }, 180);
+        } catch (e) {}
       }
       const url = BROKERS[brokerIdx % BROKERS.length];
       setStatus('Подключение к серверу...', 'warn');
