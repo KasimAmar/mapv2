@@ -6490,7 +6490,7 @@
               <option value="code">Телефон по коду (gps.html)</option>
               <option value="external">Телефон по Wi-Fi (URL)</option>
             </select>
-            <input type="text" id="sys-gps-code" class="modal-input kb-target" placeholder="4-значный код (например: 4821)" maxlength="4" inputmode="none" style="display:none; padding:6px 10px; font-size:12px; border-radius:10px; letter-spacing:0.15em; font-weight:700;">
+            <input type="text" id="sys-gps-code" class="modal-input kb-target" data-kb="num" placeholder="4-значный код (например: 4821)" maxlength="4" inputmode="none" style="display:none; padding:6px 10px; font-size:12px; border-radius:10px; letter-spacing:0.15em; font-weight:700;">
             <input type="text" id="sys-gps-url" class="modal-input kb-target" placeholder="http://192.168.43.1:8080/gps" inputmode="none" style="display:none; padding:6px 10px; font-size:12px; border-radius:10px;">
             <div class="sys-box-val" id="sys-gps-diag" style="font-size:11.5px; color:var(--text-muted);">Ожидание координат...</div>
             <button type="button" class="btn btn-danger" id="btn-clear-qr">Очистить Дом / Работа / Историю</button>
@@ -8767,7 +8767,10 @@
       }
       renderKeyboard();
       kb.style.display = 'flex';
-      if (modal.style.display === 'flex') settingsCard.classList.add('shifted');
+      if (modal.style.display === 'flex') {
+        if (wantsNum) document.body.classList.add('exp-chg-kb');
+        else settingsCard.classList.add('shifted');
+      }
       if (notesModal.style.display === 'flex') notesCard.classList.add('shifted');
       const chgCard = chargersModal.querySelector('.modal-card');
       if (chargersModal.style.display === 'flex' && chgCard) {
