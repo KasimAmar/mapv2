@@ -5962,6 +5962,73 @@
     /* Edit widgets via long-press on any widget instead of sidebar button */
     #btn-toggle-map { display: none !important; }
 
+    /* === QUICK GPS CODE POPUP & SIDEBAR STATUS DOT === */
+    #btn-gps-quick {
+      position: relative !important;
+    }
+    #btn-gps-quick .gps-q-dot {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #94a3b8;
+      border: 2px solid var(--bg-card, #ffffff);
+    }
+    #btn-gps-quick.gps-live .gps-q-dot {
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
+    }
+    #btn-gps-quick.gps-wait .gps-q-dot {
+      background: #f59e0b;
+    }
+    #gps-code-modal .modal-card {
+      width: min(440px, 92vw) !important;
+      height: auto !important;
+      max-height: 90svh !important;
+      padding: 24px 26px !important;
+      border-radius: 26px !important;
+      gap: 16px !important;
+    }
+    #gps-code-modal .gps-q-input {
+      width: 100%;
+      text-align: center;
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 0.28em;
+      padding: 14px 12px 14px 22px;
+      border-radius: 18px;
+      border: 2px solid rgba(37, 99, 235, 0.35);
+      background: rgba(15, 23, 42, 0.04);
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+      box-sizing: border-box;
+    }
+    body.dark-theme #gps-code-modal .gps-q-input {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(96, 165, 250, 0.45);
+      color: #f8fafc;
+    }
+    #gps-code-modal .gps-q-status {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: center;
+      min-height: 18px;
+    }
+    #gps-code-modal .gps-q-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    #gps-code-modal .gps-q-actions .btn {
+      padding: 13px 16px !important;
+      font-size: 15px !important;
+      border-radius: 14px !important;
+      font-weight: 700 !important;
+    }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js" defer></script>
 </head>
@@ -6046,6 +6113,14 @@
         <rect x="3" y="13.5" width="7.5" height="7.5" rx="2.2"/>
         <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2.2"/>
       </svg>
+    </button>
+
+    <button class="nav-btn" id="btn-gps-quick" title="GPS с телефона (ввести 4-значный код)">
+      <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/>
+        <circle cx="12" cy="10.5" r="2.3"/>
+      </svg>
+      <span class="gps-q-dot"></span>
     </button>
 
     <button class="nav-btn" id="btn-cycle-bg" title="Сменить фон (Обои 1 / 2 / 3 / Карта)">
@@ -6312,6 +6387,25 @@
       </div>
     </div>
   </main>
+</div>
+
+<!-- Быстрое подключение GPS с телефона -->
+<div class="modal-overlay" id="gps-code-modal">
+  <div class="modal-card" id="gps-code-card">
+    <div class="modal-title">
+      <span>📡 GPS с телефона</span>
+      <button type="button" class="btn btn-reset" id="btn-close-gps-q" style="padding: 6px 12px;">✕</button>
+    </div>
+    <div style="font-size:13px; color:var(--text-muted); text-align:center; line-height:1.35;">
+      Откройте <strong>gps.html</strong> на телефоне и введите 4 цифры:
+    </div>
+    <input type="text" id="gps-q-input" class="gps-q-input kb-target" data-kb="num" maxlength="4" placeholder="0000" inputmode="none">
+    <div class="gps-q-status" id="gps-q-status">Ожидание кода...</div>
+    <div class="gps-q-actions">
+      <button type="button" class="btn btn-reset" id="btn-gps-q-hide">Скрыть</button>
+      <button type="button" class="btn btn-primary" id="btn-gps-q-connect">Подключить</button>
+    </div>
+  </div>
 </div>
 
 <!-- Настройки -->
@@ -8130,6 +8224,7 @@
       if (diagEl) {
         const crs = (effectiveHeading !== null && !isNaN(effectiveHeading)) ? Math.round(effectiveHeading) + '°' : '—';
         diagEl.textContent = 'Точность ±' + Math.round(currentAccuracy) + ' м · Курс ' + crs + ' · ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: userTz });
+        if (typeof updateQuickGpsDot === 'function') updateQuickGpsDot('live', '● Активен (±' + Math.round(currentAccuracy) + ' м)');
       }
 
       if (isNavigating && routeCoords.length >= 2) {
@@ -8354,6 +8449,68 @@
         if (gpsSource === 'external') startGpsEngine();
       };
     }
+    // --- БЫСТРАЯ КНОПКА И ОКНО «GPS С ТЕЛЕФОНА» ---
+    const btnGpsQuick = document.getElementById('btn-gps-quick');
+    const gpsQModal = document.getElementById('gps-code-modal');
+    const gpsQInput = document.getElementById('gps-q-input');
+    const gpsQStatus = document.getElementById('gps-q-status');
+
+    function updateQuickGpsDot(state, text) {
+      if (btnGpsQuick) {
+        btnGpsQuick.classList.toggle('gps-live', state === 'live');
+        btnGpsQuick.classList.toggle('gps-wait', state === 'wait');
+      }
+      if (gpsQStatus && text) gpsQStatus.textContent = text;
+    }
+
+    function openGpsQuickModal() {
+      if (!gpsQModal) return;
+      if (gpsQInput) gpsQInput.value = gpsRoomCode || '';
+      const diagEl = document.getElementById('sys-gps-diag');
+      if (gpsQStatus && diagEl) gpsQStatus.textContent = diagEl.textContent || 'Введите 4 цифры кода';
+      gpsQModal.style.display = 'flex';
+      if (gpsQInput) {
+        setTimeout(function() {
+          gpsQInput.focus();
+          if (typeof showKeyboard === 'function') showKeyboard(gpsQInput);
+        }, 60);
+      }
+    }
+
+    function closeGpsQuickModal() {
+      if (!gpsQModal) return;
+      gpsQModal.style.display = 'none';
+      if (typeof hideKeyboard === 'function') hideKeyboard();
+    }
+
+    if (btnGpsQuick) btnGpsQuick.onclick = openGpsQuickModal;
+    const btnCloseGpsQ = document.getElementById('btn-close-gps-q');
+    if (btnCloseGpsQ) btnCloseGpsQ.onclick = closeGpsQuickModal;
+    const btnHideGpsQ = document.getElementById('btn-gps-q-hide');
+    if (btnHideGpsQ) btnHideGpsQ.onclick = closeGpsQuickModal;
+    if (gpsQModal) gpsQModal.onclick = function(e) { if (e.target === gpsQModal) closeGpsQuickModal(); };
+
+    const btnConnGpsQ = document.getElementById('btn-gps-q-connect');
+    if (btnConnGpsQ) {
+      btnConnGpsQ.onclick = function() {
+        const clean = (gpsQInput ? gpsQInput.value : '').replace(/\D/g, '').slice(0, 4);
+        if (clean.length !== 4) {
+          if (gpsQStatus) gpsQStatus.textContent = 'Нужно ввести ровно 4 цифры';
+          if (typeof showToast === 'function') showToast('Введите 4 цифры кода');
+          return;
+        }
+        gpsRoomCode = clean;
+        gpsSource = 'code';
+        localStorage.setItem(GPS_CODE_KEY, gpsRoomCode);
+        localStorage.setItem(GPS_SRC_KEY, gpsSource);
+        syncGpsSettingsUI();
+        updateQuickGpsDot('wait', 'Подключение по коду ' + clean + '...');
+        startGpsEngine();
+        closeGpsQuickModal();
+        if (typeof showToast === 'function') showToast('GPS подключён: код ' + clean);
+      };
+    }
+
     syncGpsSettingsUI();
     startGpsEngine();
     setInterval(function() {
@@ -8774,6 +8931,10 @@
       if (notesModal.style.display === 'flex') notesCard.classList.add('shifted');
       const chgCard = chargersModal.querySelector('.modal-card');
       if (chargersModal.style.display === 'flex' && chgCard) {
+        document.body.classList.add('exp-chg-kb');
+      }
+      const gpsQModalEl = document.getElementById('gps-code-modal');
+      if (gpsQModalEl && gpsQModalEl.style.display === 'flex') {
         document.body.classList.add('exp-chg-kb');
       }
       setTimeout(function() {
