@@ -5850,16 +5850,16 @@
       }
     }
 
-    /* === SETTINGS -> CONTACTS: 8 SLOTS, 4 FAVORITES (2-COL NO-SCROLL) === */
+    /* === SETTINGS -> CONTACTS: 8 SLOTS, 4 FAVORITES (1-COLUMN LIST) === */
     #pane-contacts #contacts-form {
       display: grid !important;
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      gap: 10px 14px !important;
+      grid-template-columns: 1fr !important;
+      gap: 8px !important;
     }
     #pane-contacts .contact-form-row {
       display: grid !important;
-      grid-template-columns: 38px 0.85fr 1.15fr !important;
-      gap: 6px !important;
+      grid-template-columns: 40px minmax(150px, 0.9fr) minmax(0, 1.35fr) !important;
+      gap: 10px !important;
       align-items: center !important;
       margin: 0 !important;
     }
