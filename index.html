@@ -6887,10 +6887,8 @@
             <select id="sys-gps-source" class="sys-select">
               <option value="browser">Встроенный GPS браузера</option>
               <option value="code">Телефон по коду (gps.html)</option>
-              <option value="external">Телефон по Wi-Fi (URL)</option>
             </select>
             <input type="text" id="sys-gps-code" class="modal-input kb-target" data-kb="num" placeholder="6-значный код (например: 482913)" maxlength="6" inputmode="none" style="display:none; padding:6px 10px; font-size:12px; border-radius:10px; letter-spacing:0.15em; font-weight:700;">
-            <input type="text" id="sys-gps-url" class="modal-input kb-target" placeholder="http://192.168.43.1:8080/gps" inputmode="none" style="display:none; padding:6px 10px; font-size:12px; border-radius:10px;">
             <div class="sys-box-val" id="sys-gps-diag" style="font-size:11.5px; color:var(--text-muted);">Ожидание координат...</div>
             <button type="button" class="btn btn-danger" id="btn-clear-qr">Очистить Дом / Работа / Историю</button>
           </div>
@@ -7960,8 +7958,7 @@
       'pwa_active_wp',
       'pwa_reminders',
       'deepal_full_grid_v10',
-      'deepal_gps_source',
-      'deepal_ext_gps_url'
+      'deepal_gps_source'
     ];
 
     document.getElementById('btn-export-backup').onclick = function() {
@@ -8594,12 +8591,10 @@
 
     // --- ИСТОЧНИК GPS: ВСТРОЕННЫЙ БРАУЗЕР ИЛИ ВНЕШНИЙ URL (ТЕЛЕФОН ПО WI-FI) ---
     const GPS_SRC_KEY = 'deepal_gps_source';
-    const GPS_URL_KEY = 'deepal_ext_gps_url';
     const GPS_CODE_KEY = 'deepal_gps_room_code6';
     const GPS_SECRET_KEY = 'deepal_gps_room_secret';
     const gpsSrcSel = document.getElementById('sys-gps-source');
     const gpsCodeInp = document.getElementById('sys-gps-code');
-    const gpsUrlInp = document.getElementById('sys-gps-url');
     function makeGpsCode6() { return String(Math.floor(100000 + Math.random() * 900000)); }
     function makeGpsSecret() {
       const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
@@ -8608,6 +8603,7 @@
       return out;
     }
     let gpsSource = localStorage.getItem(GPS_SRC_KEY) || 'browser';
+    if (gpsSource === 'external') { gpsSource = 'code'; localStorage.setItem(GPS_SRC_KEY, gpsSource); }
     let gpsRoomCode = localStorage.getItem(GPS_CODE_KEY) || '';
     let gpsRoomSecret = localStorage.getItem(GPS_SECRET_KEY) || '';
     if (!/^\d{6}$/.test(gpsRoomCode)) {
@@ -8693,8 +8689,6 @@
         document.head.appendChild(s);
       }
     }
-    let extGpsUrl = localStorage.getItem(GPS_URL_KEY) || 'http://192.168.43.1:8080/gps';
-    let extGpsTimer = null;
     let gpsEventSource = null;
     let lastPhoneFixAt = 0;
     let browserWatchId = null;
@@ -8704,10 +8698,6 @@
       if (gpsCodeInp) {
         gpsCodeInp.value = gpsRoomCode;
         gpsCodeInp.style.display = (gpsSource === 'code') ? 'block' : 'none';
-      }
-      if (gpsUrlInp) {
-        gpsUrlInp.value = extGpsUrl;
-        gpsUrlInp.style.display = (gpsSource === 'external') ? 'block' : 'none';
       }
     }
 
@@ -8748,32 +8738,7 @@
       return null;
     }
 
-    async function pollExternalGps() {
-      if (gpsSource !== 'external' || !extGpsUrl) return;
-      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const tid = ctrl ? setTimeout(function() { ctrl.abort(); }, 2200) : null;
-      try {
-        const res = await fetch(extGpsUrl, { cache: 'no-store', mode: 'cors', signal: ctrl ? ctrl.signal : undefined });
-        if (tid) clearTimeout(tid);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const txt = await res.text();
-        const pos = parseExternalGpsPayload(txt);
-        if (!pos) throw new Error('Неверный формат данных');
-        lastPhoneFixAt = Date.now();
-        handleGpsPosition(pos);
-      } catch (e) {
-        if (tid) clearTimeout(tid);
-        const isMixed = (location.protocol === 'https:' && extGpsUrl.startsWith('http://'));
-        const msg = isMixed ? 'Блокировка HTTP на HTTPS (см. инструкцию)' : 'Нет связи с GPS телефона';
-        const ns = document.getElementById('nav-status');
-        if (ns) ns.textContent = '● ' + msg;
-        const diagEl = document.getElementById('sys-gps-diag');
-        if (diagEl) diagEl.textContent = msg + ' · ' + extGpsUrl;
-      }
-    }
-
     function startGpsEngine() {
-      if (extGpsTimer) { clearInterval(extGpsTimer); extGpsTimer = null; }
       if (gpsEventSource) {
         try { if (gpsEventSource.end) gpsEventSource.end(true); else if (gpsEventSource.close) gpsEventSource.close(); } catch (e) {}
         gpsEventSource = null;
@@ -8844,10 +8809,6 @@
           if (ns) ns.textContent = '● Загрузка модуля связи GPS...';
           setTimeout(function() { if (gpsSource === 'code') startGpsEngine(); }, 1500);
         }
-      } else if (gpsSource === 'external') {
-        document.getElementById('nav-status').textContent = '● Подключение к GPS телефона...';
-        pollExternalGps();
-        extGpsTimer = setInterval(pollExternalGps, 1000);
       } else if ('geolocation' in navigator) {
         browserWatchId = navigator.geolocation.watchPosition(handleGpsPosition, handleGpsError, {
           enableHighAccuracy: true,
@@ -8870,21 +8831,16 @@
     if (gpsCodeInp) {
       const saveCode = function() {
         gpsRoomCode = gpsCodeInp.value.replace(/\D/g, '').slice(0, 6);
+        gpsRoomSecret = '';
         gpsCodeInp.value = gpsRoomCode;
         localStorage.setItem(GPS_CODE_KEY, gpsRoomCode);
+        localStorage.setItem(GPS_SECRET_KEY, '');
         if (gpsSource === 'code' && gpsRoomCode.length === 6) startGpsEngine();
       };
       gpsCodeInp.onchange = saveCode;
       gpsCodeInp.addEventListener('input', function() {
         if (gpsCodeInp.value.replace(/\D/g, '').length === 6) saveCode();
       });
-    }
-    if (gpsUrlInp) {
-      gpsUrlInp.onchange = function() {
-        extGpsUrl = gpsUrlInp.value.trim();
-        localStorage.setItem(GPS_URL_KEY, extGpsUrl);
-        if (gpsSource === 'external') startGpsEngine();
-      };
     }
     // --- БЫСТРАЯ КНОПКА И ОКНО «GPS С ТЕЛЕФОНА» ---
     const btnGpsQuick = document.getElementById('btn-gps-quick');
@@ -8982,7 +8938,7 @@
     syncGpsSettingsUI();
     startGpsEngine();
     setInterval(function() {
-      if ((gpsSource === 'code' || gpsSource === 'external') && lastPhoneFixAt > 0 && Date.now() - lastPhoneFixAt > 6000) {
+      if (gpsSource === 'code' && lastPhoneFixAt > 0 && Date.now() - lastPhoneFixAt > 6000) {
         if (typeof updateQuickGpsDot === 'function') updateQuickGpsDot('wait', 'Нет сигнала с телефона...');
         const ns = document.getElementById('nav-status');
         if (ns) ns.textContent = '● Нет сигнала с телефона (ожидание...)';
