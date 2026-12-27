@@ -5591,14 +5591,14 @@
       font-size: 15px !important;
       font-weight: 700 !important;
     }
-    /* When editing EV calculator inside Chargers modal, float numpad over the LEFT column so ALL calculator inputs stay 100% uncovered! */
+    /* Align numeric keypad (chargers calculator) to exact bottom-left edge of the full keyboard */
     body.exp-chg-kb #virtual-kb.kb-num-mode {
       position: fixed !important;
-      left: 17vw !important;
+      left: max(6vw, calc(50% - 825px)) !important;
       right: auto !important;
-      top: 50% !important;
-      bottom: auto !important;
-      transform: translateY(-50%) !important;
+      top: auto !important;
+      bottom: clamp(12px, 1.6vh, 24px) !important;
+      transform: none !important;
     }
 
     /* === SETTINGS: SYSTEM & WIDGETS 2-COLUMN NO-SCROLL LAYOUT === */
