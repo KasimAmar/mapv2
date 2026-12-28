@@ -3388,6 +3388,146 @@
       background: rgba(255, 255, 255, 0.25);
     }
 
+
+    /* === EMPTY-SPACE WIDGET PICKER (EDIT MODE) === */
+    #exp-widget-picker-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1180;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(10, 16, 28, 0.34);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    #exp-widget-picker-backdrop.open {
+      display: flex;
+    }
+    #exp-widget-picker {
+      width: min(620px, calc(100vw - 48px));
+      max-height: min(76vh, 640px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 20px 22px 22px;
+      border-radius: 26px;
+      background: rgba(18, 26, 40, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      color: #f8fafc;
+      font-family: inherit;
+    }
+    body:not(.dark-theme) #exp-widget-picker {
+      background: rgba(250, 252, 255, 0.92);
+      border-color: rgba(15, 23, 42, 0.14);
+      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.22);
+      color: #0f172a;
+    }
+    .exp-wp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .exp-wp-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .exp-wp-sub {
+      font-size: 13px;
+      opacity: 0.68;
+      margin-top: 2px;
+    }
+    .exp-wp-close {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.10);
+      color: inherit;
+      font-size: 22px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    body:not(.dark-theme) .exp-wp-close {
+      border-color: rgba(15, 23, 42, 0.12);
+      background: rgba(15, 23, 42, 0.06);
+    }
+    .exp-wp-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+    @media (max-width: 680px) {
+      .exp-wp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .exp-wp-item {
+      appearance: none;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 82px;
+      padding: 13px 14px;
+      border-radius: 18px;
+      border: 1.5px solid rgba(26, 140, 255, 0.45);
+      background: rgba(26, 140, 255, 0.14);
+      color: inherit;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .exp-wp-item:active { transform: scale(0.97); }
+    .exp-wp-item.is-shown {
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.07);
+    }
+    body:not(.dark-theme) .exp-wp-item.is-shown {
+      border-color: rgba(15, 23, 42, 0.12);
+      background: rgba(15, 23, 42, 0.05);
+    }
+    .exp-wp-name {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .exp-wp-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .exp-wp-size { opacity: 0.65; }
+    .exp-wp-pill {
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: #1a8cff;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .exp-wp-item.is-shown .exp-wp-pill {
+      background: rgba(255, 255, 255, 0.14);
+      color: inherit;
+      opacity: 0.85;
+    }
+    body:not(.dark-theme) .exp-wp-item.is-shown .exp-wp-pill {
+      background: rgba(15, 23, 42, 0.10);
+    }
+
     #exp-snap-ghost {
       position: fixed;
       border-radius: 22px;
@@ -6430,36 +6570,37 @@
     .exp-links-grid {
       width: 100%;
       height: 100%;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: flex-start;
-      align-content: center;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(clamp(88px, 42cqw, 136px), 1fr));
+      grid-auto-rows: minmax(0, 1fr);
       gap: 6px;
       overflow-y: auto;
       scrollbar-width: none;
     }
     .exp-links-grid::-webkit-scrollbar { display: none; }
     .exp-link-tile {
-      flex: 1 1 auto;
-      min-width: clamp(82px, 18cqw, 140px);
-      height: min(100%, 48px);
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      padding: 0 10px;
+      gap: 6px;
+      padding: 0 8px;
       border-radius: 12px;
       border: 1px solid rgba(15, 23, 42, 0.08);
       background: rgba(255, 255, 255, 0.62);
       color: var(--text-main);
-      font-size: clamp(12px, 1.05vw, 14px);
+      font-size: clamp(11.5px, 1vw, 13.5px);
       font-weight: 700;
       text-decoration: none;
       cursor: pointer;
       box-sizing: border-box;
       transition: transform 0.14s ease, background 0.15s ease;
       overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
     }
     body.dark-theme .exp-link-tile {
       background: rgba(255, 255, 255, 0.09);
@@ -11738,19 +11879,31 @@
   <button type="button" class="exp-tb-btn" id="exp-btn-reset">Сбросить</button>
   <button type="button" class="exp-tb-btn primary" id="exp-btn-done">Готово</button>
 </div>
+<div id="exp-widget-picker-backdrop" aria-hidden="true">
+  <div id="exp-widget-picker" role="dialog" aria-label="Выбор виджетов">
+    <div class="exp-wp-head">
+      <div>
+        <div class="exp-wp-title">Выбор виджетов</div>
+        <div class="exp-wp-sub" id="exp-wp-sub">Нажмите на виджет, чтобы добавить или скрыть</div>
+      </div>
+      <button type="button" class="exp-wp-close" id="exp-wp-close" aria-label="Закрыть">×</button>
+    </div>
+    <div class="exp-wp-grid" id="exp-wp-grid"></div>
+  </div>
+</div>
 
 <script id="exp-grid-engine">
 (function() {
   const STORAGE_KEY = 'deepal_full_grid_v10';
   const DENSITIES = { '12x6': { cols: 24, rows: 12 } };
   const WIDGET_MAP = [
-    { id: 'map',       label: 'Карта',         sel: '#map-widget-card',      defW: 10, defH: 8, minC: 6, minR: 4 },
+    { id: 'map',       label: 'Карта',         sel: '#map-widget-card',      defW: 10, defH: 8, minC: 6, minR: 8 },
     { id: 'clock',     label: 'Часы',          sel: '#clock-widget-card',    defW: 4,  defH: 3, minC: 3, minR: 3 },
     { id: 'speed',     label: 'Скорость',      sel: '#speed-badge',          defW: 3,  defH: 3, minC: 2, minR: 2 },
     { id: 'weather',   label: 'Погода',        sel: '#weather-widget-card',  defW: 5,  defH: 4, minC: 4, minR: 4 },
     { id: 'player',    label: 'Радио / Плеер', sel: '.slot-b-card',          defW: 5,  defH: 4, minC: 5, minR: 4 },
     { id: 'contacts',  label: 'Контакты',      sel: '#speed-dial-container', defW: 6,  defH: 2, minC: 4, minR: 2 },
-    { id: 'links',     label: 'Ссылки',        sel: '#links-widget-card',    defW: 5,  defH: 1, minC: 5, minR: 1 },
+    { id: 'links',     label: 'Ссылки',        sel: '#links-widget-card',    defW: 5,  defH: 1, minC: 2, minR: 1 },
     { id: 'trip',      label: 'Поездка',       sel: '#trip-widget-card',     defW: 5,  defH: 2, minC: 4, minR: 2 },
     { id: 'reminders', label: 'Напоминания',   sel: '#reminders-widget-card',defW: 6,  defH: 2, minC: 4, minR: 2 }
   ];
@@ -11935,25 +12088,16 @@
         const wasHidden = !!it.hidden;
         it.hidden = !wasHidden;
         if (wasHidden) {
-          const d = DENSITIES[state.density];
-          const maxW = meta.maxC ? Math.min(d.cols, meta.maxC) : d.cols;
-          it.w = meta.fixedW ? meta.fixedW : Math.min(maxW, Math.max(meta.minC, meta.defW || 4));
-          it.h = meta.fixedH ? meta.fixedH : Math.min(d.rows, Math.max(meta.minR, meta.defH || 3));
-          clamp(it, meta, d.cols, d.rows);
-          if (collidesAny(it, meta.id)) {
-            const reserveW = meta.id === 'search' ? it.w * 2 : it.w;
-            let placed = false;
-            for (let r = 0; r <= d.rows - it.h && !placed; r++) {
-              for (let c = 0; c <= d.cols - reserveW && !placed; c++) {
-                const cand = { c: c, r: r, w: it.w, h: it.h };
-                if (!collidesAny(cand, meta.id)) {
-                  it.c = c;
-                  it.r = r;
-                  placed = true;
-                }
-              }
-            }
+          const slot = findSlotForWidget(meta, it, null);
+          if (!slot) {
+            it.hidden = true;
+            if (typeof showToast === 'function') showToast('Нет места');
+            return;
           }
+          it.c = slot.c;
+          it.r = slot.r;
+          it.w = slot.w;
+          it.h = slot.h;
         }
         save();
         layout();
@@ -12022,14 +12166,165 @@
     }
   }
 
-  // Block ANY widget click/popup while in Edit Mode
+  // Widget picker modal triggered by tapping empty grid space in Edit Mode
+  const wpBackdrop = document.getElementById('exp-widget-picker-backdrop');
+  const wpGrid = document.getElementById('exp-wp-grid');
+  const wpClose = document.getElementById('exp-wp-close');
+  const wpSub = document.getElementById('exp-wp-sub');
+  let wpTapCell = null;
+
+  function findSlotForWidget(meta, it, preferred) {
+    const d = DENSITIES[state.density];
+    const maxW = meta.maxC ? Math.min(d.cols, meta.maxC) : d.cols;
+    const defW = meta.fixedW ? meta.fixedW : Math.min(maxW, Math.max(meta.minC, meta.defW || 4));
+    const defH = meta.fixedH ? meta.fixedH : Math.min(d.rows, Math.max(meta.minR, meta.defH || 3));
+    const minW = meta.fixedW ? meta.fixedW : Math.max(1, meta.minC || 2);
+    const minH = meta.fixedH ? meta.fixedH : Math.max(1, meta.minR || 1);
+    const sizes = [[defW, defH]];
+    if (minW !== defW || minH !== defH) sizes.push([minW, minH]);
+
+    if (preferred) {
+      for (let s = 0; s < sizes.length; s++) {
+        const w = sizes[s][0], h = sizes[s][1];
+        const cand = {
+          c: Math.max(0, Math.min(d.cols - w, preferred.c)),
+          r: Math.max(0, Math.min(d.rows - h, preferred.r)),
+          w: w,
+          h: h
+        };
+        if (!collidesAny(cand, meta.id)) return cand;
+      }
+    }
+    for (let s = 0; s < sizes.length; s++) {
+      const w = sizes[s][0], h = sizes[s][1];
+      for (let r = 0; r <= d.rows - h; r++) {
+        for (let c = 0; c <= d.cols - w; c++) {
+          const cand = { c: c, r: r, w: w, h: h };
+          if (!collidesAny(cand, meta.id)) return cand;
+        }
+      }
+    }
+    return null;
+  }
+
+  function closeWidgetPicker() {
+    if (!wpBackdrop) return;
+    wpBackdrop.classList.remove('open');
+    wpBackdrop.setAttribute('aria-hidden', 'true');
+  }
+
+  function renderWidgetPicker() {
+    if (!wpGrid) return;
+    wpGrid.innerHTML = '';
+    const ordered = WIDGET_MAP.slice().sort(function(a, b) {
+      const ah = state.items[a.id] && state.items[a.id].hidden ? 0 : 1;
+      const bh = state.items[b.id] && state.items[b.id].hidden ? 0 : 1;
+      return ah - bh;
+    });
+    const hiddenCount = ordered.filter(function(meta) {
+      return state.items[meta.id] && state.items[meta.id].hidden;
+    }).length;
+    if (wpSub) {
+      wpSub.style.color = '';
+      wpSub.textContent = hiddenCount > 0
+        ? ('Скрыто: ' + hiddenCount + ' — нажмите, чтобы добавить сюда или скрыть лишние')
+        : 'Все виджеты показаны — нажмите на любой, чтобы скрыть';
+    }
+    ordered.forEach(function(meta) {
+      const it = state.items[meta.id];
+      if (!it) return;
+      const isHidden = !!it.hidden;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'exp-wp-item' + (isHidden ? '' : ' is-shown');
+      const name = document.createElement('div');
+      name.className = 'exp-wp-name';
+      name.textContent = meta.label;
+      const row = document.createElement('div');
+      row.className = 'exp-wp-meta';
+      const sz = document.createElement('span');
+      sz.className = 'exp-wp-size';
+      sz.textContent = (meta.defW || it.w) + '×' + (meta.defH || it.h);
+      const pill = document.createElement('span');
+      pill.className = 'exp-wp-pill';
+      pill.textContent = isHidden ? '+ Добавить' : 'Показан';
+      row.appendChild(sz);
+      row.appendChild(pill);
+      btn.appendChild(name);
+      btn.appendChild(row);
+      btn.onclick = function(e) {
+        e.stopPropagation();
+        if (isHidden) {
+          const slot = findSlotForWidget(meta, it, wpTapCell);
+          if (!slot) {
+            if (wpSub) {
+              wpSub.textContent = 'Нет места для «' + meta.label + '» — освободите или скройте другой виджет';
+              wpSub.style.color = '#f87171';
+            }
+            if (typeof showToast === 'function') showToast('Нет места');
+            return;
+          }
+          it.c = slot.c;
+          it.r = slot.r;
+          it.w = slot.w;
+          it.h = slot.h;
+          it.hidden = false;
+          save();
+          layout();
+          renderSettingsToggles();
+          closeWidgetPicker();
+          if (typeof showToast === 'function') showToast('Добавлен: ' + meta.label);
+        } else {
+          it.hidden = true;
+          save();
+          layout();
+          renderSettingsToggles();
+          renderWidgetPicker();
+        }
+      };
+      wpGrid.appendChild(btn);
+    });
+  }
+
+  function openWidgetPicker(clientX, clientY) {
+    if (!wpBackdrop || !editMode) return;
+    const m = getMetrics();
+    const c = Math.floor((clientX - m.originX) / (m.cw + m.gap));
+    const r = nearestRow(clientY - m.originY, m);
+    wpTapCell = (c >= 0 && c < m.cols && r >= 0 && r < m.rows) ? { c: c, r: r } : null;
+    renderWidgetPicker();
+    wpBackdrop.classList.add('open');
+    wpBackdrop.setAttribute('aria-hidden', 'false');
+  }
+
+  if (wpClose) wpClose.addEventListener('click', closeWidgetPicker);
+  if (wpBackdrop) {
+    wpBackdrop.addEventListener('click', function(e) {
+      if (e.target === wpBackdrop) closeWidgetPicker();
+    });
+  }
+  window.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && wpBackdrop && wpBackdrop.classList.contains('open')) {
+      closeWidgetPicker();
+    }
+  });
+
+  // Block ANY widget click/popup while in Edit Mode; open widget picker on empty-space tap
   document.addEventListener('click', function(e) {
     if (!editMode) return;
-    if (e.target.closest('.exp-w-hide') || e.target.closest('#exp-edit-toolbar') || e.target.closest('.sidebar') || e.target.closest('#settings-modal')) return;
+    if (e.target.closest('.exp-w-hide') || e.target.closest('#exp-edit-toolbar') || e.target.closest('.sidebar') || e.target.closest('#settings-modal') || e.target.closest('#exp-widget-picker-backdrop') || e.target.closest('.modal-overlay')) return;
     if (e.target.closest('.exp-widget-node')) {
       e.preventDefault();
       e.stopPropagation();
       e.stopImmediatePropagation();
+      return;
+    }
+    if (activeOp) return;
+    const rect = stage.getBoundingClientRect();
+    if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+      e.preventDefault();
+      e.stopPropagation();
+      openWidgetPicker(e.clientX, e.clientY);
     }
   }, true);
 
@@ -12039,7 +12334,7 @@
     document.body.classList.toggle('exp-edit-mode', on);
     if (mapBtn) mapBtn.classList.toggle('active', on);
     if (setEditBtn) setEditBtn.textContent = on ? 'Завершить редактирование сетки' : 'Включить режим сетки';
-    if (!on) ghost.style.display = 'none';
+    if (!on) { ghost.style.display = 'none'; closeWidgetPicker(); }
   }
 
   // Repurpose sidebar Map toggle button to toggle Grid Edit Mode cleanly
