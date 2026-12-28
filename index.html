@@ -5742,6 +5742,86 @@
       }
     }
 
+    /* === MAP AS A REGULAR GRID WIDGET === */
+    #map-widget-card {
+      padding: 0 !important;
+      overflow: hidden !important;
+      border-radius: 22px !important;
+      border: 1px solid rgba(15, 23, 42, 0.14) !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18) !important;
+      background: #e2e8f0 !important;
+      z-index: 4 !important;
+    }
+    body.dark-theme #map-widget-card {
+      border-color: rgba(255, 255, 255, 0.14) !important;
+      background: #0f172a !important;
+    }
+    #map-widget-card #map-wrapper {
+      position: absolute !important;
+      top: 50% !important;
+      left: 50% !important;
+      width: 220vmax !important;
+      height: 220vmax !important;
+      z-index: 1 !important;
+      pointer-events: auto !important;
+    }
+    #map-widget-card.exp-hidden {
+      display: none !important;
+    }
+    body.map-fullscreen-open #map-widget-card {
+      position: fixed !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      border-radius: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+      z-index: 45 !important;
+      display: block !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+    }
+    #btn-map-widget-fs {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 500;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background: rgba(255, 255, 255, 0.86);
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+    body.dark-theme #btn-map-widget-fs {
+      background: rgba(15, 23, 42, 0.78);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+    }
+    #btn-map-widget-fs:active {
+      transform: scale(0.94);
+    }
+    body.exp-edit-mode #btn-map-widget-fs {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    body.map-fullscreen-open #btn-map-widget-fs {
+      top: 14px;
+      right: 14px;
+      width: 46px;
+      height: 46px;
+    }
+
     /* === GPS DOT ON SPEED WIDGET === */
     #speed-badge { position: relative; }
     .speed-gps-dot {
@@ -6163,8 +6243,7 @@
     body.exp-wp-bg-active #exp-wp-bg-layer {
       display: block !important;
     }
-    body.exp-wp-bg-active #nav-box,
-    body.exp-wp-bg-active #map-wrapper {
+    body.exp-wp-bg-active #nav-box {
       opacity: 0 !important;
       pointer-events: none !important;
       visibility: hidden !important;
@@ -6613,6 +6692,11 @@
     </div>
     <div class="widget-card" id="reminders-widget-card" title="Открыть календарь и напоминания">
       <div class="exp-rm-list" id="exp-rm-list"></div>
+    </div>
+    <div class="widget-card" id="map-widget-card">
+      <button type="button" id="btn-map-widget-fs" title="На весь экран">
+        <svg width="20" height="20" viewBox="0 0 46 46" fill="none"><path d="M5 16.25V5H16.25M41 16.25V5H29.75M5 29.75V41H16.25M41 29.75V41H29.75" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
     </div>
   </section>
 
@@ -8147,9 +8231,30 @@
         : '<svg width="24" height="24" viewBox="0 0 46 46" fill="none"><path d="M5 16.25V5H16.25M41 16.25V5H29.75M5 29.75V41H16.25M41 29.75V41H29.75" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       setTimeout(function() { map.invalidateSize({ animate: false }); syncRouteLayer(); }, 180);
     }
+    const mapWidgetFsBtn = document.getElementById('btn-map-widget-fs');
+    const _syncMapWidgetFsIcon = function(expanded) {
+      if (!mapWidgetFsBtn) return;
+      mapWidgetFsBtn.title = expanded ? 'Свернуть карту' : 'На весь экран';
+      mapWidgetFsBtn.innerHTML = expanded
+        ? '<span style="font-size:26px;line-height:1;font-weight:500">×</span>'
+        : '<svg width="20" height="20" viewBox="0 0 46 46" fill="none"><path d="M5 16.25V5H16.25M41 16.25V5H29.75M5 29.75V41H16.25M41 29.75V41H29.75" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    };
+    const _origSetMapFs = setMapFullscreen;
+    setMapFullscreen = function(expanded) {
+      _origSetMapFs(expanded);
+      _syncMapWidgetFsIcon(expanded);
+      setTimeout(function() { if (map) map.invalidateSize({ animate: false }); syncRouteLayer(); }, 220);
+    };
     fullscreenMapButton.onclick = function() {
       setMapFullscreen(!document.getElementById('nav-box').classList.contains('fullscreen'));
     };
+    if (mapWidgetFsBtn) {
+      mapWidgetFsBtn.onclick = function(e) {
+        e.stopPropagation();
+        if (document.body.classList.contains('exp-edit-mode')) return;
+        setMapFullscreen(!document.body.classList.contains('map-fullscreen-open'));
+      };
+    }
     window.addEventListener('resize', function() {
       if (map) setTimeout(function() { map.invalidateSize({ animate: false }); }, 100);
     });
@@ -11014,7 +11119,8 @@
     { id: 'links',       label: 'Ссылки',            sel: '#links-widget-card',        defW: 5,  defH: 1, minC: 5,  minR: 1 },
     { id: 'quickroutes', label: 'Быстрые маршруты',  sel: '#quick-routes-widget-card', defW: 6,  defH: 1, minC: 6,  minR: 1, fixedH: 1 },
     { id: 'trip',        label: 'Поездка',           sel: '#trip-widget-card',         defW: 5,  defH: 2, minC: 4,  minR: 2 },
-    { id: 'reminders',   label: 'Напоминания',       sel: '#reminders-widget-card',    defW: 6,  defH: 2, minC: 4,  minR: 2 }
+    { id: 'reminders',   label: 'Напоминания',       sel: '#reminders-widget-card',    defW: 6,  defH: 2, minC: 4,  minR: 2 },
+    { id: 'map',         label: 'Карта',             sel: '#map-widget-card',          defW: 10, defH: 8, minC: 6,  minR: 4 }
   ];
 
   function defaults(den) {
@@ -11047,7 +11153,8 @@
         links:       { c: 11, r: 11, w: 5,  h: 1, hidden: false },
         quickroutes: { c: 11, r: 0,  w: 6,  h: 1, hidden: false },
         trip:        { c: 17, r: 4,  w: 5,  h: 2, hidden: false },
-        reminders:   { c: 0,  r: 5,  w: 6,  h: 2, hidden: false }
+        reminders:   { c: 0,  r: 5,  w: 6,  h: 2, hidden: false },
+        map:         { c: 7,  r: 2,  w: 10, h: 8, hidden: false }
       }
     };
   }
@@ -11077,6 +11184,13 @@
   })();
   function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
 
+  (function mountMapIntoWidget() {
+    const mapCard = document.getElementById('map-widget-card');
+    const mapWrap = document.getElementById('map-wrapper');
+    if (mapCard && mapWrap && mapWrap.parentElement !== mapCard) {
+      mapCard.insertBefore(mapWrap, mapCard.firstChild);
+    }
+  })();
   const stage = document.getElementById('exp-grid-stage');
   const linesEl = document.getElementById('exp-grid-lines');
   const ghost = document.getElementById('exp-snap-ghost');
@@ -11234,6 +11348,13 @@
       if (_badge) _badge.textContent = meta.label + ' · ' + it.w + '×' + it.h;
       const px = cellToPx(it, m);
       applyBoxImportant(el, px.left, px.top, px.width, px.height);
+      if (meta.id === 'map' && typeof map !== 'undefined' && map && map.invalidateSize) {
+        clearTimeout(window._expMapInvTimer);
+        window._expMapInvTimer = setTimeout(function() {
+          try { map.invalidateSize({ animate: false }); } catch (e) {}
+          try { if (typeof syncRouteLayer === 'function') syncRouteLayer(); } catch (e) {}
+        }, 50);
+      }
       if (meta.id === 'search') {
         el.classList.toggle('drop-up', it.r >= m.rows - 3);
         const manBox = { c: it.c + it.w, r: it.r, w: it.w, h: it.h };
@@ -11310,7 +11431,7 @@
   }
   if (presetDriveBtn) {
     presetDriveBtn.onclick = function() {
-      applyVisibilityPreset(['search', 'route', 'maptools', 'speed', 'player', 'quickroutes', 'trip', 'clock']);
+      applyVisibilityPreset(['map', 'search', 'route', 'maptools', 'speed', 'player', 'quickroutes', 'trip', 'clock']);
       if (typeof showToast === 'function') showToast('Пресет «Трасса» применён');
     };
   }
