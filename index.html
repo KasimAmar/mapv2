@@ -6900,113 +6900,87 @@
     }
 
   
-    /* === AUTO-COMPACT & PROGRESSIVE HIDE RULES (PLACED LAST FOR FULL PRIORITY) === */
+    /* === AUTO-COMPACT & PROGRESSIVE HIDE RULES (CALIBRATED FOR 12x6 GRID) === */
 
-    /* Prevent any widget content from bleeding past rounded card edges */
     .exp-widget-node:not(#map-widget-card) {
       overflow: hidden !important;
     }
 
-    /* Clock: hide brightness badge & date when compact */
-    #clock-widget-card.exp-widget-node[data-gh="2"] .clock-dim-badge,
-    #clock-widget-card.exp-widget-node[data-gw="2"] .clock-dim-badge,
-    #clock-widget-card.exp-widget-node[data-gh="2"] .clock-date,
-    #clock-widget-card.exp-widget-node[data-gw="2"] .clock-date {
+    /* Clock: hide brightness badge & date when h=1 or w=1 */
+    #clock-widget-card.exp-widget-node[data-gh="1"] .clock-dim-badge,
+    #clock-widget-card.exp-widget-node[data-gw="1"] .clock-dim-badge,
+    #clock-widget-card.exp-widget-node[data-gh="1"] .clock-date,
+    #clock-widget-card.exp-widget-node[data-gw="1"] .clock-date {
       display: none !important;
     }
-    #clock-widget-card.exp-widget-node[data-gw="2"],
-    #clock-widget-card.exp-widget-node[data-gh="2"] {
+    #clock-widget-card.exp-widget-node[data-gw="1"],
+    #clock-widget-card.exp-widget-node[data-gh="1"] {
       padding: 8px !important;
       justify-content: center !important;
       align-items: center !important;
     }
-    #clock-widget-card.exp-widget-node[data-gw="2"] .clock-time,
-    #clock-widget-card.exp-widget-node[data-gh="2"] .clock-time {
-      font-size: clamp(24px, min(26cqw, 44cqh), 58px) !important;
+    #clock-widget-card.exp-widget-node[data-gw="1"] .clock-time,
+    #clock-widget-card.exp-widget-node[data-gh="1"] .clock-time {
+      font-size: clamp(26px, min(26cqw, 46cqh), 58px) !important;
       line-height: 1 !important;
       margin: 0 !important;
     }
 
-    /* Speed: hide mini trip distance at 2x2 */
-    #speed-badge.exp-widget-node[data-gh="2"] .speed-trip-mini,
-    #speed-badge.exp-widget-node[data-gw="2"] .speed-trip-mini {
+    /* Speed: hide mini trip distance at h=1 or w=1 */
+    #speed-badge.exp-widget-node[data-gh="1"] .speed-trip-mini,
+    #speed-badge.exp-widget-node[data-gw="1"] .speed-trip-mini {
       display: none !important;
     }
 
-    /* Weather: strictly hide forecast grid below 4x4 (higher specificity than .w-detail-grid) */
-    #weather-widget-card.exp-widget-node[data-gh="2"] .weather-forecast.w-detail-grid,
-    #weather-widget-card.exp-widget-node[data-gh="3"] .weather-forecast.w-detail-grid,
-    #weather-widget-card.exp-widget-node[data-gw="2"] .weather-forecast.w-detail-grid,
-    #weather-widget-card.exp-widget-node[data-gw="3"] .weather-forecast.w-detail-grid,
-    #weather-widget-card.exp-widget-node[data-gh="2"] .weather-forecast,
-    #weather-widget-card.exp-widget-node[data-gh="3"] .weather-forecast,
-    #weather-widget-card.exp-widget-node[data-gw="2"] .weather-forecast,
-    #weather-widget-card.exp-widget-node[data-gw="3"] .weather-forecast {
+    /* Weather: hide forecast below 2x2; hide city at 1x1 */
+    #weather-widget-card.exp-widget-node[data-gh="1"] .weather-forecast.w-detail-grid,
+    #weather-widget-card.exp-widget-node[data-gw="1"] .weather-forecast.w-detail-grid,
+    #weather-widget-card.exp-widget-node[data-gh="1"] .weather-forecast,
+    #weather-widget-card.exp-widget-node[data-gw="1"] .weather-forecast {
       display: none !important;
     }
-    #weather-widget-card.exp-widget-node[data-gh="2"] .weather-city,
-    #weather-widget-card.exp-widget-node[data-gw="2"] .weather-city {
+    #weather-widget-card.exp-widget-node[data-gh="1"][data-gw="1"] .weather-city {
       display: none !important;
     }
-    #weather-widget-card.exp-widget-node[data-gh="2"],
-    #weather-widget-card.exp-widget-node[data-gw="2"] {
+    #weather-widget-card.exp-widget-node[data-gh="1"],
+    #weather-widget-card.exp-widget-node[data-gw="1"] {
       justify-content: center !important;
       align-items: center !important;
       padding: 10px 12px !important;
       gap: 4px !important;
     }
-    #weather-widget-card.exp-widget-node[data-gh="2"] .weather-top,
-    #weather-widget-card.exp-widget-node[data-gw="2"] .weather-top {
+    #weather-widget-card.exp-widget-node[data-gh="1"] .weather-top,
+    #weather-widget-card.exp-widget-node[data-gw="1"] .weather-top {
       justify-content: center !important;
       align-items: center !important;
       gap: 10px !important;
       margin: 0 !important;
     }
 
-    /* Player / Radio: hide top buttons (Яндекс / меню) whenever h<=3 OR w<=4; compact controls so nothing clips */
-    .slot-b-card.exp-widget-node[data-gh="2"] > .media-top-row,
-    .slot-b-card.exp-widget-node[data-gh="3"] > .media-top-row,
-    .slot-b-card.exp-widget-node[data-gw="3"] > .media-top-row,
-    .slot-b-card.exp-widget-node[data-gw="4"] > .media-top-row,
-    .slot-b-card.exp-widget-node[data-gh="2"] .radio-live-row,
-    .slot-b-card.exp-widget-node[data-gh="3"] .radio-live-row,
-    .slot-b-card.exp-widget-node[data-gw="3"] .radio-live-row,
-    .slot-b-card.exp-widget-node[data-gw="3"] #radio-cover,
-    .slot-b-card.exp-widget-node[data-gh="2"] #radio-cover {
+    /* Player / Radio: hide top buttons (Яндекс / меню) & status row when h=1 or w<=2 */
+    .slot-b-card.exp-widget-node[data-gh="1"] > .media-top-row,
+    .slot-b-card.exp-widget-node[data-gw="2"] > .media-top-row,
+    .slot-b-card.exp-widget-node[data-gh="1"] .radio-live-row,
+    .slot-b-card.exp-widget-node[data-gw="2"] .radio-live-row,
+    .slot-b-card.exp-widget-node[data-gh="1"] #radio-cover {
       display: none !important;
     }
-    .slot-b-card.exp-widget-node[data-gh="2"],
-    .slot-b-card.exp-widget-node[data-gh="3"] {
+    .slot-b-card.exp-widget-node[data-gh="1"],
+    .slot-b-card.exp-widget-node[data-gw="2"] {
       padding: 10px 12px !important;
       justify-content: center !important;
     }
-    .slot-b-card.exp-widget-node[data-gh="3"] > .radio-hero {
+    .slot-b-card.exp-widget-node[data-gh="1"] > .radio-hero {
       padding: 4px 6px !important;
-      gap: 8px !important;
-      align-items: center !important;
-      justify-content: center !important;
-      height: 100% !important;
-      box-sizing: border-box !important;
-    }
-    .slot-b-card.exp-widget-node[data-gh="3"] #radio-cover {
-      width: clamp(46px, 28cqh, 74px) !important;
-      height: clamp(46px, 28cqh, 74px) !important;
-      border-radius: 14px !important;
-      flex-shrink: 0 !important;
-    }
-    .slot-b-card.exp-widget-node[data-gh="2"] > .radio-hero {
-      padding: 6px 8px !important;
       gap: 6px !important;
       justify-content: center !important;
       grid-template-columns: minmax(0, 1fr) auto !important;
     }
-    .slot-b-card.exp-widget-node[data-gh="2"] .radio-controls,
-    .slot-b-card.exp-widget-node[data-gh="3"] .radio-controls {
-      gap: 10px !important;
-      margin-top: 2px !important;
+    .slot-b-card.exp-widget-node[data-gh="1"] .radio-controls {
+      gap: 8px !important;
+      margin-top: 0 !important;
     }
-    .slot-b-card.exp-widget-node[data-gh="2"] .radio-controls button,
-    .slot-b-card.exp-widget-node[data-gh="3"] .radio-controls button {
+    .slot-b-card.exp-widget-node[data-gh="1"] .radio-controls button {
       transform: scale(0.86);
       transform-origin: center;
     }
@@ -7022,8 +6996,8 @@
       overflow: hidden !important;
     }
     #speed-dial-container.exp-widget-node .contact-avatar {
-      width: min(56px, 78%) !important;
-      max-width: 58px !important;
+      width: min(58px, 78%) !important;
+      max-width: 60px !important;
       height: auto !important;
       aspect-ratio: 1 / 1 !important;
       flex-shrink: 0 !important;
@@ -7033,55 +7007,46 @@
       overflow: hidden !important;
       text-overflow: ellipsis !important;
       white-space: nowrap !important;
-      font-size: clamp(10.5px, 1vw, 13px) !important;
+      font-size: clamp(11px, 1vw, 13px) !important;
     }
-    /* w=3, h=2: show 2 spacious contacts cleanly */
-    #speed-dial-container.exp-widget-node[data-gw="3"][data-gh="2"] .speed-dial-grid {
+    /* w=2, h=1: 2 contacts side-by-side */
+    #speed-dial-container.exp-widget-node[data-gw="2"][data-gh="1"] .speed-dial-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     }
-    #speed-dial-container.exp-widget-node[data-gw="3"][data-gh="2"] .contact-item:nth-child(n+3) {
+    #speed-dial-container.exp-widget-node[data-gw="2"][data-gh="1"] .contact-item:nth-child(n+3) {
       display: none !important;
     }
-    /* w=3, h>=3: 2x2 grid for all 4 contacts */
-    #speed-dial-container.exp-widget-node[data-gw="3"]:not([data-gh="2"]) .speed-dial-grid {
+    /* w=2, h>=2: 2x2 grid for all 4 contacts */
+    #speed-dial-container.exp-widget-node[data-gw="2"]:not([data-gh="1"]) .speed-dial-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
     }
-    /* w=2: show 1 centered contact at h=2, or 2 stacked at h>=3 */
-    #speed-dial-container.exp-widget-node[data-gw="2"] .speed-dial-grid {
+    /* w=1: 1 centered contact at h=1, 2 stacked at h>=2 */
+    #speed-dial-container.exp-widget-node[data-gw="1"] .speed-dial-grid {
       grid-template-columns: 1fr !important;
     }
-    #speed-dial-container.exp-widget-node[data-gw="2"][data-gh="2"] .contact-item:nth-child(n+2) {
+    #speed-dial-container.exp-widget-node[data-gw="1"][data-gh="1"] .contact-item:nth-child(n+2) {
       display: none !important;
     }
-    #speed-dial-container.exp-widget-node[data-gw="2"]:not([data-gh="2"]) .contact-item:nth-child(n+3) {
+    #speed-dial-container.exp-widget-node[data-gw="1"]:not([data-gh="1"]) .contact-item:nth-child(n+3) {
       display: none !important;
     }
 
-    /* Trip: narrow (w<=3) keeps only Distance + Time (hides Avg & Max) */
-    #trip-widget-card.exp-widget-node[data-gw="2"] .exp-tw-grid,
-    #trip-widget-card.exp-widget-node[data-gw="3"] .exp-tw-grid {
+    /* Trip: narrow (w=1) keeps Distance + Time stacked (hides Avg & Max) */
+    #trip-widget-card.exp-widget-node[data-gw="1"] .exp-tw-grid {
       grid-template-columns: 1fr !important;
       grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
     }
-    #trip-widget-card.exp-widget-node[data-gw="2"] .exp-tw-cell:nth-child(n+3),
-    #trip-widget-card.exp-widget-node[data-gw="3"] .exp-tw-cell:nth-child(n+3) {
+    #trip-widget-card.exp-widget-node[data-gw="1"] .exp-tw-cell:nth-child(n+3) {
       display: none !important;
     }
 
     /* Reminders: progressive count by height */
-    #reminders-widget-card.exp-widget-node[data-gh="1"] .exp-rm-item:nth-child(n+2) {
-      display: none !important;
-    }
-    #reminders-widget-card.exp-widget-node[data-gh="1"] .exp-rm-list {
-      gap: 0 !important;
-      justify-content: center !important;
-    }
-    #reminders-widget-card.exp-widget-node[data-gh="2"] .exp-rm-item:nth-child(n+3) {
+    #reminders-widget-card.exp-widget-node[data-gh="1"] .exp-rm-item:nth-child(n+3) {
       display: none !important;
     }
 
-    /* Links: at h=1 (wide bar), force a single clean horizontal row */
+    /* Links: h=1 single horizontal row; w=1 shows first 2 links stacked cleanly */
     #links-widget-card.exp-widget-node[data-gh="1"] .exp-links-grid {
       grid-template-columns: none !important;
       grid-template-rows: minmax(0, 1fr) !important;
@@ -7089,25 +7054,23 @@
       grid-auto-columns: minmax(0, 1fr) !important;
       gap: 6px !important;
     }
-    #links-widget-card.exp-widget-node[data-gh="1"] .exp-link-tile {
-      min-width: 0 !important;
-      padding: 6px 10px !important;
-    }
-    /* Links: at w=2 (e.g. 2x2), show only the first 2 links cleanly stacked (like Trip) */
-    #links-widget-card.exp-widget-node[data-gw="2"] .exp-links-grid {
+    #links-widget-card.exp-widget-node[data-gw="1"] .exp-links-grid {
       grid-template-columns: 1fr !important;
       grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+      grid-auto-flow: row !important;
       gap: 6px !important;
     }
-    #links-widget-card.exp-widget-node[data-gw="2"] .exp-link-tile:nth-child(n+3) {
+    #links-widget-card.exp-widget-node[data-gw="1"] .exp-link-tile:nth-child(n+3) {
       display: none !important;
     }
-    #links-widget-card.exp-widget-node[data-gw="2"] .exp-link-tile {
+    #links-widget-card.exp-widget-node[data-gw="1"] .exp-link-tile,
+    #links-widget-card.exp-widget-node[data-gh="1"] .exp-link-tile {
       justify-content: center !important;
-      padding: 8px 10px !important;
+      padding: 6px 10px !important;
+      min-width: 0 !important;
     }
-    #links-widget-card.exp-widget-node[data-gw="2"] .exp-link-tile span,
-    #links-widget-card.exp-widget-node[data-gw="2"] .exp-link-name {
+    #links-widget-card.exp-widget-node[data-gw="1"] .exp-link-tile span,
+    #links-widget-card.exp-widget-node[data-gw="1"] .exp-link-name {
       max-width: 100% !important;
       overflow: hidden !important;
       text-overflow: ellipsis !important;
@@ -8839,7 +8802,7 @@
       'pwa_no_map',
       'pwa_active_wp',
       'pwa_reminders',
-      'deepal_full_grid_v10',
+      'deepal_full_grid_v11',
       'deepal_gps_source'
     ];
 
@@ -12111,7 +12074,7 @@
 </div>
 <div id="exp-snap-ghost"></div>
 <div id="exp-edit-toolbar">
-  <button type="button" class="exp-tb-btn" id="exp-den-12x6">24×12</button>
+  <button type="button" class="exp-tb-btn" id="exp-den-12x6">12×6</button>
   <button type="button" class="exp-tb-btn" id="exp-btn-reset">Сбросить</button>
   <button type="button" class="exp-tb-btn primary" id="exp-btn-done">Готово</button>
 </div>
@@ -12130,18 +12093,18 @@
 
 <script id="exp-grid-engine">
 (function() {
-  const STORAGE_KEY = 'deepal_full_grid_v10';
-  const DENSITIES = { '12x6': { cols: 24, rows: 12 } };
+  const STORAGE_KEY = 'deepal_full_grid_v11';
+  const DENSITIES = { '12x6': { cols: 12, rows: 6 } };
   const WIDGET_MAP = [
-    { id: 'map',       label: 'Карта',         sel: '#map-widget-card',      defW: 10, defH: 8, minC: 6, minR: 8 },
-    { id: 'clock',     label: 'Часы',          sel: '#clock-widget-card',    defW: 4,  defH: 3, minC: 2, minR: 2 },
-    { id: 'speed',     label: 'Скорость',      sel: '#speed-badge',          defW: 3,  defH: 3, minC: 2, minR: 2 },
-    { id: 'weather',   label: 'Погода',        sel: '#weather-widget-card',  defW: 5,  defH: 4, minC: 2, minR: 2 },
-    { id: 'player',    label: 'Радио / Плеер', sel: '.slot-b-card',          defW: 5,  defH: 4, minC: 3, minR: 2 },
-    { id: 'contacts',  label: 'Контакты',      sel: '#speed-dial-container', defW: 6,  defH: 2, minC: 2, minR: 2 },
-    { id: 'links',     label: 'Ссылки',        sel: '#links-widget-card',    defW: 5,  defH: 1, minC: 2, minR: 1 },
-    { id: 'trip',      label: 'Поездка',       sel: '#trip-widget-card',     defW: 5,  defH: 2, minC: 2, minR: 2 },
-    { id: 'reminders', label: 'Напоминания',   sel: '#reminders-widget-card',defW: 6,  defH: 2, minC: 3, minR: 1 }
+    { id: 'map',       label: 'Карта',         sel: '#map-widget-card',      defW: 6, defH: 4, minC: 3, minR: 4 },
+    { id: 'clock',     label: 'Часы',          sel: '#clock-widget-card',    defW: 2, defH: 2, minC: 1, minR: 1 },
+    { id: 'speed',     label: 'Скорость',      sel: '#speed-badge',          defW: 1, defH: 2, minC: 1, minR: 1 },
+    { id: 'weather',   label: 'Погода',        sel: '#weather-widget-card',  defW: 3, defH: 2, minC: 1, minR: 1 },
+    { id: 'player',    label: 'Радио / Плеер', sel: '.slot-b-card',          defW: 3, defH: 2, minC: 2, minR: 1 },
+    { id: 'contacts',  label: 'Контакты',      sel: '#speed-dial-container', defW: 3, defH: 1, minC: 1, minR: 1 },
+    { id: 'links',     label: 'Ссылки',        sel: '#links-widget-card',    defW: 3, defH: 1, minC: 1, minR: 1 },
+    { id: 'trip',      label: 'Поездка',       sel: '#trip-widget-card',     defW: 3, defH: 1, minC: 1, minR: 1 },
+    { id: 'reminders', label: 'Напоминания',   sel: '#reminders-widget-card',defW: 3, defH: 1, minC: 2, minR: 1 }
   ];
 
   function defaults(den) {
@@ -12163,15 +12126,15 @@
     return {
       density: '12x6',
       items: {
-        map:       { c: 7,  r: 1,  w: 10, h: 9, hidden: false },
-        clock:     { c: 0,  r: 1,  w: 4,  h: 3, hidden: false },
-        speed:     { c: 4,  r: 1,  w: 3,  h: 3, hidden: false },
-        reminders: { c: 0,  r: 4,  w: 6,  h: 2, hidden: false },
-        contacts:  { c: 0,  r: 7,  w: 6,  h: 2, hidden: false },
-        weather:   { c: 17, r: 1,  w: 5,  h: 4, hidden: false },
-        trip:      { c: 17, r: 5,  w: 5,  h: 2, hidden: false },
-        player:    { c: 17, r: 7,  w: 5,  h: 4, hidden: false },
-        links:     { c: 7,  r: 10, w: 10, h: 1, hidden: false }
+        clock:     { c: 0, r: 0, w: 2, h: 2, hidden: false },
+        speed:     { c: 2, r: 0, w: 1, h: 2, hidden: false },
+        reminders: { c: 0, r: 2, w: 3, h: 2, hidden: false },
+        contacts:  { c: 0, r: 4, w: 3, h: 2, hidden: false },
+        map:       { c: 3, r: 0, w: 6, h: 5, hidden: false },
+        links:     { c: 3, r: 5, w: 6, h: 1, hidden: false },
+        weather:   { c: 9, r: 0, w: 3, h: 2, hidden: false },
+        trip:      { c: 9, r: 2, w: 3, h: 1, hidden: false },
+        player:    { c: 9, r: 3, w: 3, h: 3, hidden: false }
       }
     };
   }
@@ -12280,9 +12243,7 @@
   function clamp(it, meta, cols, rows) {
     const maxW = meta.maxC ? Math.min(cols, meta.maxC) : cols;
     it.w = meta.fixedW ? meta.fixedW : Math.max(meta.minC, Math.min(maxW, Math.round(it.w)));
-    let effMinR = meta.minR;
-    if (meta.id === 'links' && it.w <= 3) effMinR = 2;
-    it.h = meta.fixedH ? meta.fixedH : Math.max(effMinR, Math.min(rows, Math.round(it.h)));
+    it.h = meta.fixedH ? meta.fixedH : Math.max(meta.minR, Math.min(rows, Math.round(it.h)));
     const reserveW = meta.id === 'search' ? it.w * 2 : it.w;
     it.c = Math.max(0, Math.min(cols - reserveW, Math.round(it.c)));
     it.r = Math.max(0, Math.min(rows - it.h, Math.round(it.r)));
@@ -12356,7 +12317,7 @@
 
   function layout() {
     const m = getMetrics();
-    const cellSq = Math.max(44, Math.round(Math.min(m.cw, m.ch)));
+    const cellSq = Math.min(82, Math.max(46, Math.round(Math.min(m.cw, m.ch) * 0.48)));
     document.documentElement.style.setProperty('--exp-mw-btn-sz', cellSq + 'px');
     WIDGET_MAP.forEach(function(meta) {
       const el = document.querySelector(meta.sel);
