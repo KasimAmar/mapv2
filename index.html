@@ -5835,6 +5835,59 @@
       height: 46px;
     }
 
+    /* === MANEUVER BANNER INSIDE TOP-LEFT OF MAP WIDGET === */
+    #map-widget-card #maneuver-banner {
+      position: absolute !important;
+      top: 12px !important;
+      left: 12px !important;
+      right: auto !important;
+      bottom: auto !important;
+      width: auto !important;
+      height: auto !important;
+      max-width: calc(100% - var(--exp-mw-btn-sz, 64px) - 36px) !important;
+      z-index: 528 !important;
+      padding: 12px 18px 12px 12px !important;
+      border-radius: 20px !important;
+      gap: 14px !important;
+      box-shadow: 0 10px 26px rgba(0, 102, 204, 0.34) !important;
+      box-sizing: border-box !important;
+    }
+    #map-widget-card #maneuver-banner .maneuver-icon-box {
+      width: 48px !important;
+      height: 48px !important;
+      min-width: 48px !important;
+      border-radius: 14px !important;
+      font-size: 26px !important;
+    }
+    #map-widget-card #maneuver-banner .maneuver-info {
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: center !important;
+      gap: 2px !important;
+      min-width: 0 !important;
+    }
+    #map-widget-card #maneuver-banner .maneuver-dist {
+      font-size: 22px !important;
+      font-weight: 800 !important;
+      line-height: 1.05 !important;
+      white-space: nowrap !important;
+    }
+    #map-widget-card #maneuver-banner .maneuver-street {
+      font-size: 15.5px !important;
+      font-weight: 600 !important;
+      line-height: 1.15 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+    /* Push maneuver banner down while search pill is open so they never overlap */
+    #map-widget-card:has(#mw-search-pop.open) #maneuver-banner {
+      top: 76px !important;
+    }
+    body.exp-edit-mode #map-widget-card #maneuver-banner {
+      pointer-events: none !important;
+    }
+
     /* === MAP WIDGET INNER RIGHT RAIL & COMPACT OVERLAYS === */
     #map-widget-card {
       container-type: size !important;
@@ -5852,18 +5905,18 @@
       justify-content: safe center;
       gap: 6px;
       padding: 6px;
-      background: rgba(248, 250, 252, 0.88);
+      background: rgba(248, 250, 252, 0.56);
       border-left: 1px solid rgba(15, 23, 42, 0.08);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       box-sizing: border-box;
       overflow-y: auto;
       scrollbar-width: none;
     }
     #mw-rail::-webkit-scrollbar { display: none; }
     body.dark-theme #mw-rail {
-      background: rgba(15, 23, 42, 0.86);
-      border-left-color: rgba(255, 255, 255, 0.10);
+      background: rgba(15, 23, 42, 0.52);
+      border-left-color: rgba(255, 255, 255, 0.12);
     }
     body.exp-edit-mode #map-widget-card {
       z-index: 300 !important;
@@ -5888,9 +5941,9 @@
       width: var(--exp-mw-btn-sz, 64px);
       height: var(--exp-mw-btn-sz, 64px);
       aspect-ratio: 1 / 1;
-      border: 1px solid rgba(15, 23, 42, 0.10);
+      border: 1px solid rgba(15, 23, 42, 0.09);
       border-radius: 16px;
-      background: rgba(15, 23, 42, 0.055);
+      background: rgba(255, 255, 255, 0.56);
       color: var(--text-main);
       display: flex;
       flex-direction: column;
@@ -5904,8 +5957,8 @@
       overflow: hidden;
     }
     body.dark-theme .mw-rail-btn {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       color: #dce2ec;
     }
     .mw-rail-btn:active { transform: scale(0.94); }
@@ -11763,8 +11816,16 @@
   (function mountMapIntoWidget() {
     const mapCard = document.getElementById('map-widget-card');
     const mapWrap = document.getElementById('map-wrapper');
+    const manBanner = document.getElementById('maneuver-banner');
     if (mapCard && mapWrap && mapWrap.parentElement !== mapCard) {
       mapCard.insertBefore(mapWrap, mapCard.firstChild);
+    }
+    if (mapCard && manBanner && manBanner.parentElement !== mapCard) {
+      mapCard.appendChild(manBanner);
+      manBanner.style.removeProperty('left');
+      manBanner.style.removeProperty('top');
+      manBanner.style.removeProperty('width');
+      manBanner.style.removeProperty('height');
     }
   })();
   const stage = document.getElementById('exp-grid-stage');
@@ -11940,10 +12001,7 @@
         el.classList.toggle('drop-up', it.r >= m.rows - 3);
         const manBox = { c: it.c + it.w, r: it.r, w: it.w, h: it.h };
         const mpx = cellToPx(manBox, m);
-        const mBanner = document.getElementById('maneuver-banner');
-        if (mBanner) {
-          applyBoxImportant(mBanner, mpx.left, mpx.top, mpx.width, mpx.height);
-        }
+        // maneuver-banner is now docked inside #map-widget-card via CSS
         const mRes = document.getElementById('exp-maneuver-reserve');
         if (mRes) {
           applyBoxImportant(mRes, mpx.left, mpx.top, mpx.width, mpx.height);
