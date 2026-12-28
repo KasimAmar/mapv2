@@ -5822,6 +5822,250 @@
       height: 46px;
     }
 
+    /* === MAP WIDGET INNER RIGHT RAIL & COMPACT OVERLAYS === */
+    #map-widget-card {
+      container-type: size !important;
+    }
+    #mw-rail {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: clamp(62px, 11cqw, 78px);
+      z-index: 520;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 6px 5px;
+      background: rgba(248, 250, 252, 0.88);
+      border-left: 1px solid rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-sizing: border-box;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    #mw-rail::-webkit-scrollbar { display: none; }
+    body.dark-theme #mw-rail {
+      background: rgba(15, 23, 42, 0.86);
+      border-left-color: rgba(255, 255, 255, 0.10);
+    }
+    body.exp-edit-mode #mw-rail,
+    body.exp-edit-mode #mw-search-pop,
+    body.exp-edit-mode #mw-route-pop {
+      pointer-events: none !important;
+      opacity: 0.7 !important;
+    }
+    .mw-rail-btn {
+      flex: 1 1 0;
+      min-height: 46px;
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 4px 2px;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    body.dark-theme .mw-rail-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      color: #dce2ec;
+    }
+    .mw-rail-btn:active { transform: scale(0.94); }
+    .mw-rail-btn.accent,
+    .mw-rail-btn.active {
+      background: var(--accent-blue, #1a8cff) !important;
+      border-color: var(--accent-blue, #1a8cff) !important;
+      color: #ffffff !important;
+      box-shadow: 0 6px 20px rgba(26, 140, 255, 0.42) !important;
+    }
+    .mw-rail-btn.accent svg,
+    .mw-rail-btn.active svg {
+      stroke: #ffffff !important;
+    }
+    .mw-rail-ico {
+      width: 22px;
+      height: 22px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mw-rail-ico svg {
+      width: 21px;
+      height: 21px;
+      display: block;
+    }
+    .mw-rail-lbl {
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 1.05;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      opacity: 0.92;
+    }
+    /* Hide old floating corner expand button now that Expand is inside #mw-rail */
+    #btn-map-widget-fs { display: none !important; }
+
+    /* Floating compact search overlay inside map card */
+    #mw-search-pop {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: calc(clamp(62px, 11cqw, 78px) + 10px);
+      z-index: 530;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: auto;
+    }
+    #mw-search-pop.open { display: flex; }
+    .mw-search-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px 6px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    body.dark-theme .mw-search-bar {
+      background: rgba(15, 23, 42, 0.92);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    #mw-search-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    body.dark-theme #mw-search-input { color: #f8fafc; }
+    .mw-mini-icon-btn {
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.08);
+      color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    body.dark-theme .mw-mini-icon-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+    }
+    #mw-suggestions {
+      display: none;
+      flex-direction: column;
+      max-height: 210px;
+      overflow-y: auto;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    }
+    body.dark-theme #mw-suggestions {
+      background: rgba(15, 23, 42, 0.95);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    #mw-suggestions.open { display: flex; }
+    .mw-sug-item {
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #0f172a;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+      cursor: pointer;
+      text-align: left;
+    }
+    body.dark-theme .mw-sug-item {
+      color: #f8fafc;
+      border-bottom-color: rgba(255, 255, 255, 0.08);
+    }
+    .mw-sug-item:last-child { border-bottom: none; }
+    .mw-sug-item:active { background: rgba(37, 99, 235, 0.15); }
+
+    /* Floating compact route bar inside map card */
+    #mw-route-pop {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: calc(clamp(62px, 11cqw, 78px) + 10px);
+      z-index: 525;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      flex-wrap: wrap;
+    }
+    body.dark-theme #mw-route-pop {
+      background: rgba(15, 23, 42, 0.90);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    #mw-route-pop.open { display: flex; }
+    .mw-rt-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .mw-rt-stats strong {
+      color: #0f172a;
+      font-weight: 800;
+      margin-left: 2px;
+    }
+    body.dark-theme .mw-rt-stats strong { color: #f8fafc; }
+    .mw-rt-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+    .mw-rt-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mw-rt-btn.go { background: #2563eb; color: #fff; }
+    .mw-rt-btn.reset { background: rgba(15, 23, 42, 0.08); color: #0f172a; }
+    body.dark-theme .mw-rt-btn.reset { background: rgba(255, 255, 255, 0.14); color: #f8fafc; }
+    .mw-rt-btn.ya { background: #facc15; color: #0f172a; }
+
     /* === GPS DOT ON SPEED WIDGET === */
     #speed-badge { position: relative; }
     .speed-gps-dot {
@@ -6697,6 +6941,59 @@
       <button type="button" id="btn-map-widget-fs" title="На весь экран">
         <svg width="20" height="20" viewBox="0 0 46 46" fill="none"><path d="M5 16.25V5H16.25M41 16.25V5H29.75M5 29.75V41H16.25M41 29.75V41H29.75" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
+
+      <div id="mw-search-pop">
+        <div class="mw-search-bar">
+          <input type="text" id="mw-search-input" class="kb-target" placeholder="Куда поедем?" inputmode="none" autocomplete="off">
+          <button type="button" class="mw-mini-icon-btn" id="mw-search-mic" title="Голосовой поиск"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
+          <button type="button" class="mw-mini-icon-btn" id="mw-search-clear" title="Закрыть">×</button>
+        </div>
+        <div id="mw-suggestions"></div>
+      </div>
+
+      <div id="mw-route-pop">
+        <div class="mw-rt-stats">
+          <span><strong id="mw-stat-dist">—</strong></span>
+          <span><strong id="mw-stat-time">—</strong></span>
+          <span>ETA:<strong id="mw-stat-eta">—</strong></span>
+        </div>
+        <div class="mw-rt-actions">
+          <button type="button" class="mw-rt-btn go" id="mw-rt-go">Поехали</button>
+          <button type="button" class="mw-rt-btn reset" id="mw-rt-reset">Сброс</button>
+          <button type="button" class="mw-rt-btn ya" id="mw-rt-ya">Яндекс</button>
+        </div>
+      </div>
+
+      <div id="mw-rail">
+        <button type="button" class="mw-rail-btn" id="mw-btn-expand" title="На весь экран">
+          <span class="mw-rail-ico" id="mw-expand-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+          <span class="mw-rail-lbl" id="mw-expand-lbl">Экран</span>
+        </button>
+        <button type="button" class="mw-rail-btn accent" id="mw-btn-search" title="Поиск адреса">
+          <span class="mw-rail-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg></span>
+          <span class="mw-rail-lbl">Поиск</span>
+        </button>
+        <button type="button" class="mw-rail-btn" id="mw-btn-route" title="Панель маршрута">
+          <span class="mw-rail-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H13a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h4.5"/></svg></span>
+          <span class="mw-rail-lbl">Маршрут</span>
+        </button>
+        <button type="button" class="mw-rail-btn" id="mw-btn-home" title="Домой">
+          <span class="mw-rail-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg></span>
+          <span class="mw-rail-lbl">Дом</span>
+        </button>
+        <button type="button" class="mw-rail-btn" id="mw-btn-work" title="На работу">
+          <span class="mw-rail-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2"/><line x1="3" y1="12.5" x2="21" y2="12.5"/></svg></span>
+          <span class="mw-rail-lbl">Работа</span>
+        </button>
+        <button type="button" class="mw-rail-btn" id="mw-btn-center" title="Где я">
+          <span class="mw-rail-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2.5V5.5M12 18.5V21.5M2.5 12H5.5M18.5 12H21.5"/></svg></span>
+          <span class="mw-rail-lbl">Где я</span>
+        </button>
+        <button type="button" class="mw-rail-btn" id="mw-btn-rotate" title="Поворот по курсу">
+          <span class="mw-rail-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 16.5 12 7.5 12 12 3" fill="currentColor" stroke="none"/><polygon points="12 21 16.5 12 7.5 12 12 21"/></svg></span>
+          <span class="mw-rail-lbl">Курс</span>
+        </button>
+      </div>
     </div>
   </section>
 
@@ -8255,6 +8552,197 @@
         setMapFullscreen(!document.body.classList.contains('map-fullscreen-open'));
       };
     }
+    // --- INNER RIGHT RAIL & COMPACT OVERLAYS FOR MAP WIDGET ---
+    (function initMapWidgetRail() {
+      const mwExpand = document.getElementById('mw-btn-expand');
+      const mwExpandIco = document.getElementById('mw-expand-ico');
+      const mwExpandLbl = document.getElementById('mw-expand-lbl');
+      const mwSearchBtn = document.getElementById('mw-btn-search');
+      const mwRouteBtn = document.getElementById('mw-btn-route');
+      const mwHomeBtn = document.getElementById('mw-btn-home');
+      const mwWorkBtn = document.getElementById('mw-btn-work');
+      const mwCenterBtn = document.getElementById('mw-btn-center');
+      const mwRotateBtn = document.getElementById('mw-btn-rotate');
+
+      const mwSearchPop = document.getElementById('mw-search-pop');
+      const mwSearchInp = document.getElementById('mw-search-input');
+      const mwSearchMic = document.getElementById('mw-search-mic');
+      const mwSearchClear = document.getElementById('mw-search-clear');
+      const mwSug = document.getElementById('mw-suggestions');
+
+      const mwRoutePop = document.getElementById('mw-route-pop');
+      const mwDist = document.getElementById('mw-stat-dist');
+      const mwTime = document.getElementById('mw-stat-time');
+      const mwEta = document.getElementById('mw-stat-eta');
+
+      if (!mwExpand) return;
+
+      const syncExpand = function(expanded) {
+        if (mwExpandIco) {
+          mwExpandIco.innerHTML = expanded
+            ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>'
+            : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+        }
+        if (mwExpandLbl) mwExpandLbl.textContent = expanded ? 'Свернуть' : 'Экран';
+      };
+      const prevSetFs = setMapFullscreen;
+      setMapFullscreen = function(expanded) {
+        prevSetFs(expanded);
+        syncExpand(expanded);
+      };
+      mwExpand.onclick = function(e) {
+        e.stopPropagation();
+        if (document.body.classList.contains('exp-edit-mode')) return;
+        setMapFullscreen(!document.body.classList.contains('map-fullscreen-open'));
+      };
+
+      // Search overlay inside map widget
+      let mwTimer = null;
+      async function mwDoSearch(q) {
+        const query = (q || '').trim();
+        if (!mwSug) return;
+        if (query.length < 2) {
+          mwSug.innerHTML = '';
+          mwSug.classList.remove('open');
+          return;
+        }
+        let url = 'https://nominatim.openstreetmap.org/search?format=json&accept-language=ru&limit=5&q=' + encodeURIComponent(query);
+        if (typeof userLat === 'number' && typeof userLon === 'number' && Number.isFinite(userLat) && Number.isFinite(userLon)) {
+          const d = 0.45;
+          url += '&viewbox=' + (userLon - d) + ',' + (userLat + d) + ',' + (userLon + d) + ',' + (userLat - d) + '&bounded=0';
+        }
+        try {
+          const res = await fetch(url);
+          if (!res.ok) return;
+          const items = await res.json();
+          mwSug.innerHTML = '';
+          if (!Array.isArray(items) || !items.length) {
+            mwSug.classList.remove('open');
+            return;
+          }
+          items.forEach(function(it) {
+            const div = document.createElement('div');
+            div.className = 'mw-sug-item';
+            div.textContent = (it.display_name || '').split(',').slice(0, 3).join(', ');
+            div.onclick = function() {
+              const lat = parseFloat(it.lat);
+              const lon = parseFloat(it.lon);
+              if (Number.isFinite(lat) && Number.isFinite(lon)) {
+                mwSearchPop.classList.remove('open');
+                mwSug.classList.remove('open');
+                if (typeof hideKeyboard === 'function') hideKeyboard();
+                if (typeof buildRoute === 'function') buildRoute(lat, lon, false);
+                if (mwRoutePop) { mwRoutePop.classList.add('open'); if (mwRouteBtn) mwRouteBtn.classList.add('active'); }
+              }
+            };
+            mwSug.appendChild(div);
+          });
+          mwSug.classList.add('open');
+        } catch (e) {}
+      }
+
+      if (mwSearchBtn) {
+        mwSearchBtn.onclick = function(e) {
+          e.stopPropagation();
+          if (document.body.classList.contains('exp-edit-mode')) return;
+          const open = mwSearchPop.classList.toggle('open');
+          if (open && mwSearchInp) {
+            setTimeout(function() { mwSearchInp.focus(); if (typeof showKeyboard === 'function') showKeyboard(mwSearchInp); }, 40);
+          } else {
+            if (mwSug) mwSug.classList.remove('open');
+            if (typeof hideKeyboard === 'function') hideKeyboard();
+          }
+        };
+      }
+      if (mwSearchInp) {
+        mwSearchInp.addEventListener('input', function() {
+          clearTimeout(mwTimer);
+          mwTimer = setTimeout(function() { mwDoSearch(mwSearchInp.value); }, 350);
+        });
+        mwSearchInp.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') { e.preventDefault(); clearTimeout(mwTimer); mwDoSearch(mwSearchInp.value); }
+        });
+      }
+      if (mwSearchMic) {
+        mwSearchMic.onclick = function() {
+          const origMic = document.getElementById('btn-voice-search');
+          if (origMic) origMic.click();
+        };
+      }
+      if (mwSearchClear) {
+        mwSearchClear.onclick = function() {
+          if (mwSearchInp) mwSearchInp.value = '';
+          if (mwSug) { mwSug.innerHTML = ''; mwSug.classList.remove('open'); }
+          if (mwSearchPop) mwSearchPop.classList.remove('open');
+          if (typeof hideKeyboard === 'function') hideKeyboard();
+        };
+      }
+
+      // Route bar overlay (mirrors #stat-dist / #stat-time / #stat-eta)
+      function syncMwRouteStats() {
+        const sd = document.getElementById('stat-dist');
+        const st = document.getElementById('stat-time');
+        const se = document.getElementById('stat-eta');
+        if (mwDist && sd) mwDist.textContent = sd.textContent;
+        if (mwTime && st) mwTime.textContent = st.textContent;
+        if (mwEta && se) mwEta.textContent = se.textContent;
+      }
+      setInterval(syncMwRouteStats, 1000);
+      if (mwRouteBtn) {
+        mwRouteBtn.onclick = function(e) {
+          e.stopPropagation();
+          if (document.body.classList.contains('exp-edit-mode')) return;
+          syncMwRouteStats();
+          const on = mwRoutePop.classList.toggle('open');
+          mwRouteBtn.classList.toggle('active', on);
+        };
+      }
+      const rtGo = document.getElementById('mw-rt-go');
+      const rtReset = document.getElementById('mw-rt-reset');
+      const rtYa = document.getElementById('mw-rt-ya');
+      if (rtGo) rtGo.onclick = function() { const b = document.getElementById('btn-go'); if (b) b.click(); };
+      if (rtReset) rtReset.onclick = function() { const b = document.getElementById('btn-reset'); if (b) b.click(); syncMwRouteStats(); };
+      if (rtYa) rtYa.onclick = function() { const b = document.getElementById('btn-yandex'); if (b) b.click(); };
+
+      // Home / Work quick routes
+      function wireQuickBtn(btn, key, name) {
+        if (!btn) return;
+        btn.onclick = function(e) {
+          e.stopPropagation();
+          if (document.body.classList.contains('exp-edit-mode')) return;
+          const qr = typeof getQuickRoutes === 'function' ? getQuickRoutes() : {};
+          const data = qr[key];
+          if (data && Number.isFinite(data.lat) && Number.isFinite(data.lon)) {
+            if (typeof buildRoute === 'function') buildRoute(data.lat, data.lon, false);
+            if (mwRoutePop) { mwRoutePop.classList.add('open'); if (mwRouteBtn) mwRouteBtn.classList.add('active'); }
+            if (typeof showToast === 'function') showToast('Маршрут: ' + name);
+          } else {
+            if (!destLatLng && !hasAccurateFix) {
+              if (typeof showToast === 'function') showToast('Выберите точку на карте или дождитесь GPS');
+              return;
+            }
+            const tLat = destLatLng ? destLatLng[0] : userLat;
+            const tLon = destLatLng ? destLatLng[1] : userLon;
+            if (typeof saveQuickRoutePoint === 'function') saveQuickRoutePoint(key, name, tLat, tLon);
+            if (typeof showToast === 'function') showToast('Адрес «' + name + '» сохранён');
+          }
+        };
+      }
+      wireQuickBtn(mwHomeBtn, 'home', 'Дом');
+      wireQuickBtn(mwWorkBtn, 'work', 'Работа');
+
+      // Mirror Center / Rotate active state
+      const origCenter = document.getElementById('btn-center');
+      const origRotate = document.getElementById('btn-rotate');
+      function syncActiveStates() {
+        if (mwCenterBtn && origCenter) mwCenterBtn.classList.toggle('active', origCenter.classList.contains('active'));
+        if (mwRotateBtn && origRotate) mwRotateBtn.classList.toggle('active', origRotate.classList.contains('active'));
+      }
+      setInterval(syncActiveStates, 600);
+      if (mwCenterBtn) mwCenterBtn.onclick = function(e) { e.stopPropagation(); if (origCenter) origCenter.click(); setTimeout(syncActiveStates, 50); };
+      if (mwRotateBtn) mwRotateBtn.onclick = function(e) { e.stopPropagation(); if (origRotate) origRotate.click(); setTimeout(syncActiveStates, 50); };
+    })();
+
     window.addEventListener('resize', function() {
       if (map) setTimeout(function() { map.invalidateSize({ animate: false }); }, 100);
     });
