@@ -5742,6 +5742,19 @@
       }
     }
 
+    /* === HIDE REDUNDANT STANDALONE MAP WIDGETS (NOW BUILT INTO #map-widget-card) === */
+    .search-box,
+    .bottom-bar,
+    #exp-map-tools,
+    #exp-maneuver-reserve,
+    #quick-routes-widget-card,
+    #left-map-controls,
+    .right-controls {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
     /* === MAP AS A REGULAR GRID WIDGET === */
     #map-widget-card {
       padding: 0 !important;
@@ -5831,12 +5844,14 @@
       top: 0;
       right: 0;
       bottom: 0;
-      width: clamp(62px, 11cqw, 78px);
+      width: calc(var(--exp-mw-btn-sz, 64px) + 12px);
       z-index: 520;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      padding: 6px 5px;
+      align-items: center;
+      justify-content: safe center;
+      gap: 6px;
+      padding: 6px;
       background: rgba(248, 250, 252, 0.88);
       border-left: 1px solid rgba(15, 23, 42, 0.08);
       backdrop-filter: blur(14px);
@@ -5857,8 +5872,10 @@
       opacity: 0.7 !important;
     }
     .mw-rail-btn {
-      flex: 1 1 0;
-      min-height: 46px;
+      flex: 0 0 var(--exp-mw-btn-sz, 64px);
+      width: var(--exp-mw-btn-sz, 64px);
+      height: var(--exp-mw-btn-sz, 64px);
+      aspect-ratio: 1 / 1;
       border: 1px solid rgba(15, 23, 42, 0.10);
       border-radius: 16px;
       background: rgba(15, 23, 42, 0.055);
@@ -5922,7 +5939,7 @@
       position: absolute;
       top: 10px;
       left: 10px;
-      right: calc(clamp(62px, 11cqw, 78px) + 10px);
+      right: calc(var(--exp-mw-btn-sz, 64px) + 22px);
       z-index: 530;
       display: none;
       flex-direction: column;
@@ -5933,19 +5950,31 @@
     .mw-search-bar {
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 8px 6px 12px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.94);
-      border: 1px solid rgba(15, 23, 42, 0.12);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      gap: 10px;
+      height: 56px;
+      padding: 0 10px 0 18px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-sizing: border-box;
     }
     body.dark-theme .mw-search-bar {
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(20, 27, 42, 0.94);
       border-color: rgba(255, 255, 255, 0.14);
     }
+    .mw-search-ico {
+      width: 20px;
+      height: 20px;
+      color: #0f172a;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    body.dark-theme .mw-search-ico { color: #dce2ec; }
     #mw-search-input {
       flex: 1 1 auto;
       min-width: 0;
@@ -5953,28 +5982,42 @@
       outline: none;
       background: transparent;
       color: #0f172a;
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 16px;
+      font-weight: 500;
     }
+    #mw-search-input::placeholder { color: #64748b; }
     body.dark-theme #mw-search-input { color: #f8fafc; }
+    body.dark-theme #mw-search-input::placeholder { color: #94a3b8; }
     .mw-mini-icon-btn {
-      width: 30px;
-      height: 30px;
+      width: 38px;
+      height: 38px;
       border: none;
-      border-radius: 9px;
-      background: rgba(15, 23, 42, 0.08);
-      color: #0f172a;
+      border-radius: 50%;
+      background: #e8f1ff;
+      color: #1a8cff;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 18px;
+      font-weight: 600;
+      transition: transform 0.12s ease, background 0.15s ease;
     }
+    .mw-mini-icon-btn:active { transform: scale(0.93); }
     body.dark-theme .mw-mini-icon-btn {
-      background: rgba(255, 255, 255, 0.12);
-      color: #f8fafc;
+      background: rgba(26, 140, 255, 0.22);
+      color: #60a5fa;
+    }
+    #mw-search-clear {
+      width: 32px;
+      height: 32px;
+      background: rgba(15, 23, 42, 0.06);
+      color: #475569;
+    }
+    body.dark-theme #mw-search-clear {
+      background: rgba(255, 255, 255, 0.10);
+      color: #cbd5e1;
     }
     #mw-suggestions {
       display: none;
@@ -6012,59 +6055,67 @@
       position: absolute;
       bottom: 10px;
       left: 10px;
-      right: calc(clamp(62px, 11cqw, 78px) + 10px);
+      right: calc(var(--exp-mw-btn-sz, 64px) + 22px);
       z-index: 525;
       display: none;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid rgba(15, 23, 42, 0.12);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      gap: 12px;
+      padding: 8px 10px 8px 18px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       flex-wrap: wrap;
+      box-sizing: border-box;
     }
     body.dark-theme #mw-route-pop {
-      background: rgba(15, 23, 42, 0.90);
+      background: rgba(20, 27, 42, 0.94);
       border-color: rgba(255, 255, 255, 0.14);
     }
     #mw-route-pop.open { display: flex; }
     .mw-rt-stats {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 600;
+      gap: 14px;
+      font-size: 13.5px;
+      color: #0f172a;
+      font-weight: 500;
       white-space: nowrap;
     }
+    body.dark-theme .mw-rt-stats { color: #e2e8f0; }
     .mw-rt-stats strong {
       color: #0f172a;
       font-weight: 800;
-      margin-left: 2px;
+      margin-left: 3px;
+    }
+    .mw-rt-stats strong.mw-green {
+      color: #059669;
     }
     body.dark-theme .mw-rt-stats strong { color: #f8fafc; }
+    body.dark-theme .mw-rt-stats strong.mw-green { color: #34d399; }
     .mw-rt-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       margin-left: auto;
     }
     .mw-rt-btn {
       border: none;
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 700;
+      border-radius: 16px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 800;
       cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
-    .mw-rt-btn.go { background: #2563eb; color: #fff; }
-    .mw-rt-btn.reset { background: rgba(15, 23, 42, 0.08); color: #0f172a; }
+    .mw-rt-btn:active { transform: scale(0.95); }
+    .mw-rt-btn.go { background: #0d84ff; color: #ffffff; }
+    .mw-rt-btn.reset { background: #eceef2; color: #0f172a; }
     body.dark-theme .mw-rt-btn.reset { background: rgba(255, 255, 255, 0.14); color: #f8fafc; }
-    .mw-rt-btn.ya { background: #facc15; color: #0f172a; }
+    .mw-rt-btn.ya { background: #ffcc19; color: #0f172a; }
 
     /* === GPS DOT ON SPEED WIDGET === */
     #speed-badge { position: relative; }
@@ -6944,8 +6995,9 @@
 
       <div id="mw-search-pop">
         <div class="mw-search-bar">
+          <span class="mw-search-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><line x1="20.5" y1="20.5" x2="16.5" y2="16.5"/></svg></span>
           <input type="text" id="mw-search-input" class="kb-target" placeholder="Куда поедем?" inputmode="none" autocomplete="off">
-          <button type="button" class="mw-mini-icon-btn" id="mw-search-mic" title="Голосовой поиск"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
+          <button type="button" class="mw-mini-icon-btn" id="mw-search-mic" title="Голосовой поиск"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
           <button type="button" class="mw-mini-icon-btn" id="mw-search-clear" title="Закрыть">×</button>
         </div>
         <div id="mw-suggestions"></div>
@@ -6953,12 +7005,12 @@
 
       <div id="mw-route-pop">
         <div class="mw-rt-stats">
-          <span><strong id="mw-stat-dist">—</strong></span>
-          <span><strong id="mw-stat-time">—</strong></span>
-          <span>ETA:<strong id="mw-stat-eta">—</strong></span>
+          <span>Осталось:<strong id="mw-stat-dist">—</strong></span>
+          <span>В пути:<strong class="mw-green" id="mw-stat-time">—</strong></span>
+          <span>Прибытие:<strong class="mw-green" id="mw-stat-eta">—</strong></span>
         </div>
         <div class="mw-rt-actions">
-          <button type="button" class="mw-rt-btn go" id="mw-rt-go">Поехали</button>
+          <button type="button" class="mw-rt-btn go" id="mw-rt-go">Поехали!</button>
           <button type="button" class="mw-rt-btn reset" id="mw-rt-reset">Сброс</button>
           <button type="button" class="mw-rt-btn ya" id="mw-rt-ya">Яндекс</button>
         </div>
@@ -11596,19 +11648,15 @@
   const STORAGE_KEY = 'deepal_full_grid_v10';
   const DENSITIES = { '12x6': { cols: 24, rows: 12 } };
   const WIDGET_MAP = [
-    { id: 'search',   label: 'Поиск',          sel: '.search-box',          defW: 5,  defH: 1, minC: 5,  maxC: 12, minR: 1, fixedH: 1 },
-    { id: 'route',    label: 'Маршрут',        sel: '.bottom-bar',          defW: 10, defH: 1, minC: 10, minR: 1, fixedH: 1 },
-    { id: 'maptools', label: 'Кнопки карты',   sel: '#exp-map-tools',       defW: 1,  defH: 7, minC: 1,  minR: 6, fixedW: 1 },
-    { id: 'clock',    label: 'Часы',           sel: '#clock-widget-card',   defW: 4,  defH: 3, minC: 3,  minR: 3 },
-    { id: 'speed',    label: 'Скорость',       sel: '#speed-badge',         defW: 3,  defH: 3, minC: 2,  minR: 2 },
-    { id: 'weather',  label: 'Погода',         sel: '#weather-widget-card', defW: 5,  defH: 4, minC: 4,  minR: 4 },
-    { id: 'player',   label: 'Радио / Плеер',  sel: '.slot-b-card',         defW: 5,  defH: 4, minC: 5,  minR: 4 },
-    { id: 'contacts', label: 'Контакты',       sel: '#speed-dial-container',defW: 6,  defH: 2, minC: 4,  minR: 2 },
-    { id: 'links',       label: 'Ссылки',            sel: '#links-widget-card',        defW: 5,  defH: 1, minC: 5,  minR: 1 },
-    { id: 'quickroutes', label: 'Быстрые маршруты',  sel: '#quick-routes-widget-card', defW: 6,  defH: 1, minC: 6,  minR: 1, fixedH: 1 },
-    { id: 'trip',        label: 'Поездка',           sel: '#trip-widget-card',         defW: 5,  defH: 2, minC: 4,  minR: 2 },
-    { id: 'reminders',   label: 'Напоминания',       sel: '#reminders-widget-card',    defW: 6,  defH: 2, minC: 4,  minR: 2 },
-    { id: 'map',         label: 'Карта',             sel: '#map-widget-card',          defW: 10, defH: 8, minC: 6,  minR: 4 }
+    { id: 'map',       label: 'Карта',         sel: '#map-widget-card',      defW: 10, defH: 8, minC: 6, minR: 4 },
+    { id: 'clock',     label: 'Часы',          sel: '#clock-widget-card',    defW: 4,  defH: 3, minC: 3, minR: 3 },
+    { id: 'speed',     label: 'Скорость',      sel: '#speed-badge',          defW: 3,  defH: 3, minC: 2, minR: 2 },
+    { id: 'weather',   label: 'Погода',        sel: '#weather-widget-card',  defW: 5,  defH: 4, minC: 4, minR: 4 },
+    { id: 'player',    label: 'Радио / Плеер', sel: '.slot-b-card',          defW: 5,  defH: 4, minC: 5, minR: 4 },
+    { id: 'contacts',  label: 'Контакты',      sel: '#speed-dial-container', defW: 6,  defH: 2, minC: 4, minR: 2 },
+    { id: 'links',     label: 'Ссылки',        sel: '#links-widget-card',    defW: 5,  defH: 1, minC: 5, minR: 1 },
+    { id: 'trip',      label: 'Поездка',       sel: '#trip-widget-card',     defW: 5,  defH: 2, minC: 4, minR: 2 },
+    { id: 'reminders', label: 'Напоминания',   sel: '#reminders-widget-card',defW: 6,  defH: 2, minC: 4, minR: 2 }
   ];
 
   function defaults(den) {
@@ -11630,19 +11678,15 @@
     return {
       density: '12x6',
       items: {
-        search:   { c: 0,  r: 0,  w: 5,  h: 1, hidden: false },
-        route:    { c: 0,  r: 11, w: 10, h: 1, hidden: false },
-        maptools: { c: 23, r: 0,  w: 1,  h: 7, hidden: false },
-        clock:    { c: 0,  r: 2,  w: 4,  h: 3, hidden: false },
-        speed:    { c: 4,  r: 2,  w: 3,  h: 3, hidden: false },
-        weather:  { c: 17, r: 0,  w: 5,  h: 4, hidden: false },
-        player:   { c: 17, r: 7,  w: 5,  h: 4, hidden: false },
-        contacts: { c: 0,  r: 8,  w: 6,  h: 2, hidden: false },
-        links:       { c: 11, r: 11, w: 5,  h: 1, hidden: false },
-        quickroutes: { c: 11, r: 0,  w: 6,  h: 1, hidden: false },
-        trip:        { c: 17, r: 4,  w: 5,  h: 2, hidden: false },
-        reminders:   { c: 0,  r: 5,  w: 6,  h: 2, hidden: false },
-        map:         { c: 7,  r: 2,  w: 10, h: 8, hidden: false }
+        map:       { c: 7,  r: 1,  w: 10, h: 9, hidden: false },
+        clock:     { c: 0,  r: 1,  w: 4,  h: 3, hidden: false },
+        speed:     { c: 4,  r: 1,  w: 3,  h: 3, hidden: false },
+        reminders: { c: 0,  r: 4,  w: 6,  h: 2, hidden: false },
+        contacts:  { c: 0,  r: 7,  w: 6,  h: 2, hidden: false },
+        weather:   { c: 17, r: 1,  w: 5,  h: 4, hidden: false },
+        trip:      { c: 17, r: 5,  w: 5,  h: 2, hidden: false },
+        player:    { c: 17, r: 7,  w: 5,  h: 4, hidden: false },
+        links:     { c: 7,  r: 10, w: 10, h: 1, hidden: false }
       }
     };
   }
@@ -11660,6 +11704,12 @@
   (function migrateNewWidgets() {
     const defItems = defaults('12x6').items;
     let changed = false;
+    ['search', 'route', 'maptools', 'quickroutes'].forEach(function(obsoleteId) {
+      if (state.items && state.items[obsoleteId]) {
+        delete state.items[obsoleteId];
+        changed = true;
+      }
+    });
     WIDGET_MAP.forEach(function(meta) {
       if (!state.items[meta.id] && defItems[meta.id]) {
         state.items[meta.id] = Object.assign({}, defItems[meta.id]);
@@ -11820,6 +11870,8 @@
 
   function layout() {
     const m = getMetrics();
+    const cellSq = Math.max(44, Math.round(Math.min(m.cw, m.ch)));
+    document.documentElement.style.setProperty('--exp-mw-btn-sz', cellSq + 'px');
     WIDGET_MAP.forEach(function(meta) {
       const el = document.querySelector(meta.sel);
       const it = state.items[meta.id];
@@ -11919,7 +11971,7 @@
   }
   if (presetDriveBtn) {
     presetDriveBtn.onclick = function() {
-      applyVisibilityPreset(['map', 'search', 'route', 'maptools', 'speed', 'player', 'quickroutes', 'trip', 'clock']);
+      applyVisibilityPreset(['map', 'speed', 'player', 'trip', 'clock']);
       if (typeof showToast === 'function') showToast('Пресет «Трасса» применён');
     };
   }
