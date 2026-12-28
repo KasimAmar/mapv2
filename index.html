@@ -7081,6 +7081,18 @@
       display: none !important;
     }
 
+    /* Links: at h=1 (wide bar), force a single clean horizontal row */
+    #links-widget-card.exp-widget-node[data-gh="1"] .exp-links-grid {
+      grid-template-columns: none !important;
+      grid-template-rows: minmax(0, 1fr) !important;
+      grid-auto-flow: column !important;
+      grid-auto-columns: minmax(0, 1fr) !important;
+      gap: 6px !important;
+    }
+    #links-widget-card.exp-widget-node[data-gh="1"] .exp-link-tile {
+      min-width: 0 !important;
+      padding: 6px 10px !important;
+    }
     /* Links: at w=2 (e.g. 2x2), show only the first 2 links cleanly stacked (like Trip) */
     #links-widget-card.exp-widget-node[data-gw="2"] .exp-links-grid {
       grid-template-columns: 1fr !important;
@@ -12127,7 +12139,7 @@
     { id: 'weather',   label: 'Погода',        sel: '#weather-widget-card',  defW: 5,  defH: 4, minC: 2, minR: 2 },
     { id: 'player',    label: 'Радио / Плеер', sel: '.slot-b-card',          defW: 5,  defH: 4, minC: 3, minR: 2 },
     { id: 'contacts',  label: 'Контакты',      sel: '#speed-dial-container', defW: 6,  defH: 2, minC: 2, minR: 2 },
-    { id: 'links',     label: 'Ссылки',        sel: '#links-widget-card',    defW: 5,  defH: 1, minC: 2, minR: 2 },
+    { id: 'links',     label: 'Ссылки',        sel: '#links-widget-card',    defW: 5,  defH: 1, minC: 2, minR: 1 },
     { id: 'trip',      label: 'Поездка',       sel: '#trip-widget-card',     defW: 5,  defH: 2, minC: 2, minR: 2 },
     { id: 'reminders', label: 'Напоминания',   sel: '#reminders-widget-card',defW: 6,  defH: 2, minC: 3, minR: 1 }
   ];
@@ -12268,7 +12280,9 @@
   function clamp(it, meta, cols, rows) {
     const maxW = meta.maxC ? Math.min(cols, meta.maxC) : cols;
     it.w = meta.fixedW ? meta.fixedW : Math.max(meta.minC, Math.min(maxW, Math.round(it.w)));
-    it.h = meta.fixedH ? meta.fixedH : Math.max(meta.minR, Math.min(rows, Math.round(it.h)));
+    let effMinR = meta.minR;
+    if (meta.id === 'links' && it.w <= 3) effMinR = 2;
+    it.h = meta.fixedH ? meta.fixedH : Math.max(effMinR, Math.min(rows, Math.round(it.h)));
     const reserveW = meta.id === 'search' ? it.w * 2 : it.w;
     it.c = Math.max(0, Math.min(cols - reserveW, Math.round(it.c)));
     it.r = Math.max(0, Math.min(rows - it.h, Math.round(it.r)));
@@ -12535,7 +12549,7 @@
     }
   });
 
-  // Block ANY widget click/popup while in Edit Mode; open widget picker on empty-space tap
+  // Block ANY widget click/popup while in Edit Mode
   document.addEventListener('click', function(e) {
     if (!editMode) return;
     if (e.target.closest('.exp-w-hide') || e.target.closest('#exp-edit-toolbar') || e.target.closest('.sidebar') || e.target.closest('#settings-modal') || e.target.closest('#exp-widget-picker-backdrop') || e.target.closest('.modal-overlay')) return;
@@ -12543,16 +12557,39 @@
       e.preventDefault();
       e.stopPropagation();
       e.stopImmediatePropagation();
-      return;
-    }
-    if (activeOp) return;
-    const rect = stage.getBoundingClientRect();
-    if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
-      e.preventDefault();
-      e.stopPropagation();
-      openWidgetPicker(e.clientX, e.clientY);
     }
   }, true);
+
+  // Open widget picker only after a deliberate 450ms press-and-hold on empty grid space
+  let emptyLpTimer = null;
+  let emptyLpStart = null;
+  function clearEmptyLp() {
+    if (emptyLpTimer) { clearTimeout(emptyLpTimer); emptyLpTimer = null; }
+    emptyLpStart = null;
+  }
+  document.addEventListener('pointerdown', function(e) {
+    clearEmptyLp();
+    if (!editMode || activeOp) return;
+    if (e.button !== undefined && e.button !== 0) return;
+    if (e.target.closest('.exp-widget-node') || e.target.closest('#exp-edit-toolbar') || e.target.closest('.sidebar') || e.target.closest('#settings-modal') || e.target.closest('#exp-widget-picker-backdrop') || e.target.closest('.modal-overlay')) return;
+    if (wpBackdrop && wpBackdrop.classList.contains('open')) return;
+    const rect = stage.getBoundingClientRect();
+    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
+    emptyLpStart = { x: e.clientX, y: e.clientY };
+    emptyLpTimer = setTimeout(function() {
+      const pt = emptyLpStart;
+      clearEmptyLp();
+      if (!editMode || activeOp || !pt) return;
+      if (navigator.vibrate) try { navigator.vibrate(20); } catch (err) {}
+      openWidgetPicker(pt.x, pt.y);
+    }, 450);
+  });
+  document.addEventListener('pointermove', function(e) {
+    if (!emptyLpStart) return;
+    if (Math.hypot(e.clientX - emptyLpStart.x, e.clientY - emptyLpStart.y) > 10) clearEmptyLp();
+  });
+  document.addEventListener('pointerup', clearEmptyLp);
+  document.addEventListener('pointercancel', clearEmptyLp);
 
   let editMode = false;
   function setEditMode(on) {
