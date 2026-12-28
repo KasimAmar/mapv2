@@ -8660,6 +8660,25 @@
       setMapFullscreen = function(expanded) {
         prevSetFs(expanded);
         syncExpand(expanded);
+        const mc = document.getElementById('map-widget-card');
+        if (mc) {
+          if (expanded) {
+            mc.style.setProperty('position', 'fixed', 'important');
+            mc.style.setProperty('left', '0px', 'important');
+            mc.style.setProperty('top', '0px', 'important');
+            mc.style.setProperty('width', '100vw', 'important');
+            mc.style.setProperty('height', '100vh', 'important');
+            mc.style.setProperty('border-radius', '0px', 'important');
+          } else {
+            mc.style.removeProperty('position');
+            mc.style.removeProperty('border-radius');
+            if (typeof window._expForceGridLayout === 'function') window._expForceGridLayout();
+          }
+        }
+        setTimeout(function() {
+          if (typeof map !== 'undefined' && map && map.invalidateSize) map.invalidateSize({ animate: false });
+          if (typeof syncRouteLayer === 'function') syncRouteLayer();
+        }, 60);
       };
       mwExpand.onclick = function(e) {
         e.stopPropagation();
@@ -11905,6 +11924,9 @@
       el.style.removeProperty('display');
       const _badge = el.querySelector('.exp-w-badge');
       if (_badge) _badge.textContent = meta.label + ' · ' + it.w + '×' + it.h;
+      if (meta.id === 'map' && document.body.classList.contains('map-fullscreen-open')) {
+        return;
+      }
       const px = cellToPx(it, m);
       applyBoxImportant(el, px.left, px.top, px.width, px.height);
       if (meta.id === 'map' && typeof map !== 'undefined' && map && map.invalidateSize) {
@@ -12000,6 +12022,7 @@
       if (typeof showToast === 'function') showToast('Пресет «Парковка» применён');
     };
   }
+  window._expForceGridLayout = layout;
   if (setResetBtn) setResetBtn.onclick = resetAll;
 
   function setDensity(den) {
