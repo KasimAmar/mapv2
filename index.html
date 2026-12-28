@@ -2743,7 +2743,7 @@
   
     /* === МЕНЮ СЛЕВА + КОМПАКТНАЯ КАРТОЧКА КОНТАКТОВ (4 В ОДНУ ЛИНИЮ) === */
     :root {
-      --left-dock-w: 80px;
+      --left-dock-w: 96px;
     }
 
     .dashboard {
@@ -2858,7 +2858,7 @@
 
     @media (min-width: 2200px) {
       :root {
-        --left-dock-w: 100px;
+        --left-dock-w: 118px;
       }
       .dashboard {
         grid-template-columns: var(--left-dock-w) minmax(360px, 0.92fr) minmax(0, 1.95fr) minmax(420px, 1.05fr) !important;
@@ -12305,7 +12305,7 @@
         return;
       }
       if (e.button !== undefined && e.button !== 0) return;
-      if (e.target.closest('input, select, textarea, button, [role="slider"]')) return;
+      if (e.target.closest('input, select, textarea, button, [role="slider"], #map-wrapper, #map, #mw-rail, #mw-search-pop, #mw-route-pop')) return;
       lpStart = { x: e.clientX, y: e.clientY };
       lpTimer = setTimeout(function() {
         clearLp();
@@ -12323,10 +12323,12 @@
     el.addEventListener('pointercancel', clearLp);
     el.addEventListener('pointerleave', clearLp);
     el.addEventListener('touchstart', function(e) {
+      if (!editMode) return;
       if (e.target.closest('.exp-w-resize') || e.target.closest('.exp-w-hide')) return;
       startOp('drag', el, meta, e);
     }, { passive: false });
     el.addEventListener('mousedown', function(e) {
+      if (!editMode) return;
       if (e.target.closest('.exp-w-resize') || e.target.closest('.exp-w-hide')) return;
       startOp('drag', el, meta, e);
     });
