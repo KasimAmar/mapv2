@@ -6963,9 +6963,11 @@
       margin: 0 !important;
     }
 
-    /* Player / Radio: compact bar at h<=3, hide cover when w<=3 */
+    /* Player / Radio: hide top buttons (Яндекс / меню) whenever h<=3 OR w<=4; compact controls so nothing clips */
     .slot-b-card.exp-widget-node[data-gh="2"] > .media-top-row,
+    .slot-b-card.exp-widget-node[data-gh="3"] > .media-top-row,
     .slot-b-card.exp-widget-node[data-gw="3"] > .media-top-row,
+    .slot-b-card.exp-widget-node[data-gw="4"] > .media-top-row,
     .slot-b-card.exp-widget-node[data-gh="2"] .radio-live-row,
     .slot-b-card.exp-widget-node[data-gh="3"] .radio-live-row,
     .slot-b-card.exp-widget-node[data-gw="3"] .radio-live-row,
@@ -6973,15 +6975,40 @@
     .slot-b-card.exp-widget-node[data-gh="2"] #radio-cover {
       display: none !important;
     }
+    .slot-b-card.exp-widget-node[data-gh="2"],
+    .slot-b-card.exp-widget-node[data-gh="3"] {
+      padding: 10px 12px !important;
+      justify-content: center !important;
+    }
+    .slot-b-card.exp-widget-node[data-gh="3"] > .radio-hero {
+      padding: 4px 6px !important;
+      gap: 8px !important;
+      align-items: center !important;
+      justify-content: center !important;
+      height: 100% !important;
+      box-sizing: border-box !important;
+    }
+    .slot-b-card.exp-widget-node[data-gh="3"] #radio-cover {
+      width: clamp(46px, 28cqh, 74px) !important;
+      height: clamp(46px, 28cqh, 74px) !important;
+      border-radius: 14px !important;
+      flex-shrink: 0 !important;
+    }
     .slot-b-card.exp-widget-node[data-gh="2"] > .radio-hero {
-      padding: 8px 10px !important;
+      padding: 6px 8px !important;
       gap: 6px !important;
       justify-content: center !important;
       grid-template-columns: minmax(0, 1fr) auto !important;
     }
-    .slot-b-card.exp-widget-node[data-gh="2"] .radio-controls {
-      gap: 8px !important;
-      margin-top: 0 !important;
+    .slot-b-card.exp-widget-node[data-gh="2"] .radio-controls,
+    .slot-b-card.exp-widget-node[data-gh="3"] .radio-controls {
+      gap: 10px !important;
+      margin-top: 2px !important;
+    }
+    .slot-b-card.exp-widget-node[data-gh="2"] .radio-controls button,
+    .slot-b-card.exp-widget-node[data-gh="3"] .radio-controls button {
+      transform: scale(0.86);
+      transform-origin: center;
     }
 
     /* Contacts (#speed-dial-container): never overlap avatars on narrow cards */
