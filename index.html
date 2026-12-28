@@ -9177,11 +9177,15 @@
       }
     }
 
-    const navBox = document.getElementById('nav-box');
+    const navBox = document.getElementById('map-wrapper') || document.getElementById('nav-box');
     let isDragging = false, startX = 0, startY = 0, lastX = 0, lastY = 0, longPressTimer = null;
+    const _activeMapPtrs = new Set();
 
     navBox.addEventListener('pointerdown', function(e) {
-      if (e.target.closest('.search-box, .left-map-controls, .right-controls, .bottom-bar, .keyboard')) return;
+      if (document.body.classList.contains('exp-edit-mode')) return;
+      if (e.target.closest('.search-box, .left-map-controls, .right-controls, .bottom-bar, .keyboard, #mw-rail, #mw-search-pop, #mw-route-pop, #maneuver-banner, .exp-w-badge, .exp-w-hide, .exp-w-resize')) return;
+      _activeMapPtrs.add(e.pointerId);
+      if (_activeMapPtrs.size > 1) { isDragging = false; clearTimeout(longPressTimer); return; }
       isDragging = true; startX = lastX = e.clientX; startY = lastY = e.clientY;
       clearTimeout(longPressTimer);
       longPressTimer = setTimeout(function() {
@@ -9208,7 +9212,8 @@
       const rad = (angle * Math.PI) / 180;
       map.panBy([-(dx * Math.cos(rad) - dy * Math.sin(rad)), -(dx * Math.sin(rad) + dy * Math.cos(rad))], { animate: false });
     });
-    window.addEventListener('pointerup', function() { isDragging = false; clearTimeout(longPressTimer); });
+    window.addEventListener('pointerup', function(e) { _activeMapPtrs.delete(e.pointerId); isDragging = false; clearTimeout(longPressTimer); });
+    window.addEventListener('pointercancel', function(e) { _activeMapPtrs.delete(e.pointerId); isDragging = false; clearTimeout(longPressTimer); });
 
     let lastGpsFix = null;
     let smoothedSpeed = 0;
@@ -12305,7 +12310,7 @@
         return;
       }
       if (e.button !== undefined && e.button !== 0) return;
-      if (e.target.closest('input, select, textarea, button, [role="slider"], #map-wrapper, #map, #mw-rail, #mw-search-pop, #mw-route-pop')) return;
+      if (e.target.closest('input, select, textarea, button, [role="slider"], #map-wrapper, #map, #mw-search-pop, #mw-route-pop')) return;
       lpStart = { x: e.clientX, y: e.clientY };
       lpTimer = setTimeout(function() {
         clearLp();
