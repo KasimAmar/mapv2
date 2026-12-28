@@ -7081,14 +7081,45 @@
       display: none !important;
     }
 
-    /* Links: icon-only clean tiles when very narrow (w<=2) */
-    #links-widget-card.exp-widget-node[data-gw="2"] .exp-link-tile span,
-    #links-widget-card.exp-widget-node[data-gw="2"] .exp-link-name {
+    /* Links: at w=2 (e.g. 2x2), show only the first 2 links cleanly stacked (like Trip) */
+    #links-widget-card.exp-widget-node[data-gw="2"] .exp-links-grid {
+      grid-template-columns: 1fr !important;
+      grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+      gap: 6px !important;
+    }
+    #links-widget-card.exp-widget-node[data-gw="2"] .exp-link-tile:nth-child(n+3) {
       display: none !important;
     }
     #links-widget-card.exp-widget-node[data-gw="2"] .exp-link-tile {
       justify-content: center !important;
-      padding: 6px !important;
+      padding: 8px 10px !important;
+    }
+    #links-widget-card.exp-widget-node[data-gw="2"] .exp-link-tile span,
+    #links-widget-card.exp-widget-node[data-gw="2"] .exp-link-name {
+      max-width: 100% !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+    }
+
+    /* Enlarged Reset / Done edit toolbar buttons for car touchscreen */
+    #exp-edit-toolbar {
+      gap: 10px !important;
+      padding: 10px 12px !important;
+      border-radius: 999px !important;
+    }
+    #exp-edit-toolbar .exp-tb-btn {
+      padding: 12px 22px !important;
+      min-height: 48px !important;
+      font-size: 16px !important;
+      font-weight: 700 !important;
+      border-radius: 999px !important;
+    }
+    #exp-edit-toolbar #exp-btn-reset,
+    #exp-edit-toolbar #exp-btn-done {
+      padding: 13px 30px !important;
+      min-height: 52px !important;
+      font-size: 17px !important;
     }
 
   </style>
@@ -12096,7 +12127,7 @@
     { id: 'weather',   label: 'Погода',        sel: '#weather-widget-card',  defW: 5,  defH: 4, minC: 2, minR: 2 },
     { id: 'player',    label: 'Радио / Плеер', sel: '.slot-b-card',          defW: 5,  defH: 4, minC: 3, minR: 2 },
     { id: 'contacts',  label: 'Контакты',      sel: '#speed-dial-container', defW: 6,  defH: 2, minC: 2, minR: 2 },
-    { id: 'links',     label: 'Ссылки',        sel: '#links-widget-card',    defW: 5,  defH: 1, minC: 2, minR: 1 },
+    { id: 'links',     label: 'Ссылки',        sel: '#links-widget-card',    defW: 5,  defH: 1, minC: 2, minR: 2 },
     { id: 'trip',      label: 'Поездка',       sel: '#trip-widget-card',     defW: 5,  defH: 2, minC: 2, minR: 2 },
     { id: 'reminders', label: 'Напоминания',   sel: '#reminders-widget-card',defW: 6,  defH: 2, minC: 3, minR: 1 }
   ];
